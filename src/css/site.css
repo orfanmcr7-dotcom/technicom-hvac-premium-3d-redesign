@@ -229,6 +229,11 @@ html:not(.js) .poster, .no-gl .poster { opacity: .85; }
   .ph-image .ph-copy { display: grid; grid-template-columns: 1fr minmax(24rem, 34rem); column-gap: 5rem; align-items: end; } .ph-image .ph-copy .label { grid-column: 1 / -1; } .ph-image .ph-side { margin: 0; }
   .ph-model h1 { max-width: 6.5em; font-size: clamp(3rem, 6.4vw, 7rem); } .ph-model .lead { max-width: 30em; }
 }
+/* Without live 3D the still sits beside the copy, fading into the background, never under it. */
+@media (min-width: 900px) {
+  :is(html:not(.js), .calm, .no-gl) :is(.ph-scene, .hero) .poster { inset: 50% 0 auto auto; width: 62%; height: auto; aspect-ratio: 1.4; translate: 0 -50%; object-position: 50% 50%;
+    mask: linear-gradient(90deg, transparent, #000 24%), linear-gradient(180deg, transparent, #000 22%, #000 72%, transparent); mask-composite: intersect; }
+}
 @media (max-width: 899px) { .ph-model { display: block; } .ph-model .ph-scene { position: relative; height: 54svh; margin-top: 0; padding-top: 0; } .ph-model .ph-copy { padding-top: 0; } }
 
 /* content rows */

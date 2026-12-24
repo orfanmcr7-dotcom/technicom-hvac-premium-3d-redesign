@@ -38,8 +38,9 @@ export async function initProduct(canvas, name, state) {
     hand.tick(dt); clock += dt; inn += (1 - inn) * (1 - Math.pow(.12, dt)); if (svc) { open += (Math.min(1, .5 + state.p * .8) * ss(.6, 2.4, clock) - open) * (1 - Math.pow(.03, dt)); o.explode(open); }
     const tall = stage.frame.w / stage.frame.h < 1.15, base = rack ? .5 : .6;
     g.rotation.y = base + (1 - inn) * -1.6 + Math.sin(clock * .2) * .16 + state.p * 1.3 + hand.yaw; o.tick(dt);
-    const d = (tall ? 11.6 : 10) + (1 - inn) * 3 + open * 2.6 - hand.zoom * .6;
-    camera.position.set(1, 2.2 + open * .9, d); camera.lookAt(0, 1 + open * 1.35, 0); stage.shift(tall ? 0 : .19, tall ? -.03 : .07);
+    const slim = tall ? 0 : Math.max(0, 1.75 - stage.frame.w / stage.frame.h);
+    const d = (tall ? 11.6 : 10 + slim * 7) + (1 - inn) * 3 + open * 2.6 - hand.zoom * .6;
+    camera.position.set(1, 2.2 + open * .9, d); camera.lookAt(0, 1 + open * 1.35, 0); stage.shift(tall ? 0 : .19 + slim * .12, tall ? -.03 : .07);
   });
   await stage.ready(); return stage;
 }
