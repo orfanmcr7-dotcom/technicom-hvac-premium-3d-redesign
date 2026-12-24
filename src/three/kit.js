@@ -25,12 +25,12 @@ export function createMaterials() {
   const r = grain();
   const std = (o) => new THREE.MeshStandardMaterial(o);
   return {
-    panel: std({ color: 0xc3ccd6, metalness: .55, roughness: .55, roughnessMap: r }),
-    panelDark: std({ color: 0x1b2836, metalness: .7, roughness: .5, roughnessMap: r }),
+    panel: std({ color: 0xccd5df, metalness: .72, roughness: .5, roughnessMap: r }),
+    panelDark: std({ color: 0x2a3a4d, metalness: .6, roughness: .5, roughnessMap: r }),
     steel: std({ color: 0xaeb8c2, metalness: 1, roughness: .42, roughnessMap: r }),
     black: std({ color: 0x0b1016, metalness: .5, roughness: .55 }),
     void: std({ color: 0x04070a, metalness: 0, roughness: 1 }),
-    fin: std({ color: 0x73808d, metalness: .95, roughness: .45 }),
+    fin: std({ color: 0x93a1af, metalness: .8, roughness: .42 }),
     copper: std({ color: 0xc9713d, metalness: 1, roughness: .28 }),
     blue: std({ color: 0x1457c8, metalness: .45, roughness: .4 }),
     foam: std({ color: 0x10151b, metalness: 0, roughness: .95 }),

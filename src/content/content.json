@@ -1,0 +1,3599 @@
+{
+ "home": {
+  "title": "Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "b83afd30-6684-4a08-9eaa-00af9abb4391/ED7AAA90-08D5-412D-90CB-65ADA821648D.png",
+     "href": null
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Control",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Your Air!",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Northern Virginia’s Trusted HVAC/R Service Provider",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       ">HVAC",
+       false,
+       "/hvac"
+      ],
+      [
+       " ",
+       false,
+       null
+      ],
+      [
+       ">Refrigeration",
+       false,
+       "/refrigeration"
+      ],
+      [
+       " ",
+       false,
+       null
+      ],
+      [
+       ">Maintenance",
+       false,
+       "/maintenance"
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "✓ ",
+       true,
+       null
+      ],
+      [
+       "Flat Rate Pricing",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "✓ ",
+       true,
+       null
+      ],
+      [
+       "Expertly Trained Technicians",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "✓ ",
+       true,
+       null
+      ],
+      [
+       "Unmatched Customer Service",
+       false,
+       null
+      ]
+     ]
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Our Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "a724eb7c-dfdc-4c02-a5e8-1d2bd3dd41ec/HVAC.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "HVAC",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/hvac"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "e1f79d9d-5bc5-4be2-aedf-a38ebdc61a8d/Ice.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Refrigeration",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/refrigeration"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "22ae4e93-a4dd-4f83-9f7e-bb0a3d344f9b/Maintenance.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/maintenance"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "83cffe30-5c88-4306-9a1a-a5da58e20108/skyline.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Reliable HVAC solutions tailored for office, retail, and industrial spaces.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/commercial"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d113e31e-047a-472f-9b62-b071b85c894f/country-house.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Residential Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Efficient heating and cooling for year-round home comfort.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/residential"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "cb4cc38d-8f5f-4726-b798-dcc3274a99ab/New-Construction.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "New Construction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Partnering with builders, developers, and general contractors to deliver reliable HVAC systems.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/new-construction"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "ba762f75-260e-4d5c-9c9a-d1e81106168a/restaurant.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Food & Beverage Facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Temperature control systems designed for kitchens and food safety.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/food-beverage"
+      ]
+     ]
+    }
+   ],
+   [
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Over 20 Years Serving You",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "For over 20 years, we’ve proudly served Northern Virginia & Maryland with dependable service and high-quality HVAC & Refrigeration solutions.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Learn more",
+     "href": "/about"
+    },
+    {
+     "t": "img",
+     "src": "e6fd9c9d-96f8-4a36-9d1d-e275b1788da4/2D7C1B43-986A-403F-BBC9-22380C45AF79-2.png",
+     "href": null
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Who We’ve Worked With",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "826f4c95-20a7-47ef-8f04-42e16093432f/amazon.png",
+     "href": "https://amazon.com/fresh"
+    },
+    {
+     "t": "img",
+     "src": "0e7a4c6e-5707-43b7-81c5-e9c77e188f9f/CMX.png",
+     "href": "https://cmxcinemas.com"
+    },
+    {
+     "t": "img",
+     "src": "5737aa8e-c04e-41ed-9b50-ddbc2dc4393d/Jim-Coleman.png",
+     "href": "https://jimcoleman.com"
+    },
+    {
+     "t": "img",
+     "src": "9bff1c98-32a2-4395-90db-b829eae969d0/Cubesmart.png",
+     "href": "https://cubesmart.com"
+    },
+    {
+     "t": "img",
+     "src": "732ad169-c792-4803-857f-018ab2a5e00d/Smoothie-King.png",
+     "href": "https://smoothieking.com"
+    },
+    {
+     "t": "img",
+     "src": "8476409e-56c0-4c20-a2ea-69e1d3857e85/Screenshot+2025-06-27+at+3.25.30%E2%80%AFPM.png",
+     "href": "https://larkbrewingco.com"
+    },
+    {
+     "t": "img",
+     "src": "5cbdfc3c-0a99-4462-8ccf-5b1db38a9990/outback.png",
+     "href": "https://outback.com"
+    },
+    {
+     "t": "img",
+     "src": "38cd5129-cffe-4a1d-b0d2-5da5b45d3345/cinnabon.png",
+     "href": "https://cinnabon.com"
+    },
+    {
+     "t": "img",
+     "src": "aa2d7b2b-30e0-4a61-8cb3-178b32cb2890/Glory-Days.png",
+     "href": "https://glorydaysgrill.com"
+    },
+    {
+     "t": "img",
+     "src": "91a255ec-e176-447b-adce-02360cf239a5/burger-king.png",
+     "href": "https://www.bk.com/"
+    },
+    {
+     "t": "img",
+     "src": "0c4c403f-e187-45fd-80ac-bf2536f00ebf/Lifetime.png",
+     "href": "https://lifetime.life"
+    },
+    {
+     "t": "img",
+     "src": "e80742fb-d6e3-4dd7-ba9b-e8937157f27e/Club-Studio.png",
+     "href": "https://clubstudiofitness.com"
+    }
+   ]
+  ]
+ },
+ "_footer": [
+  {
+   "t": "img",
+   "src": "f629ee8e-525f-4982-b860-2fcfdcc75013/Technicom+Logo+White.png",
+   "href": "/home"
+  },
+  {
+   "t": "p",
+   "runs": [
+    [
+     "> ",
+     true,
+     null
+    ],
+    [
+     "1420 Shepard Dr. (Suite B-8) Sterling, VA 20164",
+     false,
+     "https://www.google.com/maps/place/Technicom+Inc./@38.9918802,-77.4261086,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x1cd0263b9888f537!8m2!3d38.9918802!4d-77.4239199"
+    ],
+    [
+     "\n",
+     false,
+     null
+    ],
+    [
+     "> ",
+     true,
+     null
+    ],
+    [
+     "(703)-433-9445",
+     false,
+     "tel:7034339445"
+    ],
+    [
+     "\n",
+     false,
+     null
+    ],
+    [
+     "> ",
+     true,
+     null
+    ],
+    [
+     "info@technicommechanical.com",
+     false,
+     "mailto:info@technicommechanical.com"
+    ],
+    [
+     "\n",
+     false,
+     null
+    ],
+    [
+     "> ",
+     true,
+     null
+    ],
+    [
+     "Monday-Friday (8:00 AM to 5:00 PM)\n",
+     false,
+     null
+    ],
+    [
+     "> Emergency Services Available",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "t": "p",
+   "runs": [
+    [
+     "> VA License #: 2705080659",
+     true,
+     null
+    ],
+    [
+     "\n",
+     false,
+     null
+    ],
+    [
+     "> MD License #: 19620",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "t": "iframe",
+   "src": "https://www.google.com/maps/d/embed?mid=1-e3mXUiLCIUK_ZgQzpjcfN2PeaFBXgyK&ehbc=2E312F"
+  },
+  {
+   "t": "p",
+   "runs": [
+    [
+     "©2003-Present Technicom Mechanical Inc. | All Rights Reserved",
+     false,
+     null
+    ]
+   ]
+  }
+ ],
+ "hvac": {
+  "title": "HVAC — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "HVAC",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Small HVAC issues can become big problems fast. Technicom offers expert repair, maintenance, installation, and 24/7 emergency service tailored to your needs. Call today for your on-site inspection and estimate.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Heating",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "High-efficiency system installation and replacement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Heating system repair and seasonal tune-ups",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Thermostat and humidifier repair/replacement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Commercial and Residential applications",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Year-round maintenance plans to keep your system running smoothly",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Backed by a 1-year workmanship warranty on new installations",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Air Conditioning",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Fast, reliable A/C repair and replacement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "A/C system tune-ups and preventive maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Trusted equipment from top-tier manufacturers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Thermostat replacement and air quality solutions",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Ventilation, ductwork, and custom fabrication",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Ventilation",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Expert design and installation of residential and commercial ventilation systems",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Commercial exhaust systems for multi-family residences, kitchens, warehouses, office buildings, and more",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Make-up air units and rooftop ventilation solutions",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Energy-efficient systems to improve airflow and indoor air quality",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Bathroom and kitchen exhaust fan installation and replacement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Duct balancing, sealing, and airflow optimization",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Water Heaters",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Standard tank & Tankless water heater installation + replacement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Commercial and Residential water heater repair",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Trusted service for both gas and electric systems",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Code upgrades & safety compliance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Removal and disposal of old units",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Contact us for a free estimate!",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Contact Us",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "30e88a01-c2b5-4797-84be-0d825c71c3ea/Ice-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Refrigeration",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/refrigeration"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "b2ff03ba-b8d7-4b6e-885f-a1db457bd49c/Maintenance-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Preventative Maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/maintenance"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "refrigeration": {
+  "title": "Commercial Refrigeration — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Commercial Refrigeration",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "From walk-in coolers to ice machines, your refrigeration equipment is essential to daily operations. That’s why Technicom provides expert installation, repair, and maintenance for all major commercial refrigeration systems—keeping your business running smoothly, efficiently, and without interruption.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Why Choose Us",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Trusted by food & beverage businesses since 2003",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Fast response times when equipment fails",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Expert advice on energy-efficient, budget-conscious systems",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "1-year labor warranty on all new installations",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Regular maintenance plans to prevent costly breakdowns",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Services We Offer",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Installation, repair, and maintenance of:",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Walk-in coolers & freezers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Reach-in refrigerators",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Keg & bar coolers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Refrigerated drawers & prep tables",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Vending machines",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Ice machines (all major brands)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Signs You Need Service",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Whether it's a cooler or ice machine, early warning signs help avoid major repairs:",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Ice buildup or abnormal noises",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Dirty or discolored ice",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Water pooling or drainage issues",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Inconsistent cooling or overheating",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Damaged gaskets, hinges, or fan issues",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Benefits of Regular Maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Prevents sediment & calcium buildup",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Enhances cooling efficiency & ice production",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Conserves water and energy",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Improves taste, clarity, and hygiene of ice",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Extends equipment life and reduces emergency calls",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Contact us for a free estimate!",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Contact Us",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d62f7b9a-ff9a-4456-a0e1-95e3c8149d47/HVAC-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "HVAC",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/hvac"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "b2ff03ba-b8d7-4b6e-885f-a1db457bd49c/Maintenance-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Preventative Maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/maintenance"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "maintenance": {
+  "title": "Maintenance — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Preventative Maintenance",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "At Technicom, our maintenance plans keep your HVAC system running at peak performance year-round with routine servicing, assessments, and timely repairs. Preventive care—ideally twice a year—helps catch issues early, extend system life, and ensure comfort through seasonal changes.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Why is Maintenance Important?",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Regular HVAC maintenance is key to keeping your business productive, energy-efficient, and comfortable year-round. At Technicom, our tailored maintenance plans help prevent costly breakdowns and extend system life—ensuring peak performance even in extreme weather.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Air Conditioning Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Scheduled maintenance visits to inspect your system, recommend repairs, and prevent breakdowns—with priority emergency service for plan holders.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "10% off all labor and parts on repairs.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Reduced diagnostic fees just for being a member.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Optional accessory coverage for items like humidifiers, dehumidifiers, air cleaners, filters, and thermostats.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Contact us for a free estimate!",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Contact Us",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d62f7b9a-ff9a-4456-a0e1-95e3c8149d47/HVAC-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "HVAC",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/hvac"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "30e88a01-c2b5-4797-84be-0d825c71c3ea/Ice-white.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Refrigeration",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/refrigeration"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "commercial": {
+  "title": "Commercial Services — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Commercial Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Managing commercial properties is demanding, especially when it comes to HVAC & Refrigeration systems. That’s why Technicom offers expert, end-to-end solutions tailored to your business and building’s needs—combining sustainable technology, personalized service, and a single point of contact from start to finish.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Reliable Service & Customer Satisfaction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "At Technicom, customer satisfaction is our top priority—no matter the project size. We serve a wide range of commercial properties with tailored HVAC-R solutions that prioritize efficiency, affordability, and comfort.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Advanced Commercial Solutions",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "From small office buildings to large warehouses, our certified technicians are equipped with the latest tools and expertise to handle repairs, maintenance, installations, and more. We use lightweight, high-performance equipment to deliver cost-effective, time-saving service across all property types.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Emergency Response",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "HVAC-R issues don’t wait, and neither do we. Our team can be dispatched within 2 hours to handle urgent repairs or replacements.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Preventive Maintenance Plans",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Avoid costly breakdowns with our customized maintenance plans. Our experts perform regular checkups to keep your systems running efficiently year-round—protecting your investment and your peace of mind.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "We Service All Major Brands",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "8620030a-ec01-4088-91b7-632b6264d1b7/Trane.png",
+     "href": "https://www.trane.com/index.html"
+    },
+    {
+     "t": "img",
+     "src": "733a0950-dbce-4ad8-af2d-669f819a5b2e/daikin.png",
+     "href": "https://www.daikin.com/"
+    },
+    {
+     "t": "img",
+     "src": "0def3001-158b-47cc-ab93-b7995385908f/amana.png",
+     "href": "https://www.amana-hac.com/"
+    },
+    {
+     "t": "img",
+     "src": "4a43beb1-38fb-4115-9167-c6c3ff8b7254/carrier.png",
+     "href": "https://www.carrier.com/carrier/en/worldwide/"
+    },
+    {
+     "t": "img",
+     "src": "607f9d3e-9496-4b3a-9fc2-8b454264802a/mitsubishi.png",
+     "href": "https://www.mitsubishielectric.com/en/"
+    },
+    {
+     "t": "img",
+     "src": "51a4c12e-b1e0-4b34-8d9c-c18d7c3c3361/honeywell.png",
+     "href": "https://www.honeywell.com/us/en"
+    },
+    {
+     "t": "img",
+     "src": "2ae4f3ef-c92a-4417-a913-ec1c4652b2eb/york.png",
+     "href": "https://www.york.com/"
+    },
+    {
+     "t": "img",
+     "src": "76ea17a1-59ca-4de2-af5c-88b17bbbc1af/lennox.png",
+     "href": "https://www.lennox.com/"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "ba762f75-260e-4d5c-9c9a-d1e81106168a/restaurant.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Food & Beverage Facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/food-beverage"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "cb4cc38d-8f5f-4726-b798-dcc3274a99ab/New-Construction.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "New Construction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/new-construction"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d113e31e-047a-472f-9b62-b071b85c894f/country-house.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Residential Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/residential"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "residential": {
+  "title": "Residential Services — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Residential Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Technicom is your go-to HVAC experts for homes in Northern Virginia and Maryland. With over 75 years of combined experience and a team of highly trained professionals, we’ve got you covered for all your HVAC needs. Whether it’s a quick fix or a major upgrade, we’ll make sure your home stays comfortable year-round.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Why Choose Us for Your Home?",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Whether you need a new system, a quick fix, or regular maintenance, Technicom has got you covered. We offer reliable and energy-efficient HVAC solutions that fit your space and budget. Our skilled technicians install and service all major brands, and every job comes with a 1-year workmanship warranty—all on top of the manufacturer’s coverage.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Emergency HVAC Support",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Your air matters—it’s critical for your health, safety, and comfort. If your system suddenly stops working, our team is ready to fix it up in a jiffy. Just give us a call at 703-433-9445 for rapid service.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Flexible Maintenance Plans",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "We’ve got you covered with monthly, quarterly, and bi-annual maintenance options. These services keep your system running smoothly and help you spot issues before they turn into costly headaches. Regular filter changes, cleanings, wear-and-tear checks, and expert care all contribute to extending the life of your equipment.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Reliable Hot Water Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "We’re here to make sure your home has reliable hot water whenever you need it. Whether you’re upgrading an old system, fixing a broken one, or installing a new one during a renovation, our team will work with you to get clean, efficient, and code-compliant solutions.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "We Service All Major Brands",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "8620030a-ec01-4088-91b7-632b6264d1b7/Trane.png",
+     "href": "https://www.trane.com/index.html"
+    },
+    {
+     "t": "img",
+     "src": "733a0950-dbce-4ad8-af2d-669f819a5b2e/daikin.png",
+     "href": "https://www.daikin.com/"
+    },
+    {
+     "t": "img",
+     "src": "0def3001-158b-47cc-ab93-b7995385908f/amana.png",
+     "href": "https://www.amana-hac.com/"
+    },
+    {
+     "t": "img",
+     "src": "4a43beb1-38fb-4115-9167-c6c3ff8b7254/carrier.png",
+     "href": "https://www.carrier.com/carrier/en/worldwide/"
+    },
+    {
+     "t": "img",
+     "src": "607f9d3e-9496-4b3a-9fc2-8b454264802a/mitsubishi.png",
+     "href": "https://www.mitsubishielectric.com/en/"
+    },
+    {
+     "t": "img",
+     "src": "51a4c12e-b1e0-4b34-8d9c-c18d7c3c3361/honeywell.png",
+     "href": "https://www.honeywell.com/us/en"
+    },
+    {
+     "t": "img",
+     "src": "2ae4f3ef-c92a-4417-a913-ec1c4652b2eb/york.png",
+     "href": "https://www.york.com/"
+    },
+    {
+     "t": "img",
+     "src": "76ea17a1-59ca-4de2-af5c-88b17bbbc1af/lennox.png",
+     "href": "https://www.lennox.com/"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "83cffe30-5c88-4306-9a1a-a5da58e20108/skyline.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/commercial"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "ba762f75-260e-4d5c-9c9a-d1e81106168a/restaurant.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Food & Beverage Facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/food-beverage"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "cb4cc38d-8f5f-4726-b798-dcc3274a99ab/New-Construction.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "New Construction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/new-construction"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "food-beverage": {
+  "title": "Food & Beverage Facilities — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Food & Beverage Facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "In the food business, downtime isn’t an option. At Technicom, we specialize in HVAC and refrigeration solutions that keep your operations smooth and your ingredients fresh—whether you run a restaurant, food truck, or commercial kitchen.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Preventive Maintenance That Pays Off",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "A well-maintained system keeps costs down and performance high. Our year-round maintenance plans are designed to prevent breakdowns, extend equipment life, and ensure you're ready for seasonal shifts—saving you time, stress, and money.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "What We Service",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Walk-in & Reach-in Coolers/Freezers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Ice Machines & Beverage Dispensers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Chillers & Ventilation Systems",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Heating, Cooling & Ductwork\n …and more. Plus, every job is backed by a 1-year labor warranty and 24/7 emergency response.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Tank + Tankless Water Heaters",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Expert Service Backed by Experience",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "With over 40 years of combined industry experience, our certified technicians handle everything from installations and repairs to ductwork and ice machines. We offer flexible financing and fast emergency service to get you back up and running with minimal disruption.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "We Service All Major Brands",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "8620030a-ec01-4088-91b7-632b6264d1b7/Trane.png",
+     "href": "https://www.trane.com/index.html"
+    },
+    {
+     "t": "img",
+     "src": "733a0950-dbce-4ad8-af2d-669f819a5b2e/daikin.png",
+     "href": "https://www.daikin.com/"
+    },
+    {
+     "t": "img",
+     "src": "0def3001-158b-47cc-ab93-b7995385908f/amana.png",
+     "href": "https://www.amana-hac.com/"
+    },
+    {
+     "t": "img",
+     "src": "4a43beb1-38fb-4115-9167-c6c3ff8b7254/carrier.png",
+     "href": "https://www.carrier.com/carrier/en/worldwide/"
+    },
+    {
+     "t": "img",
+     "src": "607f9d3e-9496-4b3a-9fc2-8b454264802a/mitsubishi.png",
+     "href": "https://www.mitsubishielectric.com/en/"
+    },
+    {
+     "t": "img",
+     "src": "51a4c12e-b1e0-4b34-8d9c-c18d7c3c3361/honeywell.png",
+     "href": "https://www.honeywell.com/us/en"
+    },
+    {
+     "t": "img",
+     "src": "2ae4f3ef-c92a-4417-a913-ec1c4652b2eb/york.png",
+     "href": "https://www.york.com/"
+    },
+    {
+     "t": "img",
+     "src": "76ea17a1-59ca-4de2-af5c-88b17bbbc1af/lennox.png",
+     "href": "https://www.lennox.com/"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "83cffe30-5c88-4306-9a1a-a5da58e20108/skyline.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/commercial"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "cb4cc38d-8f5f-4726-b798-dcc3274a99ab/New-Construction.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "New Construction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/new-construction"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d113e31e-047a-472f-9b62-b071b85c894f/country-house.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Residential Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/residential"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "new-construction": {
+  "title": "New Construction — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "New Construction",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "From design to installation, we partner with builders, developers, and general contractors to deliver reliable HVAC systems for new projects across Northern Virginia and Maryland.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Get a Quote",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Helping YOU Build",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Technicom specializes in HVAC and Refrigeration systems for new construction projects. Whether it’s commercial buildings, retail centers, restaurants, or multi-unit residential properties, our team provides design-build services, expert installation, and long-term support. We work directly with general contractors and developers to keep projects on schedule and within budget.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Services",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "HVAC system design & engineering",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Ductwork fabrication & installation",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Refrigeration systems for restaurants/retail",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Rooftop unit installation",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Controls & zoning systems",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Post-construction testing & commissioning",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Why Choose Us",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Experienced in New Builds:",
+       true,
+       null
+      ],
+      [
+       " Decades of experience working with GCs and property developers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Design-Build Capabilities:",
+       true,
+       null
+      ],
+      [
+       " Full system design, engineering, and installation",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "On-Time, On-Budget:",
+       true,
+       null
+      ],
+      [
+       " Coordinated project management to keep construction moving",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Scalable Solutions:",
+       true,
+       null
+      ],
+      [
+       " From small retail units to large commercial facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Industries Served",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Commercial buildings",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Retail centers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Restaurants & hospitality",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Multi-family residential",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Light industrial",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "We Service All Major Brands",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "8620030a-ec01-4088-91b7-632b6264d1b7/Trane.png",
+     "href": "https://www.trane.com/index.html"
+    },
+    {
+     "t": "img",
+     "src": "733a0950-dbce-4ad8-af2d-669f819a5b2e/daikin.png",
+     "href": "https://www.daikin.com/"
+    },
+    {
+     "t": "img",
+     "src": "0def3001-158b-47cc-ab93-b7995385908f/amana.png",
+     "href": "https://www.amana-hac.com/"
+    },
+    {
+     "t": "img",
+     "src": "4a43beb1-38fb-4115-9167-c6c3ff8b7254/carrier.png",
+     "href": "https://www.carrier.com/carrier/en/worldwide/"
+    },
+    {
+     "t": "img",
+     "src": "607f9d3e-9496-4b3a-9fc2-8b454264802a/mitsubishi.png",
+     "href": "https://www.mitsubishielectric.com/en/"
+    },
+    {
+     "t": "img",
+     "src": "51a4c12e-b1e0-4b34-8d9c-c18d7c3c3361/honeywell.png",
+     "href": "https://www.honeywell.com/us/en"
+    },
+    {
+     "t": "img",
+     "src": "2ae4f3ef-c92a-4417-a913-ec1c4652b2eb/york.png",
+     "href": "https://www.york.com/"
+    },
+    {
+     "t": "img",
+     "src": "76ea17a1-59ca-4de2-af5c-88b17bbbc1af/lennox.png",
+     "href": "https://www.lennox.com/"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Other Markets",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "83cffe30-5c88-4306-9a1a-a5da58e20108/skyline.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Commercial Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/commercial"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "ba762f75-260e-4d5c-9c9a-d1e81106168a/restaurant.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Food & Beverage Facilities",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/food-beverage"
+      ]
+     ]
+    },
+    {
+     "t": "img",
+     "src": "d113e31e-047a-472f-9b62-b071b85c894f/country-house.png",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Residential Services",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Read More",
+       false,
+       "/residential"
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "about": {
+  "title": "About Us — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "About Us",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Over 20 Years Serving You!",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Technicom, founded in 2003, is a top-rated HVAC-R service company based in Loudoun County, Virginia. We proudly service Northern VA and the Maryland suburbs of D.C. with trusted residential, commercial, and food service solutions backed by industry-leading brands and unmatched customer service.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "btn",
+     "text": "Book Appointment",
+     "href": "/contact"
+    }
+   ],
+   [
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Our Mission",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Our mission is to deliver fast, eco-friendly HVAC-R solutions powered by innovation, integrity, and customer service that goes beyond industry standards.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h3",
+     "runs": [
+      [
+       "Careers",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Commercial HVAC Service Technician"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Technicom is seeking to hire Commercial HVAC service technicians and installers. The Commercial Service team diagnoses and solves HVAC problems efficiently, accurately, and thoroughly; performs repairs and maintenance on a variety of commercial HVAC equipment.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "About Technicom:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Family-owned and operated since 2003, Technicom Inc. provides prompt and trustworthy Heating, Ventilation, Air Conditioning, and Refrigeration services to clients in Northern Virginia, Southern Maryland, and surrounding areas. We continuously strive to exceed customers’ expectations with excellent workmanship to find the best solution possible for every job.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "HVAC Service Technician/ Installer Duties:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "1. Run service calls of various degrees of complexity and difficulty",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "2. Install, maintain, and repair Commercial HVAC and Refrigeration equipment.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "3. Provide emergency services to the entire service area (when necessary)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "4. Sell preventive maintenance contracts and system add-on items (when necessary)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "5. Sell replacement systems (when necessary)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "6. Maintain truck stock and inventory.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "7. Follow truck maintenance schedule and keep an organized and clean truck/workspace.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "HVAC Service Technician Qualifications:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "1. 3 + years as an HVAC Service Technician.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "2. EPA Certification required.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "3. Ability to troubleshoot problems quickly.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "4. Strong attention to detail.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "5. Valid driver’s license with a clean driving record.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "6. Physical ability to lift 70 lbs. and perform typical tasks associated with servicing/installing heating, cooling, and refrigeration systems.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "7. Refrigeration experience (recommended).",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "HVAC Service Technician/ Installer Benefits:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Competitive Pay",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "6 Paid Holidays",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Paid on the on-the-job training",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Company Vehicle (After 30 days)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Company Uniforms",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Commercial Refrigeration Service Technician"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Technicom Mechanical is seeking skilled Commercial Refrigeration Service Technicians to join our dynamic team. As a key member of our service department, you will be responsible for installing, troubleshooting, repairing, and maintenance of commercial refrigeration systems and commercial HVAC equipment. ",
+       false,
+       null
+      ],
+      [
+       "Refrigeration experience is a MUST",
+       true,
+       null
+      ],
+      [
+       ".",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "About Technicom:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Family owned and operated since 2003, Technicom Inc. provides commercial HVAC and refrigeration services to clients accross Northern Virginia, Maryland, and surrounding areas (NO WORK INSIDE D.C. EVER!!).",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Refrigeration Service Technician Duties:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "1. Run service calls of various degrees of complexity and difficulty; diagnose and troubleshoot issues with different types of refrigeration and commercial HVAC equipment.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "2. Install various commercial refrigeration systems, including walk-in coolers, freezers, ice machines, and display cases.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "3. Perform routine maintenance to ensure optimal functionality and efficiency of equipment.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "4. Be part of an “on-call rotation” – provide emergency services to the entire service area",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "5. Sell replacement systems, preventive maintenance contracts (Commissions Paid).",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "6. Collaborate with team members and other departments to coordinate repairs and installations.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "7. Adhere to safety protocols and industry standards.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Refrigeration Service Technician Qualifications:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "1. 3+ years experience as a Commercial Refrigeration Technician.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "2. Proficient knowledge of refrigeration systems, components, and controls.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "3. Strong troubleshooting and problem solving skills.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "4. Ability to work independently and as a part of a team.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "5. Valid driver’s license with a clean driving record.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "6. Physical ability to lift 50 lbs. and perform typical tasks associated with servicing/installing heating and cooling systems.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "7. ",
+       false,
+       null
+      ],
+      [
+       "Refrigeration experience is a MUST.",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Refrigeration Service Technician Benefits:",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Competative salary",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Six (6) Paid Government Holidays",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Paid time off (On an accrual basis)",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Paid on the on-the-job training",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Company Vehicle",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Company Uniforms",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Tool allowance program",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "li",
+     "runs": [
+      [
+       "Opportunities for professional development and advancement",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Visit us on ",
+       false,
+       null
+      ],
+      [
+       "Indeed",
+       false,
+       "https://www.indeed.com/cmp/Technicom-Inc.-2"
+      ],
+      [
+       " for details!",
+       false,
+       null
+      ]
+     ]
+    }
+   ],
+   [
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "Your Reliable Local HVAC Company",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Licensed, Insured & Trusted"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "We’re fully licensed and insured, giving you peace of mind that your HVAC-R project will be handled professionally and done right the first time.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Certified Experts You Can Rely On"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Our technicians are state-certified, EPA-licensed, and undergo rigorous background checks and ongoing training to stay at the forefront of HVAC-R technology.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Quality Work, Guaranteed"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "From start to finish, we manage every project with care and precision. Every installation comes backed by a 1-year workmanship warranty for added assurance.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Tailored Maintenance Plans"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Prevent costly breakdowns and extend equipment life with our customized preventive maintenance programs—designed to save you time and money.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Custom Solutions with Modern Tech"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "We design HVAC-R systems using the latest analysis tools and partner with top suppliers to deliver efficient, eco-friendly solutions tailored to your space.",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "toggle",
+     "text": "Honest, Expert Guidance"
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "Need help deciding on the right system? With over 75 years of experience, we’re here to guide you through the process and help you find the most efficient and cost-effective solution for your needs.",
+       false,
+       null
+      ]
+     ]
+    }
+   ]
+  ]
+ },
+ "contact": {
+  "title": "Contact — Technicom Inc.",
+  "sections": [
+   [
+    {
+     "t": "img",
+     "src": "61da7545-345f-4ed0-a004-a684f686f35a/hvac.jpg",
+     "href": null
+    },
+    {
+     "t": "h4",
+     "runs": [
+      [
+       "Contact",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h1",
+     "runs": [
+      [
+       "Get In Touch",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "h2",
+     "runs": [
+      [
+       "Or Visit Us",
+       false,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "runs": [
+      [
+       "> ",
+       true,
+       null
+      ],
+      [
+       "1420 Shepard Dr. (Suite B-8) Sterling, VA 20164",
+       true,
+       "https://www.google.com/maps/place/Technicom+Inc./@38.9918802,-77.4261086,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x1cd0263b9888f537!8m2!3d38.9918802!4d-77.4239199"
+      ],
+      [
+       "\n> ",
+       true,
+       null
+      ],
+      [
+       "(703)-433-9445",
+       true,
+       "tel:7034339445"
+      ],
+      [
+       "\n> ",
+       true,
+       null
+      ],
+      [
+       "info@technicommechanical.com",
+       true,
+       "mailto:info@technicommechanical.com"
+      ],
+      [
+       "\n> Monday-Friday (8:00 AM to 5:00 PM)\n> 24/7 Emergency Services Available",
+       true,
+       null
+      ]
+     ]
+    },
+    {
+     "t": "iframe",
+     "src": "https://www.google.com/maps/d/embed?mid=1-e3mXUiLCIUK_ZgQzpjcfN2PeaFBXgyK&ehbc=2E312F"
+    }
+   ]
+  ]
+ }
+}

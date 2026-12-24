@@ -30,8 +30,8 @@ export function rooftopUnit(m) {
   // left end: economiser hood and louvres
   g.add(box(.05, H - .1, D - .08, m.panel, -W / 2, cy, 0));
   const lv = [];
-  for (let i = 0; i < 9; i++) lv.push([-W / 2 - .06, .62 + i * .105, 0, 0, 0, .7]);
-  g.add(box(.03, 1.06, 1.56, m.void, -W / 2 - .02, 1.05, 0));
+  for (let i = 0; i < 6; i++) lv.push([-W / 2 - .06, .98 + i * .1, 0, 0, 0, .7]);
+  g.add(box(.03, .8, 1.56, m.void, -W / 2 - .02, 1.2, 0));
   g.add(instances(new THREE.BoxGeometry(.13, .012, 1.5), m.steel, lv));
   const hood = box(.62, .03, 1.7, m.panel, -W / 2 - .27, 1.6, 0, .01); hood.rotation.z = .42; g.add(hood);
   for (const s of [1, -1]) {
@@ -61,10 +61,10 @@ export function rooftopUnit(m) {
   g.add(cyl(.1, .34, m.steel, -1.2, top + .2, -.5), cyl(.17, .05, m.steel, -1.2, top + .42, -.5, 'y', 32, .06));
   g.add(box(.3, .44, .13, m.panelDark, -1.1, 1.1, z + .1), box(.07, .16, .05, m.blue, -1.03, 1.12, z + .19));
   g.add(box(.05, .012, .012, m.led, -1.17, 1.22, z + .17, 0));
-  g.add(pipe([[-1.1, .9, z + .1], [-1.1, -.04, z + .1], [-1.1, -.04, z + 1.5]], .035, m.steel));
-  g.add(pipe([[-.3, .55, z], [-.3, .55, z + .3], [-.3, 0, z + .3], [-3.6, 0, z + .3]], .05, m.black));
-  g.add(pipe([[2.1, .5, z], [2.1, .5, z + .22], [2.1, .06, z + .22], [3.6, .06, z + .22]], .045, m.foam));
-  g.add(pipe([[1.85, .62, z], [1.85, .62, z + .38], [1.85, .04, z + .38], [3.6, .04, z + .38]], .024, m.copper));
+  g.add(pipe([[-1.1, .9, z + .1], [-1.1, -.26, z + .1]], .035, m.steel), cyl(.09, .05, m.black, -1.1, -.2, z + .1));
+  g.add(pipe([[-.3, .55, z], [-.3, .55, z + .3], [-.3, 0, z + .3], [-2.7, 0, z + .3], [-2.7, -.3, z + .3]], .05, m.black), cyl(.12, .05, m.black, -2.7, -.2, z + .3));
+  g.add(pipe([[2.1, .5, z], [2.1, .5, z + .22], [2.1, .06, z + .22], [3.05, .06, z + .22], [3.05, -.3, z + .22]], .045, m.foam));
+  g.add(pipe([[1.85, .62, z], [1.85, .62, z + .38], [1.85, .04, z + .38], [3.05, .04, z + .38], [3.05, -.3, z + .38]], .024, m.copper), box(.3, .06, .42, m.black, 3.05, -.2, z + .3, .01));
   const b = [];
   for (const s of [1, -1]) for (let i = 0; i < 12; i++) b.push([-2.2 + i * .2, .2, s * (z + .032), 1.571], [-2.2 + i * .2, top - .1, s * (z + .032), 1.571]);
   g.add(instances(bolt, m.steel, b));
@@ -122,27 +122,27 @@ export function serviceUnit(m) {
   const g = new THREE.Group(), S = 1.5, h = S / 2, layers = [];
   const add = (lift, ...o) => { const k = new THREE.Group(); k.add(...o); g.add(k); layers.push([k, lift]); return k; };
   add(0, box(S + .1, .12, S + .1, m.panelDark, 0, .06, 0),
-    cyl(.24, .62, m.black, .22, .5, .12), cyl(.24, .1, m.black, .22, .84, .12, 'y', 40, .12), ring(.245, .012, m.steel, .22, .42, .12),
-    cyl(.13, .5, m.black, -.32, .4, -.25), pipe([[.22, .85, .12], [.22, 1.1, .12], [-.32, 1.1, -.25], [-.32, .62, -.25]], .026, m.copper, .1),
+    cyl(.24, .62, m.blue, .22, .5, .12), cyl(.24, .1, m.blue, .22, .84, .12, 'y', 40, .12), ring(.245, .012, m.steel, .22, .42, .12),
+    cyl(.13, .5, m.steel, -.32, .4, -.25), pipe([[.22, .85, .12], [.22, 1.1, .12], [-.32, 1.1, -.25], [-.32, .62, -.25]], .026, m.copper, .1),
     pipe([[-.4, .3, -.25], [-.52, .3, -.25], [-.52, .3, .5], [-.52, .24, 1.3]], .026, m.copper, .08),
     pipe([[.42, .5, .2], [.42, .5, .55], [-.3, .4, .55], [-.3, .3, 1.3]], .045, m.foam, .1));
   const fins = [], tubes = new THREE.Group();
-  for (let i = 0; i < 74; i++) { const a = -h + .1 + i * .0178; fins.push([a, .82, -h + .1], [-h + .1, .82, a, 0, 1.571], [h - .1, .82, a, 0, 1.571]); }
-  for (let i = 0; i < 12; i++) tubes.add(pipe([[-h + .1, .24 + i * .105, h - .08], [-h + .1, .24 + i * .105, -h + .1], [h - .1, .24 + i * .105, -h + .1], [h - .1, .24 + i * .105, h - .08]], .014, m.copper, .1));
-  add(.55, instances(new THREE.BoxGeometry(.004, 1.3, .07), m.fin, fins), tubes);
+  for (let i = 0; i < 46; i++) { const a = -h + .1 + i * .0289; fins.push([a, .82, -h + .1], [-h + .1, .82, a, 0, 1.571], [h - .1, .82, a, 0, 1.571]); }
+  for (let i = 0; i < 12; i++) tubes.add(pipe([[-h + .07, .24 + i * .105, h - .08], [-h + .07, .24 + i * .105, -h + .07], [h - .07, .24 + i * .105, -h + .07], [h - .07, .24 + i * .105, h - .08]], .021, m.copper, .1));
+  add(.55, instances(new THREE.BoxGeometry(.011, 1.3, .06), m.fin, fins), tubes);
   const lou = [];
   for (let i = 0; i < 17; i++) { const y = .24 + i * .074; lou.push([0, y, h, .6], [0, y, -h, -.6], [h, y, 0, 0, 1.571, 0], [-h, y, 0, 0, 1.571, 0]); }
   const cage = [instances(new THREE.BoxGeometry(S - .1, .012, .05), m.panel, lou)];
   for (const x of [-h, h]) for (const z of [-h, h]) cage.push(box(.1, 1.4, .1, m.panel, x, .82, z));
-  add(1.35, ...cage);
+  add(1.2, ...cage);
   const f = fan(.58, m, 4, m.steel); f.position.y = 1.44;
-  add(2.05, f, cyl(.14, .26, m.black, 0, 1.6, 0), ring(.14, .012, m.steel, 0, 1.68, 0));
+  add(1.75, f, cyl(.14, .26, m.black, 0, 1.6, 0), ring(.14, .012, m.steel, 0, 1.68, 0));
   const lid = guard(.62, m.black, 13); lid.position.y = 1.62;
   const sh = new THREE.Shape(); const q = h + .05;
   sh.moveTo(-q, -q); sh.lineTo(q, -q); sh.lineTo(q, q); sh.lineTo(-q, q); sh.closePath();
   const hole = new THREE.Path(); hole.absarc(0, 0, .62, 0, Math.PI * 2, true); sh.holes.push(hole);
   const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .06, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 48 }), m.panel);
   plate.rotation.x = -Math.PI / 2; plate.position.y = 1.54; plate.castShadow = true;
-  add(2.65, lid, plate, ring(.62, .022, m.steel, 0, 1.62, 0));
+  add(2.2, lid, plate, ring(.62, .022, m.steel, 0, 1.62, 0));
   return { group: g, tick: (dt) => { f.rotation.y -= dt * 4; }, explode: (t) => layers.forEach(([k, l]) => { k.position.y = l * t; }) };
 }
