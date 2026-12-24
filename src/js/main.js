@@ -15,18 +15,27 @@ function fly(k) {
   if (!world) { if (root.classList.contains('flat')) picture(k); return (landed = Promise.resolve(true)); }
   landed = world.go(k); landed.then((ok) => ok && view === k && showTags(k)); return landed;
 }
+const dock = $('[data-dock]'), strip = $('[data-strip]'), place = $('[data-place]'), ROOMY = $$('.rooms [data-go]').map((e) => e.dataset.go).filter((k) => !TAGS[k]?.[0].main);
 function mark() {
-  $$('[data-go]').forEach((e) => { const on = e.dataset.go === view; e.classList.toggle('is-on', on); if (e.tagName === 'A') on ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'); });
+  $$('[data-go]').forEach((e) => { const on = e.dataset.go === view; e.classList.toggle('is-on', on); if (e.closest('.strip, .rooms')) on ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'); });
   const inside = !!VIEWS[view].in; $$('.modes button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.go === 'interior') === inside)); root.classList.toggle('is-inside', inside);
-  const list = $('[data-rooms]'), rooms = inside && !!$(`[data-rooms] [data-go="${view}"]`) || view === 'interior'; list.inert = !rooms; root.classList.toggle('has-rooms', rooms);
-  const on = $('.panel .is-on'); if (on && !wide.matches) on.parentElement.parentElement.scrollTo({ left: on.offsetLeft - innerWidth / 2 + on.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+  title(); const on = $('.services .is-on, .rooms .is-on'); if (on && !wide.matches) dock.scrollTo({ left: on.getBoundingClientRect().left + dock.scrollLeft - innerWidth / 2 + on.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); beam();
+}
+/* the light that slides along the strip to the chosen service */
+function beam() { const on = $('.services .is-on'); strip.classList.toggle('has-on', !!on); if (on) strip.style.setProperty('--x', `${on.offsetLeft + on.offsetWidth / 2}px`); }
+/* rooms are named in large type where a service would have its text */
+function title() {
+  const c = root.classList, show = !c.contains('has-card') && !c.contains('has-sheet') && !c.contains('has-intro') && (ROOMY.includes(view) || view === 'exterior' || view === 'interior');
+  if (show) place.textContent = nameOf(view); c.toggle('has-place', show);
 }
 /* tell the camera which part of the window is free */
 function measure() {
   requestAnimationFrame(() => {
-    const seen = (e) => e && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null, main = [$('.card.is-on'), $('.sheet.is-on'), root.classList.contains('has-intro') && $('.intro')].filter(Boolean)[0]?.getBoundingClientRect(), panel = seen($('.panel')), bar = seen($('.bar')), head = $('.site-head').getBoundingClientRect().height, W = innerWidth, H = innerHeight;
-    const f = wide.matches ? { l: main ? main.right : 0, r: panel ? W - panel.left : 0, t: head, b: bar ? H - bar.top + (root.classList.contains('has-rooms') ? 68 : 0) : 0 } : { l: 0, r: 0, t: head, b: H - Math.min(main?.top ?? H, panel?.top ?? H, bar?.top ?? H) };
-    if (f.l > W * .62) f.l = W * .4; world?.space(f); free = f; root.style.setProperty('--mid', `${main && wide.matches && !root.classList.contains('has-intro') ? (f.l + W - f.r) / 2 : Math.max(W / 2, main && wide.matches ? main.right + 136 : 0)}px`);
+    // where the words come to rest, not where they are while sliding in
+    const e = $('.card.is-on') || $('.sheet.is-on') || (root.classList.contains('has-intro') && $('.intro')), main = e && { right: e.offsetLeft + e.offsetWidth, top: e.offsetTop }, head = $('.site-head').getBoundingClientRect().height, W = innerWidth, H = innerHeight;
+    const low = (wide.matches ? strip : $('.modes')).getBoundingClientRect().top, f = wide.matches ? { l: main ? main.right : 0, r: ROOMY.includes(view) ? 0 : $('.house').getBoundingClientRect().width * .8, t: head * .7, b: H - low } : { l: 0, r: 0, t: head, b: H - Math.min(main ? main.top : H, low) };
+    if (f.l > W * .62) f.l = W * .4; else if (main && wide.matches && !root.classList.contains('has-sheet')) f.l *= .78; // text without a panel may sit a little over the picture
+    world?.space(f); free = { ...f, text: wide.matches && main ? main.right : 0, map: wide.matches ? $('.house').getBoundingClientRect() : null }; beam();
   });
 }
 let free = { l: 0, r: 0, t: 0, b: 0 };
@@ -37,14 +46,15 @@ const NS = 'http://www.w3.org/2000/svg', lines = document.createElementNS(NS, 's
 const nameOf = (k) => ($(`[data-go="${k}"] span`) || $(`[data-go="${k}"]`) || $(`#${k} h2`))?.textContent || TAGS[k]?.[0].t || '';
 function clearTags() { for (const t of [...tags, ...spots]) { t.el.classList.remove('is-on'); t.path?.classList.remove('is-on'); setTimeout(() => { t.el.remove(); t.path?.remove(); }, 350); } tags = []; spots = []; }
 function showTags(k) {
-  clearTags(); (TAGS[k] || []).forEach((t, i) => { if (!wide.matches && !t.main && i > 2) return; const el = document.createElement('span'), path = document.createElementNS(NS, 'path'); el.className = `tag${t.main ? ' tag-main' : ''}`; el.textContent = t.t; path.setAttribute('pathLength', 1); el.style.setProperty('--i', i); path.style.setProperty('--i', i); if (t.main) path.classList.add('main'); lines.append(path); tagBox.append(el); const o = { ...t, el, path, w: el.offsetWidth, a: {} }; tags.push(o); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('is-on'); path.classList.add('is-on'); })); });
+  clearTags(); (ROOMY.includes(k) ? [] : TAGS[k] || []).forEach((t, i) => { if (!wide.matches && !t.main && i > 2) return; const el = document.createElement('span'), path = document.createElementNS(NS, 'path'); el.className = `tag${t.main ? ' tag-main' : ''}`; el.textContent = t.t; path.setAttribute('pathLength', 1); el.style.setProperty('--i', i); path.style.setProperty('--i', i); if (t.main) path.classList.add('main'); lines.append(path); tagBox.append(el); const o = { ...t, el, path, w: el.offsetWidth, a: {} }; tags.push(o); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('is-on'); path.classList.add('is-on'); })); });
+  if (ROOMY.includes(k)) return;
   (SPOTS[k] || []).forEach(([id, p], i) => { const el = document.createElement('button'); el.type = 'button'; el.tabIndex = -1; el.className = `spot${TAGS[id]?.[0].main ? '' : ' spot-room'}`; el.dataset.go = id; el.style.setProperty('--i', i); el.innerHTML = `<i></i><span>${nameOf(id)}</span>`; tagBox.append(el); spots.push({ el, p, a: {} }); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-on'))); });
 }
-/* On phones, labels on the right start below the tour button. */
+/* On phones, labels on the right start below the two round buttons. */
 function pin() {
-  const W = innerWidth, s = wide.matches ? Math.min(1, innerHeight / 860) : .5, L = free.l + 12, R = W - free.r - 12, T = free.t + 26, B = innerHeight - free.b - 12;
-  for (const t of tags) { const a = world.project(t.p, t.a), left = t.d[0] < 0, x = left ? Math.max(L + t.w, Math.min(R, a.x + t.d[0] * s)) : Math.min(R - t.w, Math.max(L, a.x + t.d[0] * s)), y = Math.max(!wide.matches && !left ? T + 62 : T, Math.min(B, a.y + t.d[1] * s)); t.el.style.transform = `translate(${(left ? x - t.w : x).toFixed(1)}px, ${y.toFixed(1)}px) translateY(-100%)`; t.path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}H${(left ? x - t.w : x + t.w).toFixed(1)}`); }
-  for (const t of spots) { const a = world.project(t.p, t.a); t.el.classList.toggle('flip', a.x > R - 130); t.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px)`; }
+  const W = innerWidth, s = wide.matches ? Math.min(1, innerHeight / 860) : .5, L = Math.max(free.l, free.text || 0) + 12, R = W - free.r - 12, T = free.t + 26, B = innerHeight - free.b - 12;
+  for (const t of tags) { const a = world.project(t.p, t.a), off = !a.on || a.x < 8 || a.x > W - 8 || a.y < 8 || a.y > innerHeight - 8 || (world.turning > 0 && !t.main); if (off !== t.off) { t.off = off; t.el.classList.toggle('is-off', off); t.path.classList.toggle('is-off', off); } const left = t.d[0] < 0, y = Math.max(!wide.matches && !left ? T + 118 : T, Math.min(B, a.y + t.d[1] * s)), E = free.map && y > free.map.top ? Math.min(R, free.map.left - 10) : R, x = left ? Math.max(L + t.w, Math.min(E, a.x + t.d[0] * s)) : Math.min(E - t.w, Math.max(L, a.x + t.d[0] * s)); t.el.style.transform = `translate(${(left ? x - t.w : x).toFixed(1)}px, ${y.toFixed(1)}px) translateY(-100%)`; t.path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}H${(left ? x - t.w : x + t.w).toFixed(1)}`); }
+  for (const t of spots) { const a = world.project(t.p, t.a); t.el.classList.toggle('is-off', !a.on); t.el.classList.toggle('flip', a.x > R - 130); t.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px)`; }
 }
 
 /* ---------------- pages: one house, many addresses ---------------- */
@@ -73,16 +83,16 @@ function arrange(focus = false) {
 }
 function open(card, sheet) {
   $$('.card, .sheet').forEach((e) => { const on = e === card || e === sheet; e.classList.toggle('is-on', on); e.inert = !on; if (on) e.tabIndex = -1; }); const intro = $('.intro'), first = !card && !sheet && here === '' && !free3d; if (intro) intro.inert = !first;
-  root.classList.toggle('has-card', !!card); root.classList.toggle('has-sheet', !!sheet); root.classList.toggle('has-intro', first); measure();
+  root.classList.toggle('has-card', !!card); root.classList.toggle('has-sheet', !!sheet); root.classList.toggle('has-intro', first); title(); measure();
 }
 let free3d = false; // looking around the house with no text in the way
 /* go to a place on the house without leaving the page */
-function look(k) { stopTour(); free3d = here === ''; if (here === '') { if (location.hash) history.replaceState(null, '', dir); open(null, null); } fly(k); }
+function look(k) { stopTour(); touched = true; free3d = here === ''; if (here === '') { if (location.hash) history.replaceState(null, '', dir); open(null, null); } fly(k); }
 
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const go = e.target.closest('button[data-go]'), a = e.target.closest('a[href]');
-  if (go) { const k = go.dataset.go; if ($(`.cards #${k}`)) { free3d = false; visit(`./#${k}`); } else if (here !== '' && go.classList.contains('spot') && TAGS[k]?.[0].main) visit(`./#${k}`); else look(k); return; }
+  if (go) { const k = go.dataset.go; if ($(`.cards #${k}`)) { free3d = false; visit(`./#${k}`); } else if (here !== '' && TAGS[k]?.[0].main && k !== 'exterior' && k !== 'interior') visit(`./#${k}`); else look(k); return; }
   if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
   if (a.classList.contains('skip')) return; const r = route(a.href); if (r === null) return; e.preventDefault(); setNav(false); closeMenus(); free3d = false;
   if (a.hasAttribute('data-close') && here === 'contact' && back) { const b = back; back = null; visit(b); return; } visit(a.href);
@@ -96,10 +106,12 @@ function stopTour() { run++; if (root.classList.contains('is-touring')) { root.c
 async function tour() {
   stopTour(); const me = ++run; if (here !== '') { await visit('./', { focus: false }); run = me; } root.classList.add('is-touring'); play.setAttribute('aria-pressed', 'true'); play.setAttribute('aria-label', 'Pause'); let i = Math.max(0, TOUR.findIndex(([k]) => k === view));
   for (;; i = (i + 1) % TOUR.length) {
-    const [k, stay] = TOUR[i], card = $(`.cards #${k}`); free3d = !card && k !== 'home'; open(card, null); const arrive = fly(k); play.style.setProperty('--stay', `${stay + 3}s`); play.classList.remove('tick'); void play.offsetWidth; play.classList.add('tick');
-    await arrive; if (me !== run) return; await wait(stay * 1000); if (me !== run) return; while (document.hidden) { await wait(500); if (me !== run) return; }
+    const [k, stay] = TOUR[i], card = $(`.cards #${k}`), whole = world && !calm ? VIEWS[k].turn || 0 : 0; free3d = !card && k !== 'home'; open(card, null); const arrive = fly(k); play.style.setProperty('--stay', `${stay + whole + 5}s`); play.classList.remove('tick'); void play.offsetWidth; play.classList.add('tick');
+    await arrive; if (me !== run) return; while (world?.turning) { await wait(150); if (me !== run) return; } await wait((stay + (world ? 0 : 3)) * 1000); if (me !== run) return; while (document.hidden) { await wait(500); if (me !== run) return; }
   }
 }
+/* one more turn all the way round, whenever it is wanted */
+const spin = $('[data-spin]'); spin.addEventListener('click', () => { stopTour(); world?.turn(); });
 play.addEventListener('click', () => { touched = true; root.classList.contains('is-touring') ? stopTour() : tour(); });
 ['pointerdown', 'keydown', 'wheel'].forEach((n) => addEventListener(n, (e) => { touched = true; if (!e.target.closest?.('[data-tour]')) stopTour(); }, { passive: true, capture: true }));
 
@@ -111,7 +123,7 @@ groups.forEach((g) => {
   g.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(t); closeMenus(g); setMenu(g, true); } }); g.addEventListener('pointerleave', (e) => { if (wide.matches && e.pointerType === 'mouse') t = setTimeout(() => setMenu(g, false), 160); });
   g.addEventListener('focusout', (e) => { if (wide.matches && !g.contains(e.relatedTarget)) setMenu(g, false); });
 });
-const setNav = (on) => { if (on === root.classList.contains('nav-open')) return; root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.close : burger.dataset.open); $$('#page, .panel, .bar, .talk').forEach((e) => { e.inert = on; }); };
+const setNav = (on) => { if (on === root.classList.contains('nav-open')) return; root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.close : burger.dataset.open); $$('#page, .dock, .talk').forEach((e) => { e.inert = on; }); };
 burger.addEventListener('click', () => setNav(!root.classList.contains('nav-open'))); wide.addEventListener('change', () => { setNav(false); closeMenus(); measure(); }); document.addEventListener('pointerdown', (e) => { if (wide.matches && !e.target.closest('.has-menu')) closeMenus(); });
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (root.classList.contains('nav-open')) { setNav(false); burger.focus(); return; } const g = groups.find((x) => x.classList.contains('is-open')); if (g) { setMenu(g, false); if (g.contains(document.activeElement)) $('button', g).focus(); return; } const x = $('.card.is-on .x, .sheet.is-on .x'); if (x) x.click(); else if (free3d) { free3d = false; visit('./'); } return; }
@@ -149,13 +161,17 @@ document.addEventListener('input', (e) => e.target.closest('[data-form]') && e.t
 function reviews() { const r = $('[data-reviews]'); if (!r || r.firstChild) return; const d = document.createElement('div'); d.className = r.dataset.reviews; r.append(d); if (!$('script[data-elf]')) { const s = document.createElement('script'); s.src = 'https://elfsightcdn.com/platform.js'; s.async = true; s.onerror = () => r.replaceChildren(); s.dataset.elf = ''; document.head.append(s); } }
 
 /* ---------------- start ---------------- */
+const flat = () => { world?.stop(); world = null; clearTags(); root.classList.add('flat', 'is-ready'); picture(view); };
 arrange(); mark();
 if (!new URLSearchParams(location.search).has('stills')) (async () => {
   try {
     if (!document.createElement('canvas').getContext('webgl2') || !self.DecompressionStream) throw new Error('no WebGL 2');
-    const debug = new URLSearchParams(location.search).has('debug'), { createWorld } = await import('../three/world.js'), bar = $('.load i'), flat = () => { world?.stop(); world = null; clearTags(); root.classList.add('flat'); picture(view); };
+    const debug = new URLSearchParams(location.search).has('debug'), { createWorld } = await import('../three/world.js'), bar = $('.load i');
     const w = await createWorld(canvas, { base: './house/', calm, progress: (p) => bar.style.setProperty('--p', p), tooSlow: debug ? null : flat });
-    world = w; if (debug) window.W = w; measure(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); w.begin(view); const step = () => {}; step.frame = pin; w.listen(step); w.start(); root.classList.add('is-ready'); wait(calm ? 0 : 1900).then(() => showTags(view));
+    world = w; if (debug) window.W = w; measure(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); w.begin(view); const step = () => {}; let held = false, until = 0, was = -1; step.frame = () => {
+      pin(); const p = w.turning; if (p !== was) { was = p; spin.style.setProperty('--p', p); spin.classList.toggle('is-on', p > 0); }
+      if (w.held && w.dragged) { until = performance.now() + 900; if (!held) root.classList.toggle('is-held', held = true); } else if (held && performance.now() > until) root.classList.toggle('is-held', held = false); // words step aside while someone turns the house
+    }; w.listen(step); w.start(); root.classList.add('is-ready'); wait(calm ? 0 : 1900).then(() => showTags(view));
     setTimeout(() => { if (!touched && here === '' && !location.hash && !calm) tour(); }, 9000);
-  } catch (err) { console.warn('Showing still pictures instead of live 3D.', err); root.classList.add('flat', 'is-ready'); }
-})(); else root.classList.add('flat', 'is-ready');
+  } catch (err) { console.warn('Showing still pictures instead of live 3D.', err); flat(); }
+})(); else flat();

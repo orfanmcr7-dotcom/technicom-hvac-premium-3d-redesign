@@ -1,6 +1,6 @@
 # Technicom HVAC website
 
-One live 3D house is the whole website. Visitors turn it, open it, fly into its rooms and see how each service works; the original pages open as panels over it. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
+One live 3D house is the whole website. Visitors turn it, open it, fly into its rooms and see how each service works; on arrival, each room and each service makes one full 360° turn. The original pages open as panels over it. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
 
 ## Run it
 
@@ -49,6 +49,12 @@ python art/install.py
 ```
 
 `install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures with `scripts/capture-stills.cjs`.
+
+## Turns and menu
+
+- `turn` in `src/three/views.js` is the number of seconds a full turn takes at that place; `box` is the space the camera must stay inside. Leave `turn` out for a place that should not turn by itself.
+- `open` makes the outside walls that face the camera dissolve, so the whole house can be seen into from every side.
+- The menu is one block, `controls()` in `src/site/render.js`: services along the bottom edge, rooms in a small drawing of the house. On phones both become one strip that swipes.
 
 ## When 3D is not available
 
