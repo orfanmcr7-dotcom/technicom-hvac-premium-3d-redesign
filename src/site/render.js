@@ -109,7 +109,7 @@ export const SERVICES = [
   { id: 'water', name: 'Water Heaters', list: () => under('hvac', 'Water Heaters'), to: '/hvac', extra: true, d: '' },
 ];
 const cards = () => { const book = C.hvac.sections[0].find((n) => n.t === 'btn'), read = C.home.sections[2].find((n) => n.t === 'p' && n.runs[0][2]).runs[0][0];
-  return `<div class="cards" data-extra>${SERVICES.map((s) => `<article class="card" id="${s.id}" data-card>${close()}<div class="card-in"><h2>${esc(s.name)}</h2>${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="card-act">${btn(book, 'btn-solid')}${more(read, s.to, s.name)}</div></article>`).join('')}</div>`; };
+  return `<div class="cards" data-extra>${SERVICES.map((s) => `<article class="card" id="${s.id}" data-card><div class="card-top"><h2>${esc(s.name)}</h2><button class="unfold" type="button" data-unfold aria-expanded="false" aria-label="${esc(s.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/><path class="up" d="M12 6v12"/></svg></button>${close()}</div><div class="card-more"><div class="card-fold"><div class="card-in">${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="card-act">${btn(book, 'btn-solid')}${more(read, s.to, s.name)}</div></div></div></article>`).join('')}</div>`; };
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ROOMS = [['attic', 'Attic', 'M3 14 12 5l9 9M7 11v8h10v-8M10.500 19v-4h3v4'], ['bathroom', 'Bathroom', 'M3.500 12h17v2.500a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7.500 18.500 7 20.500M16.500 18.500l.500 2'], ['bedroom', 'Bedroom', 'M3.500 19v-6.500h17V19M3.500 16.500h17M5.500 12.500V8a1.500 1.500 0 0 1 1.500-1.500h10A1.500 1.500 0 0 1 18.500 8v4.500M9 12.500v-2h6v2'], ['kitchen', 'Kitchen', 'M7 4v6.500a2 2 0 0 0 2 2V20M11 4v6.500a2 2 0 0 1-2 2M9 4v5M16.500 20v-7M16.500 13c-1.700 0-2.500-2-2.500-4.500S15 4 16.500 4z'], ['living', 'Living Room', 'M5.500 11V8.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11M3.500 12.500a1.500 1.500 0 0 1 3 0V14h11v-1.500a1.500 1.500 0 0 1 3 0v5h-17zM6 17.500v1.500M18 17.500v1.500'], ['basement', 'Basement', 'M3.500 7h4v4h4v4h4v4h5M16 6v6M13.500 9.500 16 12l2.500-2.500'], ['water', 'Water Heaters', 'M7 6a5 2 0 0 1 10 0v12a5 2 0 0 1-10 0zM7 6a5 2 0 0 0 10 0M12 10.500c-1.300 1.600-2 2.600-2 3.600a2 2 0 0 0 4 0c0-1-.700-2-2-3.600z']];
 /* One menu, the same on every page: a strip of services along the bottom edge, and a small drawing of the
@@ -117,7 +117,7 @@ export const ROOMS = [['attic', 'Attic', 'M3 14 12 5l9 9M7 11v8h10v-8M10.500 19v
 const PLAN = '<svg class="plan" viewBox="0 0 132 130" aria-hidden="true"><path class="ground" d="M0 98h10M122 98h10"/><path d="M4 39 66 3l62 36M12 35v91h108V35M12 38h108M12 68h108M12 98h108M46 38v30M72 38v30M50 68v30M70 68v30M72 98v28"/></svg>';
 const go = (k, t, d, tag) => `<li>${tag === 'a' ? `<a href="./#${k}" data-go="${k}">` : `<button type="button" data-go="${k}">`}${svg(d)}<span>${esc(t)}</span></${tag}></li>`;
 const controls = () => `<nav class="dock" aria-label="${esc(text(C.home.sections[2][0]))}" data-dock>
-<div class="do"><button class="tour" type="button" data-tour aria-pressed="false" aria-label="Play">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle class="ring" cx="12" cy="12" r="11" pathLength="1"/><path class="i-play" d="M8.500 6.500v11l9-5.500z"/><path class="i-pause" d="M8 7h2.600v10H8zM13.400 7H16v10h-2.600z"/></svg>'}</button><button class="spin" type="button" data-spin aria-label="Rotate 360°">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle class="ring" cx="12" cy="12" r="11" pathLength="1"/></svg>'}<b aria-hidden="true">360°</b></button></div>
+<div class="do"><button class="tour" type="button" data-tour aria-pressed="false" aria-label="Play">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle class="ring" cx="12" cy="12" r="11" pathLength="1"/><path class="i-play" d="M8.500 6.500v11l9-5.500z"/><path class="i-pause" d="M8 7h2.600v10H8zM13.400 7H16v10h-2.600z"/></svg>'}</button><button class="spin" type="button" data-spin aria-label="Rotate 360°">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle class="ring" cx="12" cy="12" r="11" pathLength="1"/></svg>'}<b aria-hidden="true">360°</b></button><button class="words" type="button" data-words aria-pressed="false" aria-label="Hide text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.500 8.500h9M7.500 12h9M7.500 15.500h5.500"/><path class="off" d="M6.500 17.500l11-11"/></svg></button></div>
 <div class="strip" data-strip><ul class="services">${SERVICES.filter((s) => !s.extra).map((s) => go(s.id, s.name, s.d, 'a')).join('')}</ul></div>
 <div class="map-nav" data-map><div class="house">${PLAN}<ul class="rooms">${ROOMS.map(([k, t, d]) => go(k, t, d, 'button')).join('')}</ul></div><div class="modes" role="group"><button type="button" data-go="exterior" aria-pressed="false">Exterior</button><button type="button" data-go="interior" aria-pressed="false">Interior</button></div></div>
 </nav>
@@ -218,7 +218,7 @@ function contact() {
     <label><span>Message ${req}</span><textarea name="Message" rows="4" required></textarea></label>
     <input class="honey" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn btn-solid" type="submit"><span>Submit</span>${arrow}</button>
-    <div class="outcome" role="status"><p class="sent" hidden>Thank you!</p><p class="unsent" hidden>Your message was not sent. Please send it from your email app, or call <a href="tel:7034339445">(703)-433-9445</a>.</p></div>
+    <div class="outcome" role="status"><p class="sent" hidden>Thank you!</p><div class="unsent" hidden><p><strong>Your message was not sent.</strong> <span data-why hidden></span></p><p>Everything you wrote is ready to send here instead:</p><p class="ways"><a class="btn" data-gmail target="_blank" rel="noopener">Gmail</a><a class="btn" data-mail>Email app</a><a class="btn" href="tel:7034339445">(703)-433-9445</a></p></div></div>
   </form></div>
   <div class="visit-us"><h2>${esc(text(h2))}</h2>${lines(info.runs)}${map(frame.src, 'Technicom Inc. location')}</div></div>`, 'sheet-wide', false);
 }
@@ -226,6 +226,8 @@ function contact() {
 const DESC = { home: () => text(C.home.sections[3].find((n) => n.t === 'p')) };
 export const PAGES = { index: 'home', hvac: 'hvac', refrigeration: 'refrigeration', maintenance: 'maintenance', commercial: 'commercial', residential: 'residential', 'food-beverage': 'food-beverage', 'new-construction': 'new-construction', about: 'about', contact: 'contact' };
 export const REDIRECTS = { services: './hvac', markets: './commercial', home: './' };
+/* Full address of the published site: chat apps need it to show the picture when someone shares a link. */
+const SITE = process.env.SITE_URL || 'https://orfanmcr7-dotcom.github.io/technicom-hvac-premium-3d-redesign/';
 export function render(file) {
   if (REDIRECTS[file]) return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Technicom Inc.</title><meta http-equiv="refresh" content="0;url=${REDIRECTS[file]}"><meta name="robots" content="noindex"></head><body style="background:#05080f"><a href="${REDIRECTS[file]}">Technicom Inc.</a></body></html>`;
   const key = PAGES[file], page = C[key], cur = key === 'home' ? '/' : '/' + key;
@@ -238,11 +240,12 @@ export function render(file) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(page.title)}</title>
 <meta name="description" content="${desc}">
-<meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">
+<meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${file === 'index' ? '' : file}"><meta property="og:image" content="${SITE}img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05080f">
-<link rel="icon" href="./favicon.png">
+<link rel="icon" href="./favicon.png"><link rel="preload" as="image" href="./img/house/${PLACE[key][0]}.webp">
 <style>html,body{background:#05080f}</style>
-<script>document.documentElement.classList.add('js')</script>
+<script>/* If the main script cannot run in this browser, fall back to the plain readable page instead of an empty screen. */
+(function(d){d.classList.add('js');function plain(){if(!window.siteUp)d.classList.remove('js')}window.siteLate=setTimeout(plain,6000);addEventListener('error',function(e){if(e.message||(e.target&&e.target.type==='module'))plain()},true)})(document.documentElement)</script>
 <link rel="stylesheet" href="./src/css/site.css">
 <script type="module" src="./src/js/main.js"></script>
 </head>

@@ -56,11 +56,18 @@ python art/install.py
 - `open` makes the outside walls that face the camera dissolve, so the whole house can be seen into from every side.
 - The menu is one block, `controls()` in `src/site/render.js`: services along the bottom edge, rooms in a small drawing of the house. On phones both become one strip that swipes.
 
+## Words over the picture
+
+- Turning, zooming or pressing 360° clears every word from the picture. A tap on the house, the text button, Escape or choosing another place brings them back. Pressing the text button keeps them away until it is pressed again.
+- A service shows its name; the plus button unfolds the explanation.
+
 ## When 3D is not available
 
 - No WebGL 2, or a device too slow even at reduced quality: the same interface runs over still pictures.
 - Reduced motion turned on: no unattended tour, no drifting camera, cuts instead of flights.
-- Scripts off: each page reads as a normal document.
+- While the 3D loads, the still picture is already there.
+- The graphics chip fails, draws nothing or runs out of memory: still pictures take over.
+- The browser is too old for the main script, or scripts are off: each page reads as a normal document.
 
 Add `?stills` to an address to see the still-picture version.
 
@@ -72,13 +79,15 @@ Messages are delivered by [FormSubmit](https://formsubmit.co) to the address in 
 2. In that inbox, open the email from FormSubmit (check spam) and click its activation link.
 3. Send a second test message. It should arrive, and the page should say "Thank you!".
 
-Test again after changing `FORM_TO` or moving the site to another domain, in case it needs activating there too. Until the inbox is activated, or whenever the service fails, the page says the message was not sent and opens the visitor's email app with everything filled in.
+Test again after changing `FORM_TO` or moving the site to another domain, in case it needs activating there too. Until the inbox is activated, or whenever the service fails, the page says why the message was not sent and offers buttons that open it, already written, in Gmail or the visitor's email app.
 
 To use another service that accepts JSON (Formspree, Basin, your own API), set `VITE_FORM_ENDPOINT` to its URL at build time. It must answer with `success: true` or `ok: true`.
 
 ## Hosting
 
 Any static host that serves `/hvac` from `hvac.html` works: Netlify, Cloudflare Pages, GitHub Pages, or Vercel (`vercel.json` is included). Page addresses match the original site.
+
+When someone shares the link in a chat, the app shows `public/img/share.jpg`. That needs the site's full address: set `SITE_URL` at build time (ending in `/`) when the site moves to another domain.
 
 ### Preview on GitHub Pages
 

@@ -4,7 +4,7 @@ import { PAGES, REDIRECTS, render } from './src/site/render.js';
 const files = [...Object.keys(PAGES), ...Object.keys(REDIRECTS)];
 export default defineConfig({
   base: './',
-  build: { target: 'es2022', rollupOptions: { input: Object.fromEntries(files.map((f) => [f, `${f}.html`])) }, chunkSizeWarningLimit: 900 },
+  build: { target: ['chrome87', 'edge88', 'firefox78', 'safari14'], rollupOptions: { input: Object.fromEntries(files.map((f) => [f, `${f}.html`])) }, chunkSizeWarningLimit: 900 },
   plugins: [{
     // Each root .html file is an empty stub; its markup is rendered from src/site/render.js.
     name: 'technicom-pages',
