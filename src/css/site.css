@@ -138,6 +138,10 @@ h1, h2, h3 { font-weight: 560; font-stretch: 112%; letter-spacing: -.03em; line-
 .form :is(input:not([type=checkbox]), textarea) { width: 100%; padding: .8rem .95rem; border-radius: 9px; border: 1px solid rgb(180 206 245 / .34); background: rgb(3 6 13 / .5); transition: border-color .2s, box-shadow .2s; font-size: 1rem; } .form textarea { resize: vertical; min-height: 6.5rem; display: block; }
 .form :is(input, textarea):focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgb(74 157 255 / .25); } .form [aria-invalid=true] { border-color: #ff7a7a; }
 .form .check { display: flex; align-items: center; gap: .7rem; } .form .check span { margin: 0; font-weight: 400; } .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--brand); } .form .btn { justify-self: start; }
+.form { position: relative; } .form input.honey.honey { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.outcome p { font-weight: 550; } .outcome .unsent { font-weight: 400; } .unsent a { text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.form[aria-busy] .btn { cursor: progress; } .form[aria-busy] .btn .arrow { animation: sending .7s ease-in-out infinite alternate; } .calm .form[aria-busy] .btn .arrow { animation: none; opacity: .5; }
+@keyframes sending { from { translate: -3px; opacity: .4; } to { translate: 4px; opacity: 1; } }
 .visit-us h2 { font-size: clamp(1.5rem, 2.1vw, 2rem); margin-bottom: 1.25rem; }
 
 /* ---- floating controls ---- */

@@ -120,13 +120,28 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', measure);
 
 /* ---------------- contact form ---------------- */
+/* With scripts the page marks missing fields itself; without them the browser does, and the form posts normally. */
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-form] [type=submit]'); if (b) b.form.noValidate = true; }, true);
+
+/* True only when the service says the message went out: FormSubmit answers 200 with success "false" until the inbox is activated. */
+async function deliver(form, d) {
+  const url = import.meta.env.VITE_FORM_ENDPOINT || form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const r = await fetch(url, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, _subject: d.Subject, _replyto: d.Email, _template: 'table' }) });
+    const a = await r.json().catch(() => ({})), said = a.success ?? a.ok; if (r.ok && (said === true || said === 'true')) return true;
+    console.error('The form service did not send the message:', r.status, a.message ?? a);
+  } catch (err) { console.error('The form service could not be reached:', err); } finally { clearTimeout(timer); }
+  return false;
+}
 document.addEventListener('submit', async (e) => {
   const form = e.target; if (!form.matches('[data-form]')) return; e.preventDefault(); let bad = null;
+  const button = $('[type=submit]', form), sent = $('.sent', form), unsent = $('.unsent', form); if (button.disabled) return;
   $$('input, textarea', form).forEach((f) => { const ok = f.checkValidity(); ok ? f.removeAttribute('aria-invalid') : f.setAttribute('aria-invalid', 'true'); if (!ok) bad ??= f; }); if (bad) { bad.focus(); bad.reportValidity(); return; }
-  const d = Object.fromEntries(new FormData(form)), endpoint = import.meta.env.VITE_FORM_ENDPOINT;
-  if (endpoint) { const b = $('[type=submit]', form); b.disabled = true; try { const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(r.status); $('.sent', form).hidden = false; form.reset(); return; } catch (err) { console.error('Form service failed, using email instead.', err); } finally { b.disabled = false; } }
-  // No form service configured: open the visitor's email app with the message filled in.
-  const text = `${d.Message}\n\n${d['First Name']} ${d['Last Name']}\n${d.Email}${d['Sign up for news and updates'] ? '\nSign up for news and updates: Yes' : ''}`; location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(d.Subject)}&body=${encodeURIComponent(text)}`;
+  const d = Object.fromEntries(new FormData(form)); sent.hidden = unsent.hidden = true; button.disabled = true; form.setAttribute('aria-busy', 'true');
+  const ok = await deliver(form, d); button.disabled = false; form.removeAttribute('aria-busy'); const show = (p) => { p.hidden = false; p.scrollIntoView({ block: 'nearest' }); }; if (ok) { form.reset(); show(sent); return; }
+  // Not delivered: keep what was typed, say so, and open the visitor's email app with the message filled in.
+  show(unsent); const text = `${d.Message}\n\n${d['First Name']} ${d['Last Name']}\n${d.Email}${d['Sign up for news and updates'] ? '\nSign up for news and updates: Yes' : ''}`, mail = document.createElement('a');
+  mail.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(d.Subject)}&body=${encodeURIComponent(text)}`; mail.click();
 });
 document.addEventListener('input', (e) => e.target.closest('[data-form]') && e.target.checkValidity() && e.target.removeAttribute('aria-invalid'));
 

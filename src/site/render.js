@@ -200,18 +200,21 @@ function about() {
 <section><h2>${esc(text(body[2]))}</h2><div class="folds">${folds(jobs).map((f) => fold(esc(f.title), flow(f.body), { set: 'jobs' })).join('')}</div><p class="visit">${runs(visit.runs)}</p></section>
 <section><h2>${esc(text(why[0]))}</h2><div class="folds">${folds(why.slice(1)).map((f) => fold(esc(f.title), f.body.map((n) => `<p>${runs(n.runs)}</p>`).join(''), { set: 'why' })).join('')}</div></section>`);
 }
+/* Where contact messages are delivered. A new address has to be activated once, see README. */
+const FORM_TO = 'info@technicommechanical.com';
 function contact() {
-  const s = C.contact.sections[0], h2 = s.find((n) => n.t === 'h2'), info = s.find((n) => n.t === 'p'), frame = s.find((n) => n.t === 'iframe');
+  const s =C.contact.sections[0], h2 = s.find((n) => n.t === 'h2'), info = s.find((n) => n.t === 'p'), frame = s.find((n) => n.t === 'iframe');
   const req = '<span class="req">(required)</span>';
   return sheet('', `<div class="contact-grid"><div>${top(s)}
-  <form class="form" data-form data-to="info@technicommechanical.com" novalidate>
+  <form class="form" data-form data-to="${FORM_TO}" action="https://formsubmit.co/${FORM_TO}" method="post">
     <fieldset><legend>Name ${req}</legend><div class="two"><label><span>First Name</span><input name="First Name" autocomplete="given-name" required></label><label><span>Last Name</span><input name="Last Name" autocomplete="family-name" required></label></div></fieldset>
     <label><span>Email ${req}</span><input name="Email" type="email" autocomplete="email" required></label>
     <label class="check"><input name="Sign up for news and updates" type="checkbox" value="Yes"><span>Sign up for news and updates</span></label>
     <label><span>Subject ${req}</span><input name="Subject" required></label>
     <label><span>Message ${req}</span><textarea name="Message" rows="4" required></textarea></label>
+    <input class="honey" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn btn-solid" type="submit"><span>Submit</span>${arrow}</button>
-    <p class="sent" role="status" hidden>Thank you!</p>
+    <div class="outcome" role="status"><p class="sent" hidden>Thank you!</p><p class="unsent" hidden>Your message was not sent. Please send it from your email app, or call <a href="tel:7034339445">(703)-433-9445</a>.</p></div>
   </form></div>
   <div class="visit-us"><h2>${esc(text(h2))}</h2>${lines(info.runs)}${map(frame.src, 'Technicom Inc. location')}</div></div>`, 'sheet-wide', false);
 }

@@ -60,7 +60,15 @@ Add `?stills` to an address to see the still-picture version.
 
 ## Contact form
 
-Set `VITE_FORM_ENDPOINT` at build time to the URL of a form service that accepts JSON (Formspree, Basin, your own API). Without it, Submit opens the visitor's email app with the message addressed to info@technicommechanical.com.
+Messages are delivered by [FormSubmit](https://formsubmit.co) to the address in `FORM_TO` (`src/site/render.js`). No account or key is needed, but the inbox has to be activated once:
+
+1. Open the Contact page of the published site and send a test message.
+2. In that inbox, open the email from FormSubmit (check spam) and click its activation link.
+3. Send a second test message. It should arrive, and the page should say "Thank you!".
+
+Test again after changing `FORM_TO` or moving the site to another domain, in case it needs activating there too. Until the inbox is activated, or whenever the service fails, the page says the message was not sent and opens the visitor's email app with everything filled in.
+
+To use another service that accepts JSON (Formspree, Basin, your own API), set `VITE_FORM_ENDPOINT` to its URL at build time. It must answer with `success: true` or `ok: true`.
 
 ## Hosting
 
