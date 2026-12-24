@@ -1,150 +1,146 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
+import { VIEWS, TAGS, SPOTS, TOUR } from '../three/views.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
-const root = document.documentElement, $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const gl = (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; } })();
-root.classList.toggle('calm', calm); root.classList.toggle('no-gl', !gl || calm);
+const root = document.documentElement, body = document.body, $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 1000px)'), mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+root.classList.toggle('calm', calm);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* ---- smooth scrolling (wheel only; touch stays native) ---- */
-let lenis = null;
-if (!calm) {
-  lenis = new Lenis({ lerp: .1, anchors: true }); lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+/* ---------------- the house ---------------- */
+const canvas = $('[data-house]'), still = $('.still'), tagBox = $('.tags');
+let world = null, view = body.dataset.view, landed = Promise.resolve(true);
+/* Without WebGL the same places appear as still pictures. */
+const picture = (k) => { const next = still.cloneNode(); next.style.backgroundImage = `url(./img/house/${k}.webp)`; const im = new Image(); im.onload = () => { $('.stage').insertBefore(next, canvas); next.animate([{ opacity: 0 }, { opacity: 1 }], calm ? 1 : 900).finished.then(() => $$('.still').slice(0, -1).forEach((e) => e.remove())); }; im.src = `./img/house/${k}.webp`; };
+function fly(k) {
+  if (!VIEWS[k]) return landed; if (k === view && world?.view === k) return landed; view = k; clearTags(); mark(); measure();
+  if (!world) { if (root.classList.contains('flat')) picture(k); return (landed = Promise.resolve(true)); }
+  landed = world.go(k); landed.then((ok) => ok && view === k && showTags(k)); return landed;
 }
-const goTo = (y) => (lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y));
+function mark() {
+  $$('[data-go]').forEach((e) => { const on = e.dataset.go === view; e.classList.toggle('is-on', on); if (e.tagName === 'A') on ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'); });
+  const inside = !!VIEWS[view].in; $$('.modes button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.go === 'interior') === inside)); root.classList.toggle('is-inside', inside);
+  const list = $('[data-rooms]'), rooms = inside && !!$(`[data-rooms] [data-go="${view}"]`) || view === 'interior'; list.inert = !rooms; root.classList.toggle('has-rooms', rooms);
+  const on = $('.panel .is-on'); if (on && !wide.matches) on.parentElement.parentElement.scrollTo({ left: on.offsetLeft - innerWidth / 2 + on.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
+}
+/* tell the camera which part of the window is free */
+function measure() {
+  requestAnimationFrame(() => {
+    const seen = (e) => e && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null, main = [$('.card.is-on'), $('.sheet.is-on'), root.classList.contains('has-intro') && $('.intro')].filter(Boolean)[0]?.getBoundingClientRect(), panel = seen($('.panel')), bar = seen($('.bar')), head = $('.site-head').getBoundingClientRect().height, W = innerWidth, H = innerHeight;
+    const f = wide.matches ? { l: main ? main.right : 0, r: panel ? W - panel.left : 0, t: head, b: bar ? H - bar.top + (root.classList.contains('has-rooms') ? 68 : 0) : 0 } : { l: 0, r: 0, t: head, b: H - Math.min(main?.top ?? H, panel?.top ?? H, bar?.top ?? H) };
+    if (f.l > W * .62) f.l = W * .4; world?.space(f); free = f; root.style.setProperty('--mid', `${main && wide.matches && !root.classList.contains('has-intro') ? (f.l + W - f.r) / 2 : Math.max(W / 2, main && wide.matches ? main.right + 136 : 0)}px`);
+  });
+}
+let free = { l: 0, r: 0, t: 0, b: 0 };
 
-/* ---- header and menus ---- */
-const head = $('[data-head]'), burger = $('.burger'), nav = $('#nav'), wide = matchMedia('(min-width: 900px)');
-const onScroll = () => root.classList.toggle('is-scrolled', scrollY > 40); addEventListener('scroll', onScroll, { passive: true }); onScroll();
-const groups = $$('.has-menu', nav);
-const setMenu = (g, on) => { g.classList.toggle('is-open', on); $('button', g).setAttribute('aria-expanded', on); };
-const closeMenus = (but) => groups.forEach((g) => g !== but && setMenu(g, false));
+/* labels with leader lines, pinned to the equipment */
+let tags = [], spots = [];
+const NS = 'http://www.w3.org/2000/svg', lines = document.createElementNS(NS, 'svg'); tagBox.append(lines);
+const nameOf = (k) => ($(`[data-go="${k}"] span`) || $(`[data-go="${k}"]`) || $(`#${k} h2`))?.textContent || TAGS[k]?.[0].t || '';
+function clearTags() { for (const t of [...tags, ...spots]) { t.el.classList.remove('is-on'); t.path?.classList.remove('is-on'); setTimeout(() => { t.el.remove(); t.path?.remove(); }, 350); } tags = []; spots = []; }
+function showTags(k) {
+  clearTags(); (TAGS[k] || []).forEach((t, i) => { if (!wide.matches && !t.main && i > 2) return; const el = document.createElement('span'), path = document.createElementNS(NS, 'path'); el.className = `tag${t.main ? ' tag-main' : ''}`; el.textContent = t.t; path.setAttribute('pathLength', 1); el.style.setProperty('--i', i); path.style.setProperty('--i', i); if (t.main) path.classList.add('main'); lines.append(path); tagBox.append(el); const o = { ...t, el, path, w: el.offsetWidth, a: {} }; tags.push(o); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('is-on'); path.classList.add('is-on'); })); });
+  (SPOTS[k] || []).forEach(([id, p], i) => { const el = document.createElement('button'); el.type = 'button'; el.tabIndex = -1; el.className = `spot${TAGS[id]?.[0].main ? '' : ' spot-room'}`; el.dataset.go = id; el.style.setProperty('--i', i); el.innerHTML = `<i></i><span>${nameOf(id)}</span>`; tagBox.append(el); spots.push({ el, p, a: {} }); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-on'))); });
+}
+/* On phones, labels on the right start below the tour button. */
+function pin() {
+  const W = innerWidth, s = wide.matches ? Math.min(1, innerHeight / 860) : .5, L = free.l + 12, R = W - free.r - 12, T = free.t + 26, B = innerHeight - free.b - 12;
+  for (const t of tags) { const a = world.project(t.p, t.a), left = t.d[0] < 0, x = left ? Math.max(L + t.w, Math.min(R, a.x + t.d[0] * s)) : Math.min(R - t.w, Math.max(L, a.x + t.d[0] * s)), y = Math.max(!wide.matches && !left ? T + 62 : T, Math.min(B, a.y + t.d[1] * s)); t.el.style.transform = `translate(${(left ? x - t.w : x).toFixed(1)}px, ${y.toFixed(1)}px) translateY(-100%)`; t.path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}H${(left ? x - t.w : x + t.w).toFixed(1)}`); }
+  for (const t of spots) { const a = world.project(t.p, t.a); t.el.classList.toggle('flip', a.x > R - 130); t.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px)`; }
+}
+
+/* ---------------- pages: one house, many addresses ---------------- */
+const KNOWN = ['', 'index', 'home', 'hvac', 'refrigeration', 'maintenance', 'commercial', 'residential', 'food-beverage', 'new-construction', 'about', 'contact', 'services', 'markets'], ALIAS = { index: '', home: '', services: 'hvac', markets: 'commercial' }, dir = location.pathname.replace(/[^/]*$/, ''), cache = new Map();
+const route = (href) => { const u = new URL(href, location.href); if (u.origin !== location.origin || !u.pathname.startsWith(dir)) return null; const f = u.pathname.slice(dir.length).replace(/\.html$/, ''); return KNOWN.includes(f) ? ALIAS[f] ?? f : null; };
+let here = route(location.href) ?? '', back = null;
+const snapshot = (d) => ({ main: $('#page', d).innerHTML, title: d.title, page: d.body.dataset.page, view: d.body.dataset.view });
+cache.set(here, snapshot(document));
+const load = async (r) => { if (!cache.has(r)) { const q = await fetch(`./${r}`); if (!q.ok) throw new Error(q.status); cache.set(r, snapshot(new DOMParser().parseFromString(await q.text(), 'text/html'))); } return cache.get(r); };
+
+async function visit(href, { push = true, focus = true } = {}) {
+  const r = route(href), u = new URL(href, location.href); stopTour();
+  if (r !== here) {
+    let p; try { p = await load(r); } catch { location.href = href; return; }
+    if (push) { if (r === 'contact') back = location.href; history.pushState(null, '', u.pathname === location.pathname && !r ? dir : `${dir}${r}${u.hash}`); }
+    $('#page').innerHTML = p.main; document.title = p.title; body.dataset.page = p.page; body.dataset.view = p.view; here = r;
+    $$('.nav a').forEach((a) => { route(a.href) === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); $$('.has-menu').forEach((g) => g.classList.toggle('is-current', !!$('[aria-current]', g)));
+  } else if (push && u.href !== location.href) history.pushState(null, '', u.hash ? u.hash : `${dir}${here}`);
+  arrange(focus);
+}
+/* show what the address asks for: a page, one service, or a part of the home panel */
+function arrange(focus = false) {
+  const id = decodeURIComponent(location.hash.slice(1)), t = id ? document.getElementById(id) : null, card = t?.matches('.card') ? t : null, sheet = card ? null : t ? t.closest('.sheet') : here ? $('.sheet') : null;
+  open(card, sheet); if (t && sheet && t !== sheet) $('.sheet-in', sheet).scrollTop = t.offsetTop - 24; else if (sheet) $('.sheet-in', sheet).scrollTop = 0;
+  if (sheet?.id === 'more') reviews(); fly(card ? id : body.dataset.view); if (focus) (card || (sheet && $('.sheet-in', sheet)) || canvas).focus?.({ preventScroll: true });
+}
+function open(card, sheet) {
+  $$('.card, .sheet').forEach((e) => { const on = e === card || e === sheet; e.classList.toggle('is-on', on); e.inert = !on; if (on) e.tabIndex = -1; }); const intro = $('.intro'), first = !card && !sheet && here === '' && !free3d; if (intro) intro.inert = !first;
+  root.classList.toggle('has-card', !!card); root.classList.toggle('has-sheet', !!sheet); root.classList.toggle('has-intro', first); measure();
+}
+let free3d = false; // looking around the house with no text in the way
+/* go to a place on the house without leaving the page */
+function look(k) { stopTour(); free3d = here === ''; if (here === '') { if (location.hash) history.replaceState(null, '', dir); open(null, null); } fly(k); }
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const go = e.target.closest('button[data-go]'), a = e.target.closest('a[href]');
+  if (go) { const k = go.dataset.go; if ($(`.cards #${k}`)) { free3d = false; visit(`./#${k}`); } else if (here !== '' && go.classList.contains('spot') && TAGS[k]?.[0].main) visit(`./#${k}`); else look(k); return; }
+  if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+  if (a.classList.contains('skip')) return; const r = route(a.href); if (r === null) return; e.preventDefault(); setNav(false); closeMenus(); free3d = false;
+  if (a.hasAttribute('data-close') && here === 'contact' && back) { const b = back; back = null; visit(b); return; } visit(a.href);
+});
+addEventListener('popstate', () => { free3d = false; visit(location.href, { push: false }); });
+document.addEventListener('toggle', (e) => { const d = e.target; if (!d.matches?.('.fold')) return; if (d.open) { if (d.dataset.view) { stopTour(); fly(d.dataset.view); } } else if (d.dataset.view && !$('.fold[open][data-view]')) fly(body.dataset.view); }, true);
+
+/* ---------------- unattended tour ---------------- */
+const play = $('[data-tour]'); let run = 0, touched = false;
+function stopTour() { run++; if (root.classList.contains('is-touring')) { root.classList.remove('is-touring'); play.setAttribute('aria-pressed', 'false'); play.setAttribute('aria-label', 'Play'); } }
+async function tour() {
+  stopTour(); const me = ++run; if (here !== '') { await visit('./', { focus: false }); run = me; } root.classList.add('is-touring'); play.setAttribute('aria-pressed', 'true'); play.setAttribute('aria-label', 'Pause'); let i = Math.max(0, TOUR.findIndex(([k]) => k === view));
+  for (;; i = (i + 1) % TOUR.length) {
+    const [k, stay] = TOUR[i], card = $(`.cards #${k}`); free3d = !card && k !== 'home'; open(card, null); const arrive = fly(k); play.style.setProperty('--stay', `${stay + 3}s`); play.classList.remove('tick'); void play.offsetWidth; play.classList.add('tick');
+    await arrive; if (me !== run) return; await wait(stay * 1000); if (me !== run) return; while (document.hidden) { await wait(500); if (me !== run) return; }
+  }
+}
+play.addEventListener('click', () => { touched = true; root.classList.contains('is-touring') ? stopTour() : tour(); });
+['pointerdown', 'keydown', 'wheel'].forEach((n) => addEventListener(n, (e) => { touched = true; if (!e.target.closest?.('[data-tour]')) stopTour(); }, { passive: true, capture: true }));
+
+/* ---------------- menu ---------------- */
+const burger = $('.burger'), nav = $('#nav'), groups = $$('.has-menu', nav);
+const setMenu = (g, on) => { g.classList.toggle('is-open', on); $('button', g).setAttribute('aria-expanded', on); }, closeMenus = (but) => groups.forEach((g) => g !== but && setMenu(g, false));
 groups.forEach((g) => {
-  const b = $('button', g); let t;
-  b.addEventListener('click', (e) => { const hoverOpened = wide.matches && mouse && e.detail > 0; closeMenus(g); setMenu(g, hoverOpened ? true : !g.classList.contains('is-open')); });
-  g.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(t); closeMenus(g); setMenu(g, true); } });
-  g.addEventListener('pointerleave', (e) => { if (wide.matches && e.pointerType === 'mouse') t = setTimeout(() => setMenu(g, false), 160); });
+  const b = $('button', g); let t; b.addEventListener('click', (e) => { const byHover = wide.matches && mouse && e.detail > 0; closeMenus(g); setMenu(g, byHover ? true : !g.classList.contains('is-open')); });
+  g.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(t); closeMenus(g); setMenu(g, true); } }); g.addEventListener('pointerleave', (e) => { if (wide.matches && e.pointerType === 'mouse') t = setTimeout(() => setMenu(g, false), 160); });
   g.addEventListener('focusout', (e) => { if (wide.matches && !g.contains(e.relatedTarget)) setMenu(g, false); });
 });
-const setNav = (on) => {
-  root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.close : burger.dataset.open);
-  on ? lenis?.stop() : lenis?.start(); document.body.style.overflow = on ? 'hidden' : '';
-  $$('main, .foot').forEach((e) => { e.inert = on; });
-};
-burger.addEventListener('click', () => setNav(!root.classList.contains('nav-open')));
-wide.addEventListener('change', () => { setNav(false); closeMenus(); });
+const setNav = (on) => { if (on === root.classList.contains('nav-open')) return; root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.close : burger.dataset.open); $$('#page, .panel, .bar, .talk').forEach((e) => { e.inert = on; }); };
+burger.addEventListener('click', () => setNav(!root.classList.contains('nav-open'))); wide.addEventListener('change', () => { setNav(false); closeMenus(); measure(); }); document.addEventListener('pointerdown', (e) => { if (wide.matches && !e.target.closest('.has-menu')) closeMenus(); });
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (root.classList.contains('nav-open')) { setNav(false); burger.focus(); return; }
-  const g = groups.find((x) => x.classList.contains('is-open')); if (g) { const inside = g.contains(document.activeElement); setMenu(g, false); if (inside) $('button', g).focus(); }
+  if (e.key === 'Escape') { if (root.classList.contains('nav-open')) { setNav(false); burger.focus(); return; } const g = groups.find((x) => x.classList.contains('is-open')); if (g) { setMenu(g, false); if (g.contains(document.activeElement)) $('button', g).focus(); return; } const x = $('.card.is-on .x, .sheet.is-on .x'); if (x) x.click(); else if (free3d) { free3d = false; visit('./'); } return; }
+  if (e.target !== canvas || !world) return; const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], '+': [0, 0, .88], '=': [0, 0, .88], '-': [0, 0, 1.14] }[e.key]; if (k) { e.preventDefault(); world.nudge(...k); }
 });
-document.addEventListener('pointerdown', (e) => { if (wide.matches && !e.target.closest('.has-menu')) closeMenus(); });
-const ink = $('.nav-ink'), current = $('.is-current > .nav-link', nav);
-const moveInk = (el) => { if (!wide.matches || !el) { ink.style.opacity = 0; return; } const a = el.getBoundingClientRect(), n = nav.getBoundingClientRect(); ink.style.bottom = `${n.bottom - a.bottom + 4}px`; ink.style.transform = `translateX(${a.left - n.left}px) scaleX(${a.width})`; ink.style.opacity = 1; };
-$$('.nav-link', nav).forEach((l) => l.addEventListener('pointerenter', () => moveInk(l))); nav.addEventListener('pointerleave', () => moveInk(current)); document.fonts.ready.then(() => moveInk(current)); addEventListener('resize', () => moveInk(current));
+addEventListener('resize', measure);
 
-/* ---- reveals ---- */
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-$$('[data-rise]').forEach((e) => io.observe(e));
-if (calm) $$('[data-split]').forEach((e) => e.classList.add('set'));
-else document.fonts.ready.then(() => $$('[data-split]').forEach((el) => {
-  SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'sl', autoSplit: true, onSplit: (s) => {
-    const first = !el.classList.contains('set'); el.classList.add('set'); if (!first) return undefined;
-    return gsap.from(s.lines, { yPercent: 125, duration: 1.25, stagger: .09, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-  } });
-}));
-
-/* ---- scroll-linked depth ---- */
-if (!calm) {
-  $$('[data-parallax]').forEach((w) => gsap.fromTo($('img', w), { yPercent: -13 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: w, start: 'top bottom', end: 'bottom top', scrub: true } }));
-  $$('[data-grow]').forEach((w) => {
-    gsap.fromTo(w, { '--in': '14%' }, { '--in': '0%', ease: 'none', scrollTrigger: { trigger: w, start: 'top 95%', end: 'top 15%', scrub: .4 } });
-    gsap.fromTo($('img', w), { yPercent: -14, scale: 1.12 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: w, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-  $$('.market').forEach((m) => gsap.fromTo(m, { '--py': '-1.6%' }, { '--py': '1.6%', ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: true } }));
-}
-
-/* ---- markets ---- */
-const wall = $$('.markets .market');
-wall.forEach((m) => { const open = () => wall.forEach((x) => x.classList.toggle('is-open', x === m)); m.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && open()); m.addEventListener('focusin', open); });
-if (mouse) $$('.market, .hero-scene').forEach((m) => (m.closest('.hero') || m).addEventListener('pointermove', (e) => { const r = m.getBoundingClientRect(); m.style.setProperty('--mx', `${e.clientX - r.left}px`); m.style.setProperty('--my', `${e.clientY - r.top}px`); }));
-
-/* ---- pointer ring over equipment ---- */
-if (mouse && !calm && $('[data-grab]')) {
-  const ring = document.createElement('div'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); ring.innerHTML = '<svg viewBox="0 0 40 16"><path d="M9 3 4 8l5 5M31 3l5 5-5 5"/></svg>'; document.body.append(ring);
-  const x = gsap.quickTo(ring, 'x', { duration: .35, ease: 'power3' }), y = gsap.quickTo(ring, 'y', { duration: .35, ease: 'power3' });
-  addEventListener('pointermove', (e) => { x(e.clientX); y(e.clientY); ring.classList.toggle('on', !!e.target.closest?.('[data-grab]')); }, { passive: true });
-  addEventListener('pointerdown', () => ring.classList.add('down')); addEventListener('pointerup', () => ring.classList.remove('down')); addEventListener('scroll', () => ring.classList.remove('on'), { passive: true });
-}
-
-/* ---- hero ---- */
-const near = (el, fn, margin = '120% 0px') => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin }); o.observe(el); };
-const failed = (e) => { console.warn('3D unavailable, showing stills.', e); root.classList.add('no-gl'); ScrollTrigger.refresh(); };
-const ready = () => root.classList.add('is-ready');
-const hero = $('[data-hero]');
-if (hero) {
-  const state = { p: 0, mx: 0, my: 0 }, lines = $$('.ln > span', hero), rest = [$('.hero-sub', hero), ...$('.hero-act', hero).children], loader = $('.loader');
-  const seen = sessionStorage.getItem('seen'); if (seen) loader?.remove(); sessionStorage.setItem('seen', '1');
-  if (calm) ready();
-  else {
-    gsap.set(lines, { yPercent: 125 }); gsap.set(rest, { opacity: 0, y: 28 });
-    const copyIn = (at) => gsap.timeline({ delay: at }).to(lines, { yPercent: 0, duration: 1.5, stagger: .13, ease: 'expo.out' }).to(rest, { opacity: 1, y: 0, duration: 1.1, stagger: .12, ease: 'expo.out' }, .45);
-    const copy = $('.hero-copy', hero), claims = $$('.claims li', hero), shade = $('.hero-shade', hero);
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: .7 } });
-    tl.to(state, { p: 1, duration: 1 }, 0).fromTo(copy, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: () => -innerHeight * .16, duration: .12, ease: 'power1.in' }, .05).to(shade, { '--shade': .55, duration: .14 }, .06);
-    [[.23, .44], [.48, .69], [.74, .95]].forEach(([a, b], i) => { tl.fromTo(claims[i], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .05, ease: 'power2.out' }, a).to(claims[i], { opacity: 0, y: -50, duration: .045, ease: 'power2.in' }, b - .045); });
-    if (mouse) addEventListener('pointermove', (e) => { state.mx = e.clientX / innerWidth * 2 - 1; state.my = 1 - e.clientY / innerHeight * 2; }, { passive: true });
-    let started = false; const start = (play) => { if (started) return play?.(); started = true; ready(); play?.(); copyIn(seen ? .15 : .75); };
-    const slow = setTimeout(() => start(), 4500); // never hold the headline hostage to the 3D
-    loader?.style.setProperty('--p', .45);
-    if (gl) import('../three/hero.js').then(({ initHero }) => { loader?.style.setProperty('--p', .8); return initHero($('[data-hero-canvas]'), state); }).then((h) => { clearTimeout(slow); loader?.style.setProperty('--p', 1); setTimeout(() => start(h.play), seen ? 0 : 450); }).catch((e) => { clearTimeout(slow); failed(e); start(); });
-    else { clearTimeout(slow); start(); }
-  }
-}
-
-/* ---- services showcase ---- */
-const svc = $('[data-services]');
-if (svc && gl && !calm) {
-  const state = { p: 0 }, items = $$('.svc', svc), mark = [.12, .5, .9]; let on = -1;
-  const pick = (p) => { const i = p < .33 ? 0 : p < .67 ? 1 : 2; if (i !== on) { on = i; items.forEach((e, k) => e.classList.toggle('is-on', k === i)); } }; pick(0);
-  gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: svc, start: 'top top', end: 'bottom bottom', scrub: .6 }, onUpdate: () => pick(state.p) });
-  const jump = (i) => goTo(svc.offsetTop + (svc.offsetHeight - innerHeight) * mark[i]); items.forEach((e, i) => { $('h3', e).addEventListener('click', () => jump(i)); e.addEventListener('focusin', () => { if (i !== on) jump(i); }); });
-  near(svc, () => import('../three/services.js').then(({ initServices }) => initServices($('[data-services-canvas]'), state)).catch(failed));
-}
-const prod = $('[data-product]');
-if (prod && gl && !calm) {
-  const state = { p: 0 }; gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: prod.closest('.ph'), start: 'top top', end: 'bottom top', scrub: .6 } });
-  import('../three/services.js').then(({ initProduct }) => initProduct(prod, prod.dataset.product, state)).catch(failed);
-}
-
-/* ---- Google reviews widget from the original site ---- */
-const rev = $('[data-reviews]');
-if (rev) near(rev.parentElement, () => {
-  const w = document.createElement('div'); w.className = rev.dataset.reviews; rev.append(w);
-  const s = document.createElement('script'); s.src = 'https://elfsightcdn.com/platform.js'; s.async = true; s.onerror = () => { rev.replaceChildren(); ScrollTrigger.refresh(); }; document.head.append(s);
-  new ResizeObserver(() => ScrollTrigger.refresh()).observe(rev);
-  setTimeout(() => { if (!w.childElementCount) rev.replaceChildren(); }, 12000);
-}, '60% 0px');
-
-/* ---- accordions and form ---- */
-$$('details').forEach((d) => d.addEventListener('toggle', () => setTimeout(() => ScrollTrigger.refresh(), 650)));
-const form = $('[data-form]');
-form?.addEventListener('submit', async (e) => {
-  e.preventDefault(); let bad = null;
-  $$('input, textarea', form).forEach((f) => { const ok = f.checkValidity(); ok ? f.removeAttribute('aria-invalid') : f.setAttribute('aria-invalid', 'true'); if (!ok) bad ??= f; });
-  if (bad) { bad.focus(); bad.reportValidity(); return; }
+/* ---------------- contact form ---------------- */
+document.addEventListener('submit', async (e) => {
+  const form = e.target; if (!form.matches('[data-form]')) return; e.preventDefault(); let bad = null;
+  $$('input, textarea', form).forEach((f) => { const ok = f.checkValidity(); ok ? f.removeAttribute('aria-invalid') : f.setAttribute('aria-invalid', 'true'); if (!ok) bad ??= f; }); if (bad) { bad.focus(); bad.reportValidity(); return; }
   const d = Object.fromEntries(new FormData(form)), endpoint = import.meta.env.VITE_FORM_ENDPOINT;
-  if (endpoint) {
-    const b = $('[type=submit]', form); b.disabled = true;
-    try { const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(r.status); $('.sent', form).hidden = false; form.reset(); return; } catch (err) { console.error('Form service failed, using email instead.', err); } finally { b.disabled = false; }
-  }
+  if (endpoint) { const b = $('[type=submit]', form); b.disabled = true; try { const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(r.status); $('.sent', form).hidden = false; form.reset(); return; } catch (err) { console.error('Form service failed, using email instead.', err); } finally { b.disabled = false; } }
   // No form service configured: open the visitor's email app with the message filled in.
-  const body = `${d.Message}\n\n${d['First Name']} ${d['Last Name']}\n${d.Email}${d['Sign up for news and updates'] ? '\nSign up for news and updates: Yes' : ''}`;
-  location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(d.Subject)}&body=${encodeURIComponent(body)}`;
+  const text = `${d.Message}\n\n${d['First Name']} ${d['Last Name']}\n${d.Email}${d['Sign up for news and updates'] ? '\nSign up for news and updates: Yes' : ''}`; location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(d.Subject)}&body=${encodeURIComponent(text)}`;
 });
-form?.addEventListener('input', (e) => e.target.checkValidity() && e.target.removeAttribute('aria-invalid'));
-addEventListener('load', () => ScrollTrigger.refresh());
+document.addEventListener('input', (e) => e.target.closest('[data-form]') && e.target.checkValidity() && e.target.removeAttribute('aria-invalid'));
+
+/* reviews widget from the original site, fetched only when its panel opens */
+function reviews() { const r = $('[data-reviews]'); if (!r || r.firstChild) return; const d = document.createElement('div'); d.className = r.dataset.reviews; r.append(d); if (!$('script[data-elf]')) { const s = document.createElement('script'); s.src = 'https://elfsightcdn.com/platform.js'; s.async = true; s.onerror = () => r.replaceChildren(); s.dataset.elf = ''; document.head.append(s); } }
+
+/* ---------------- start ---------------- */
+arrange(); mark();
+if (!new URLSearchParams(location.search).has('stills')) (async () => {
+  try {
+    if (!document.createElement('canvas').getContext('webgl2') || !self.DecompressionStream) throw new Error('no WebGL 2');
+    const debug = new URLSearchParams(location.search).has('debug'), { createWorld } = await import('../three/world.js'), bar = $('.load i'), flat = () => { world?.stop(); world = null; clearTags(); root.classList.add('flat'); picture(view); };
+    const w = await createWorld(canvas, { base: './house/', calm, progress: (p) => bar.style.setProperty('--p', p), tooSlow: debug ? null : flat });
+    world = w; if (debug) window.W = w; measure(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); w.begin(view); const step = () => {}; step.frame = pin; w.listen(step); w.start(); root.classList.add('is-ready'); wait(calm ? 0 : 1900).then(() => showTags(view));
+    setTimeout(() => { if (!touched && here === '' && !location.hash && !calm) tour(); }, 9000);
+  } catch (err) { console.warn('Showing still pictures instead of live 3D.', err); root.classList.add('flat', 'is-ready'); }
+})(); else root.classList.add('flat', 'is-ready');

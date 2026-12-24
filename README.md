@@ -1,6 +1,6 @@
 # Technicom HVAC website
 
-Redesign of technicomhvac.com: ten static pages with live 3D equipment (Three.js), GSAP and Lenis.
+One live 3D house is the whole website. Visitors turn it, open it, fly into its rooms and see how each service works; the original pages open as panels over it. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
 
 ## Run it
 
@@ -16,15 +16,47 @@ npm run dev
 | Path | What it holds |
 |---|---|
 | `src/content/content.json` | All company copy, extracted from the original site by script. Edit copy here. |
-| `src/site/render.js` | Page templates and navigation |
+| `src/site/render.js` | Pages, menus and the nine services. Service explanations are looked up in `content.json`, never typed. |
 | `src/css/site.css` | Styles |
-| `src/js/main.js` | Menus, scrolling, reveals, contact form |
-| `src/three/` | Equipment models, hero camera script, services showcase |
-| `public/img/` | Original logos and photos, plus rendered market scenes |
-| `art/` | Blender (Cycles) scripts that made the rendered scenes |
-| `dev/` | Model bench and GLB exporter; not part of the site |
+| `src/js/main.js` | Page changes without reloading, labels, unattended tour, menus, contact form |
+| `src/three/views.js` | Every camera position, flight, label, clickable point and the tour order. Start here to change what the camera does. |
+| `src/three/world.js` | Renderer, camera, animation, lens effects, slow-device handling |
+| `src/three/house.js` | Loads the house; surface patterns, baked light, the opening front, see-through walls |
+| `src/three/system.js` | Furnace, condenser, ducts, vents, thermostat, filter, fresh-air unit, water heater, airflow |
+| `src/three/yard.js` | Sky, lawn, trees, soil |
+| `public/house/` | House geometry and baked light (generated, see below) |
+| `public/img/` | Original logos and photos; `house/` holds the still pictures |
+| `art/` | Blender scripts that model the house and bake its light |
+| `scripts/` | Copy checker and still-picture capture |
+| `dev/` | Test benches; not part of the site |
 
 The root `.html` files are empty stubs filled in by the plugin in `vite.config.js`.
+
+## Changing the house
+
+The house is modelled and lit in `art/house.py` (Blender 4.5 as the `bpy` Python module, plus `scipy` and `pillow`):
+
+```bash
+python art/house.py bake 2048 44
+```
+
+```bash
+for a in ext in1 in2 ground; do python art/denoise.py $a; done
+```
+
+```bash
+python art/install.py
+```
+
+`install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures with `scripts/capture-stills.cjs`.
+
+## When 3D is not available
+
+- No WebGL 2, or a device too slow even at reduced quality: the same interface runs over still pictures.
+- Reduced motion turned on: no unattended tour, no drifting camera, cuts instead of flights.
+- Scripts off: each page reads as a normal document.
+
+Add `?stills` to an address to see the still-picture version.
 
 ## Contact form
 
@@ -36,10 +68,10 @@ Any static host that serves `/hvac` from `hvac.html` works: Netlify, Cloudflare 
 
 ### Preview on GitHub Pages
 
-`.github/workflows/pages.yml` builds and publishes every push to `main`. It needs Settings > Pages > Source set to "GitHub Actions" once. The preview is marked `noindex` so search engines skip it; remove `SITE_PREVIEW` from the workflow if this ever becomes the real site.
+`.github/workflows/pages.yml` builds and publishes every push to `main`. The preview is marked `noindex` so search engines skip it; remove `SITE_PREVIEW` from the workflow if this ever becomes the real site.
 
 The Google reviews widget (Elfsight) and the Google map load from those services. If Elfsight limits the widget to certain domains, add the new domain in its settings.
 
 ## Check the copy against the original
 
-`python3 scripts/verify-content.py <folder of saved original pages>` compares every word, link and title with the built site.
+`python3 scripts/verify-content.py <folder of saved original pages>` compares every word, link and title with the built site, and fails if the interface shows any text that is neither original nor a name from the project brief.

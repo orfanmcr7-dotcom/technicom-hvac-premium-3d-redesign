@@ -17,22 +17,11 @@ const plain = (rs) => rs.map(([t, , h]) => (h ? `<a href="${esc(url(h))}"${ext(h
 const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 const btn = (n, cls = '') => `<a class="btn ${cls}" href="${esc(url(n.href))}"><span>${esc(n.text)}</span>${arrow}</a>`;
 const more = (t, href, label) => `<a class="more" href="${esc(url(href))}" aria-label="${esc(t)}: ${esc(label)}"><span>${esc(t)}</span>${arrow}</a>`;
-const rise = (i = 0) => ` data-rise style="--i:${i}"`;
 
-/* Art direction per destination */
-const ART = {
-  '/hvac': { model: 'rooftopUnit', img: 'unit-hvac', icon: 'HVAC' },
-  '/refrigeration': { model: 'refrigerationRack', img: 'unit-refrigeration', icon: 'Ice' },
-  '/maintenance': { model: 'serviceUnit', img: 'unit-maintenance', icon: 'Maintenance' },
-  '/commercial': { img: 'market-commercial', icon: 'skyline', pos: '62% 88%' },
-  '/residential': { img: 'market-residential', icon: 'country-house', pos: '56% 50%' },
-  '/new-construction': { img: 'market-new-construction', icon: 'New-Construction', pos: '50% 50%' },
-  '/food-beverage': { img: 'market-food-beverage', icon: 'restaurant', pos: '70% 50%' },
-};
-const picture = (name, sizes, { eager = false, pos = '50% 50%', alt = '' } = {}) =>
-  `<img src="./img/${name}-1760.webp" srcset="./img/${name}-880.webp 880w, ./img/${name}-1760.webp 1760w" sizes="${sizes}" alt="${esc(alt)}" width="1760" height="1100" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" style="object-position:${pos}">`;
-const photo = (name, sizes, alt, eager = false, r = [1920, 1280]) =>
-  `<img src="./img/${name}-1920.webp" srcset="./img/${name}-900.webp 900w, ./img/${name}-1920.webp 1920w" sizes="${sizes}" alt="${esc(alt)}" width="${r[0]}" height="${r[1]}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const ICON = { '/hvac': 'HVAC', '/refrigeration': 'Ice', '/maintenance': 'Maintenance', '/commercial': 'skyline', '/residential': 'country-house', '/new-construction': 'New-Construction', '/food-beverage': 'restaurant' };
+const icon = (h) => `<img class="ico" src="./img/icons/${ICON[h]}.webp" alt="" width="36" height="36" loading="lazy">`;
+const photo = (name, alt, r = [1920, 1280]) =>
+  `<img class="photo" src="./img/${name}-900.webp" srcset="./img/${name}-900.webp 900w, ./img/${name}-1920.webp 1920w" sizes="(min-width: 900px) 36rem, 100vw" alt="${esc(alt)}" width="${r[0]}" height="${r[1]}" loading="lazy" decoding="async">`;
 
 /* Client and brand marks: original artwork, optically balanced with --k */
 const LOGO = {
@@ -42,9 +31,9 @@ const LOGO = {
   Trane: ['Trane', .95], daikin: ['Daikin', 1], amana: ['Amana', .95], carrier: ['Carrier', .85], mitsubishi: ['Mitsubishi Electric', .95],
   honeywell: ['Honeywell', 1], york: ['York', .95], lennox: ['Lennox', .98],
 };
-const logoWall = (imgs, cls = '') => `<ul class="logos ${cls}">${imgs.map((n, i) => {
+const logoWall = (imgs, cls = '') => `<ul class="logos ${cls}">${imgs.map((n) => {
   const f = n.src.split('/').pop(), k = Object.keys(LOGO).find((x) => f.startsWith(x)), [alt, s, file] = LOGO[k];
-  return `<li${rise(i % 4)}><a href="${esc(n.href)}" target="_blank" rel="noopener"><img src="./img/logos/${file || k}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="--k:${s}"></a></li>`;
+  return `<li><a href="${esc(n.href)}" target="_blank" rel="noopener"><img src="./img/logos/${file || k}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="--k:${s}"></a></li>`;
 }).join('')}</ul>`;
 
 /* ---------- chrome ---------- */
@@ -64,14 +53,14 @@ function header(cur) {
   return `<a class="skip" href="#page">Skip to Content</a>
 <header class="site-head" data-head>
   <a class="brand" href="./"><img src="./img/logo-white.webp" alt="Technicom Inc." width="720" height="149"></a>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open Menu" data-open="Open Menu" data-close="Close Menu"><i></i><i></i></button>
+  <button class="burger glass" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open Menu" data-open="Open Menu" data-close="Close Menu"><i></i><i></i></button>
   <nav id="nav" class="nav"><ul class="nav-list">
     ${group('Services', 'menu-services')}
     ${group('Markets', 'menu-markets')}
     <li${cur === '/about' ? ' class="is-current"' : ''}><a class="nav-link" href="./about"${here('/about')}>About Us</a></li>
     <li${cur === '/contact' ? ' class="is-current"' : ''}><a class="nav-link" href="./contact"${here('/contact')}>Contact</a></li>
     <li class="nav-social"><a class="nav-link" href="${FB}" target="_blank" rel="noopener" aria-label="Facebook">${fbIcon}</a></li>
-  </ul><span class="nav-ink" aria-hidden="true"></span></nav>
+  </ul></nav>
 </header>`;
 }
 /* Contact lines keep their original "> " markers. */
@@ -86,80 +75,85 @@ function lines(rs) {
   }).join('')}</ul>`;
 }
 const map = (src, title) => `<div class="map"><iframe src="${esc(src)}" title="${title}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`;
-function footer() {
-  const [logo, info, lic, frame, copy] = C._footer.length === 1 ? C._footer[0] : C._footer;
+function footer(withMap = true) {
+  const [, info, lic, frame, copy] = C._footer.length === 1 ? C._footer[0] : C._footer;
   return `<footer class="foot">
-  <div class="foot-grid wrap">
-    <a class="foot-logo" href="./"><img src="./img/logo-white.webp" alt="Technicom Inc." width="720" height="149" loading="lazy"></a>
-    <div class="foot-info">${lines(info.runs)}</div>
-    <div class="foot-lic">${lines(lic.runs)}</div>
-    ${map(frame.src, 'Map')}
-  </div>
-  <p class="copy wrap">${esc(text(copy))}</p>
+  <a class="foot-logo" href="./"><img src="./img/logo-white.webp" alt="Technicom Inc." width="720" height="149" loading="lazy"></a>
+  <div class="foot-grid"><div>${lines(info.runs)}</div><div>${lines(lic.runs)}</div></div>
+  ${withMap ? map(frame.src, 'Map') : ''}
+  <p class="copy">${esc(text(copy))}</p>
 </footer>`;
 }
+const close = (href = './') => `<a class="x" href="${href}" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>`;
+const sheet = (id, body, cls = '', withMap = true) => `<article class="sheet glass ${cls}"${id ? ` id="${id}"` : ''} data-sheet>${close()}<div class="sheet-in" tabindex="0">${body}${footer(withMap)}</div></article>`;
+
+/* ---------- the services around the house ----------
+   Names and labels come from the owner's brief. Every explanation is looked up in content.json by its opening words. */
+const sayings = Object.values(C).flatMap((p) => (p.sections || []).flat()).filter((n) => n.runs && n.t !== 'h1').map((n) => ({ t: text(n).trim(), n }));
+function cite(start, sentences = 1) {
+  const hit = sayings.find((s) => s.t.startsWith(start)) || sayings.find((s) => s.t.includes(start)); if (!hit) throw new Error(`Not in the original copy: ${start}`);
+  const rest = hit.t.slice(hit.t.indexOf(start)); if (hit.n.t === 'li') return rest;
+  return rest.match(/[^.!?]+(?:\.(?=\d)[^.!?]+)*[.!?]+(?:\s|$)/g).slice(0, sentences).join('').trim();
+}
+const under = (page, h) => { const b = blocks(C[page].sections[1]).out.find((x) => text(x.h) === h); return b.body.map(text); };
+export const SERVICES = [
+  { id: 'cooling', name: 'Air Conditioning', list: () => under('hvac', 'Air Conditioning'), to: '/hvac', d: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M4 11l3.4-.9L6.5 6.700M20 13l-3.4.9.9 3.400M20 11l-3.4-.9.9-3.400M4 13l3.4.9-.9 3.4' },
+  { id: 'heating', name: 'Heating', list: () => under('hvac', 'Heating'), to: '/hvac', d: 'M12 21c-3.9 0-6.5-2.6-6.5-6.1 0-3.1 2-4.7 3.2-6.6.8-1.3 1-3 .7-5.3 3.7 1.5 5.4 4.4 5.3 7.3.9-.5 1.4-1.3 1.6-2.3 1.5 1.8 2.2 4 2.2 6.200C18.5 18.2 15.9 21 12 21zM12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.9 1.7-2.7 2.5-4.7 1.9 1.1 3.1 2.8 3.1 4.7 0 1.6-1.1 2.8-2.8 2.800z' },
+  { id: 'install', name: 'HVAC Installation', list: () => [cite('High-efficiency system installation'), cite('Expert design and installation'), cite('Backed by a 1-year workmanship')], to: '/hvac', d: 'M3.5 11.5 12 4l8.5 7.500M6 9.500V20h12V9.500M12 11.500v5M9.5 14h5' },
+  { id: 'repair', name: 'HVAC Repair', say: () => cite('Small HVAC issues', 2), list: () => [cite('Fast, reliable A/C repair'), cite('Heating system repair')], to: '/hvac', d: 'M14.7 6.300a4.2 4.2 0 0 1 5.3-1.100l-3 3 .3 1.9 1.9.3 1.6-1.700a4.3 4.3 0 0 1-5.7 4.700L8.3 20.200a2.1 2.1 0 0 1-3-3l6.9-6.800a4.3 4.3 0 0 1 2.5-4.100z' },
+  { id: 'maintenance', name: 'Maintenance', say: () => text(C.maintenance.sections[0].find((n) => n.t === 'p')), to: '/maintenance', d: 'M9 5H6.500v15h11V5H15M9 3.500h6V7H9zM9.3 13.600l2 2 3.7-4' },
+  { id: 'ducts', name: 'Ductwork', list: () => [cite('Ventilation, ductwork'), cite('Duct balancing'), cite('Ductwork fabrication')], to: '/hvac', d: 'M3 6h9.500A5.5 5.5 0 0 1 18 11.500V21M3 12h8a1 1 0 0 1 1 1v8M6.5 6v6M12 17h6M10.5 21h9' },
+  { id: 'filter', name: 'Indoor Air Quality', list: () => [cite('Energy-efficient systems to improve'), cite('Thermostat replacement and air')], say: () => cite('Your air matters'), to: '/residential', d: 'M3 9h10.500a2.5 2.5 0 1 0-2.4-3.200M3 13h15a2.7 2.7 0 1 1-2.6 3.500M3 17h7.500a2 2 0 1 1-1.9 2.6' },
+  { id: 'ventilation', name: 'Ventilation', list: () => under('hvac', 'Ventilation'), to: '/hvac', d: 'M12 13.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 10.500C9.5 8.5 9.3 3.8 12.3 3.500c3-.2 3.2 4 1 7.300M13.3 12.700c3.1-.9 7 1.7 5.8 4.4-1.3 2.7-4.9.5-6.5-3.200M10.8 13c-.7 3.1-4.9 5.3-6.6 2.9-1.7-2.5 2-4.4 6.3-3.8' },
+  { id: 'thermostat', name: 'Thermostats', list: () => [cite('Thermostat and humidifier'), cite('Thermostat replacement and air'), cite('Controls & zoning')], to: '/hvac', d: 'M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 16.500a4.5 4.5 0 1 0-4.5-4.500M12 12l3-3' },
+  { id: 'water', name: 'Water Heaters', list: () => under('hvac', 'Water Heaters'), to: '/hvac', extra: true, d: '' },
+];
+const cards = () => { const book = C.hvac.sections[0].find((n) => n.t === 'btn'), read = C.home.sections[2].find((n) => n.t === 'p' && n.runs[0][2]).runs[0][0];
+  return `<div class="cards" data-extra>${SERVICES.map((s) => `<article class="card glass" id="${s.id}" data-card>${close()}<div class="card-in"><h2>${esc(s.name)}</h2>${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="card-act">${btn(book, 'btn-solid')}${more(read, s.to, s.name)}</div></article>`).join('')}</div>`; };
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+export const ROOMS = [['living', 'Living Room'], ['kitchen', 'Kitchen'], ['bedroom', 'Bedroom'], ['bathroom', 'Bathroom'], ['basement', 'Basement'], ['attic', 'Attic']];
+/* floating controls, the same on every page */
+const controls = () => `<nav class="panel glass" aria-label="${esc(text(C.home.sections[2][0]))}" data-panel><ul>${SERVICES.filter((s) => !s.extra).map((s) => `<li><a href="./#${s.id}" data-go="${s.id}">${svg(s.d)}<span>${esc(s.name)}</span></a></li>`).join('')}</ul></nav>
+<div class="rooms" data-rooms inert><ul class="glass">${ROOMS.map(([k, t]) => `<li><button type="button" data-go="${k}">${t}</button></li>`).join('')}</ul></div>
+<div class="bar glass" data-bar><div class="modes" role="group"><button type="button" data-go="exterior" aria-pressed="false">Exterior</button><button type="button" data-go="interior" aria-pressed="false">Interior</button></div>
+<button class="tour" type="button" data-tour aria-pressed="false" aria-label="Play">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.500v13l11-6.500z"/><path class="i-pause" d="M7.5 5.500h3v13h-3zM13.5 5.500h3v13h-3z"/><circle cx="12" cy="12" r="11" pathLength="1"/></svg>'}</button></div>
+<a class="talk" href="./contact" data-talk>${svg('M5 4h4l1.5 4.500L8 10.300a12 12 0 0 0 5.7 5.700l1.8-2.500L20 15v4a1.5 1.5 0 0 1-1.6 1.500C10.6 20 4 13.4 3.5 5.600A1.5 1.5 0 0 1 5 4z')}<span>CONTACT TECHNICOM</span></a>`;
 
 /* ---------- home ---------- */
 function home() {
   const [hero, claims, svc, years, who] = C.home.sections;
   const h1 = hero.filter((n) => n.t === 'h1'), sub = hero.find((n) => n.t === 'p'), links = hero.find((n) => n.t === 'h4').runs.filter((r) => r[2]), book = hero.find((n) => n.t === 'btn');
   const items = []; svc.slice(1).forEach((n) => { if (n.t === 'img') items.push({}); const o = items[items.length - 1]; if (n.t === 'h4') o.title = text(n); if (n.t === 'p') { if (n.runs[0][2]) o.link = n.runs[0]; else o.desc = text(n); } });
-  const services = items.slice(0, 3), markets = items.slice(3);
-  const years_ = { h: years.find((n) => n.t === 'h1'), p: years.find((n) => n.t === 'p'), b: years.find((n) => n.t === 'btn') };
-  return `
-<section class="hero" data-hero>
-  <div class="hero-pin">
-    <div class="hero-scene" aria-hidden="true"><img class="poster" src="./img/unit-hvac-1760.webp" srcset="./img/unit-hvac-880.webp 880w, ./img/unit-hvac-1760.webp 1760w" sizes="100vw" alt=""><canvas data-hero-canvas></canvas><div class="hero-shade"></div><div class="hero-base"></div></div>
-    <div class="hero-copy wrap">
-      <h1><span class="ln"><span>${esc(text(h1[0]))}</span></span> <span class="ln"><span>${esc(text(h1[1]))}</span></span></h1>
-      <p class="hero-sub">${esc(text(sub))}</p>
-      <div class="hero-act">
-        <ul class="hero-links">${links.map(([t, , h]) => `<li><a href="${url(h)}"><span class="chev">&gt;</span>${esc(t.slice(1))}</a></li>`).join('')}</ul>
-        ${btn(book, 'btn-solid')}
-      </div>
-    </div>
-    <ul class="claims wrap">${claims.map((n) => `<li><span class="tick">${esc(n.runs[0][0].trim())}</span> <span>${esc(n.runs[1][0])}</span></li>`).join('')}</ul>
-  </div>
+  const y = { h: years.find((n) => n.t === 'h1'), p: years.find((n) => n.t === 'p'), b: years.find((n) => n.t === 'btn') };
+  const jump = [['our-services', svc[0]], ['years', y.h], ['clients', who[0]]];
+  return `<section class="intro" data-intro>
+  <h1>${esc(text(h1[0]))} ${esc(text(h1[1]))}</h1>
+  <p class="lead">${esc(text(sub))}</p>
+  <ul class="intro-links">${links.map(([t, , h]) => `<li><a href="${url(h)}"><span class="chev">&gt;</span>${esc(t.slice(1))}</a></li>`).join('')}</ul>
+  ${btn(book, 'btn-solid')}
+  <ul class="claims">${claims.map((n) => `<li><span class="tick">${esc(n.runs[0][0].trim())}</span> <span>${esc(n.runs[1][0])}</span></li>`).join('')}</ul>
+  <ul class="jump" data-extra>${jump.map(([id, n]) => `<li><a href="#${id}" data-more>${esc(text(n))}</a></li>`).join('')}</ul>
 </section>
-<section class="field" aria-label="Technicom Inc.">
-  <div class="field-photo" data-parallax>${photo('technician', '100vw', 'A Technicom technician servicing outdoor condensing units', false, [1920, 1440])}</div>
-  <div class="reviews wrap" data-reviews="elfsight-app-cf32cc44-e9e7-48db-9465-284d55c5bf34"></div>
-</section>
-<section class="services" data-services aria-labelledby="our-services">
-  <div class="services-pin">
-    <div class="services-scene" aria-hidden="true"><canvas data-services-canvas data-grab></canvas></div>
-    <div class="services-copy wrap">
-      <h2 id="our-services" class="label">${esc(text(svc[0]))}</h2>
-      <ol class="svc-list">${services.map((s, i) => `<li class="svc" data-svc="${i}"><div class="svc-still" aria-hidden="true">${picture(ART[s.link[2]].img, '100vw')}</div><h3><img src="./img/icons/${ART[s.link[2]].icon}.webp" alt="" width="40" height="40" loading="lazy">${esc(s.title)}</h3><div class="svc-more"><div>${more(s.link[0], s.link[2], s.title)}</div></div></li>`).join('')}</ol>
-    </div>
-  </div>
-</section>
-<section class="markets" aria-label="Markets">
-  ${markets.map((m, i) => { const a = ART[m.link[2]]; return `<article class="market${i ? '' : ' is-open'}" data-market>
-    <div class="market-img">${picture(a.img, '(min-width: 900px) 60vw, 100vw', { pos: a.pos })}</div>
-    <div class="market-copy"><img class="ico" src="./img/icons/${a.icon}.webp" alt="" width="44" height="44" loading="lazy">
-      <h3>${esc(m.title)}</h3><div class="market-more"><div><p>${esc(m.desc)}</p>${more(m.link[0], m.link[2], m.title)}</div></div></div>
-    <a class="cover" href="${url(m.link[2])}" tabindex="-1" aria-hidden="true"></a>
-  </article>`; }).join('')}
-</section>
-<section class="years" data-years>
-  <div class="wrap years-top"><h2 data-split>${esc(text(years_.h))}</h2>
-    <div class="years-side"><p${rise()}>${esc(text(years_.p))}</p><div${rise(1)}>${btn(years_.b)}</div></div></div>
-  <div class="years-photo" data-grow><div>${photo('fleet', '100vw', 'Technicom Inc. service trucks and vans', false, [1920, 1226])}</div><span class="sweep" aria-hidden="true"></span></div>
-</section>
-<section class="clients paper">
-  <div class="wrap"><h2 class="h-sec" data-split>${esc(text(who[0]))}</h2>${logoWall(who.filter((n) => n.t === 'img'))}</div>
-</section>`;
+${cards()}
+${sheet('more', `
+  <section id="our-services"><h2>${esc(text(svc[0]))}</h2>
+    <ul class="tiles">${items.map((m) => `<li>${icon(m.link[2])}<div><h3>${esc(m.title)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}${more(m.link[0], m.link[2], m.title)}</div></li>`).join('')}</ul></section>
+  ${photo('technician', 'A Technicom technician servicing outdoor condensing units', [1920, 1440])}
+  <div class="reviews" data-reviews="elfsight-app-cf32cc44-e9e7-48db-9465-284d55c5bf34"></div>
+  <section id="years"><h2>${esc(text(y.h))}</h2><p class="lead">${esc(text(y.p))}</p>${btn(y.b)}${photo('fleet', 'Technicom Inc. service trucks and vans', [1920, 1226])}</section>
+  <section id="clients"><h2>${esc(text(who[0]))}</h2>${logoWall(who.filter((n) => n.t === 'img'))}</section>`)}`;
 }
 
 /* ---------- inner pages ---------- */
-function pageHero(sec, cur) {
-  const eye = sec.find((n) => n.t === 'h4'), h = sec.find((n) => n.t === 'h1'), p = sec.find((n) => n.t === 'p'), b = sec.find((n) => n.t === 'btn'), a = ART[cur] || {};
-  const copy = `<p class="label">${esc(text(eye))}</p><h1 data-split>${esc(text(h))}</h1>`;
-  const side = p && cur !== '/contact' ? `<div class="ph-side"><p class="lead"${rise(1)}>${esc(text(p))}</p>${b ? `<div${rise(2)}>${btn(b, 'btn-solid')}</div>` : ''}</div>` : '';
-  if (a.model) return `<section class="ph ph-model"><div class="ph-scene" aria-hidden="true"><img class="poster" src="./img/${a.img}-1760.webp" srcset="./img/${a.img}-880.webp 880w, ./img/${a.img}-1760.webp 1760w" sizes="100vw" alt=""><canvas data-product="${a.model}" data-grab></canvas></div><div class="wrap ph-copy">${copy}${side}</div></section>`;
-  const im = a.img ? picture(a.img, '100vw', { eager: true, pos: a.pos }) : photo('rooftop', '100vw', '', true, [1920, 1200]);
-  return `<section class="ph ph-image${side ? '' : ' ph-short'}"><div class="wrap ph-copy">${copy}${side}</div><div class="ph-photo${a.img ? '' : ' mono'}" data-parallax>${im}</div></section>`;
+/* where the camera goes for each page, and for each of its headings */
+const PLACE = {
+  hvac: ['interior', 'heating', 'cooling', 'ventilation', 'water'], refrigeration: ['fridge', 'kitchen', 'fridge', 'kitchen', 'fridge'], maintenance: ['maintenance', 'maintenance', 'cooling'],
+  commercial: ['exterior', 'interior', 'ducts', 'repair', 'maintenance'], residential: ['living', 'interior', 'repair', 'filter', 'water'], 'food-beverage': ['kitchen', 'maintenance', 'fridge', 'repair'],
+  'new-construction': ['install', 'install', 'ducts', 'exterior', 'exterior'], about: ['porch'], contact: ['porch'], home: ['home'],
+};
+function top(sec) {
+  const eye = sec.find((n) => n.t === 'h4'), h = sec.find((n) => n.t === 'h1'), p = sec.find((n) => n.t === 'p'), b = sec.find((n) => n.t === 'btn');
+  return `<header class="sheet-top"><p class="label">${esc(text(eye))}</p><h1>${esc(text(h))}</h1>${b ? `<p class="lead">${esc(text(p))}</p>${btn(b, 'btn-solid')}` : ''}</header>`;
 }
 /* Split a flat node list into h3-led blocks. */
 function blocks(sec) {
@@ -176,10 +170,9 @@ function blocks(sec) {
 /* Same text, set as a real ordered or bulleted list where the original typed one. */
 function flow(body) {
   let o = '', mode = '';
-  const to = (m) => { if (m !== mode) { if (mode) o += `</ul>`; if (m) o += `<ul class="${m}">`; mode = m; } };
-  let k = 0;
+  const to = (m) => { if (m !== mode) { if (mode) o += '</ul>'; if (m) o += `<ul class="${m}">`; mode = m; } };
   body.forEach((n) => {
-    if (n.t === 'li') { to('spec'); o += `<li${rise(k++ % 6)}>${runs(n.runs)}</li>`; return; }
+    if (n.t === 'li') { to('spec'); o += `<li>${runs(n.runs)}</li>`; return; }
     const m = text(n).match(/^(\d+\.)\s*/);
     if (m) { to('num'); const r = n.runs.map((x) => [...x]); r[0][0] = r[0][0].slice(Math.min(m[0].length, r[0][0].length)); o += `<li><span class="n">${m[1]} </span><span>${runs(r.filter((x) => x[0]))}</span></li>`; return; }
     to(''); const solo = n.runs.length === 1 && n.runs[0][1] && text(n).endsWith(':');
@@ -187,48 +180,40 @@ function flow(body) {
   });
   to(''); return o;
 }
-const row = (b) => `<div class="row"><h2 data-split>${runs(b.h.runs)}</h2><div class="row-body">${flow(b.body)}</div></div>`;
+const fold = (title, body, { open = false, view = '', set = 'part' } = {}) => `<details class="fold" name="${set}"${open ? ' open' : ''}${view ? ` data-view="${view}"` : ''}><summary><h2>${title}</h2><i aria-hidden="true"></i></summary><div class="fold-body">${body}</div></details>`;
 function others(sec) {
   const items = []; sec.slice(1).forEach((n) => { if (n.t === 'img') items.push({}); const o = items[items.length - 1]; if (n.t === 'h4') o.title = text(n); if (n.t === 'p') o.link = n.runs[0]; });
-  return `<section class="others"><div class="wrap"><h2 class="h-sec" data-split>${esc(text(sec[0]))}</h2></div>
-  <div class="others-grid n${items.length}">${items.map((m) => { const a = ART[m.link[2]]; return `<article class="market is-open" data-market><div class="market-img">${picture(a.img, `(min-width: 900px) ${100 / items.length | 0}vw, 100vw`, { pos: a.pos })}</div>
-    <div class="market-copy"><img class="ico" src="./img/icons/${a.icon}.webp" alt="" width="44" height="44" loading="lazy"><h3>${esc(m.title)}</h3><div class="market-more"><div>${more(m.link[0], m.link[2], m.title)}</div></div></div><a class="cover" href="${url(m.link[2])}" tabindex="-1" aria-hidden="true"></a></article>`; }).join('')}</div></section>`;
+  return `<section><h2>${esc(text(sec[0]))}</h2><ul class="tiles">${items.map((m) => `<li>${icon(m.link[2])}<div><h3>${esc(m.title)}</h3>${more(m.link[0], m.link[2], m.title)}</div></li>`).join('')}</ul></section>`;
 }
 function inner(key) {
   const [hero, body, other] = C[key].sections, { out, cta, brands } = blocks(body);
-  return `${pageHero(hero, '/' + key)}
-<section class="paper body"><div class="wrap">${out.map(row).join('')}
-${cta ? `<div class="cta"><p class="cta-h" data-split>${esc(text(cta.h))}</p>${btn(cta.b, 'btn-solid')}</div>` : ''}
-${brands ? `<div class="brands"><h2 class="h-sec" data-split>${esc(text(brands.h))}</h2>${logoWall(brands.imgs, 'four')}</div>` : ''}</div></section>
-${others(other)}`;
+  return sheet('', `${top(hero)}<div class="folds">${out.map((b, i) => fold(runs(b.h.runs), flow(b.body), { view: PLACE[key][i + 1] })).join('')}</div>
+${cta ? `<div class="cta"><p class="cta-h">${esc(text(cta.h))}</p>${btn(cta.b, 'btn-solid')}</div>` : ''}
+${brands ? `<section><h2>${esc(text(brands.h))}</h2>${logoWall(brands.imgs)}</section>` : ''}
+${others(other)}`);
 }
-const fold = (title, body, open = false) => `<details class="fold"${open ? ' open' : ''}><summary><span>${esc(title)}</span><i aria-hidden="true"></i></summary><div class="fold-body">${body}</div></details>`;
 function folds(list) { const f = []; list.forEach((n) => { if (n.t === 'toggle') f.push({ title: n.text, body: [] }); else f[f.length - 1].body.push(n); }); return f; }
 function about() {
   const [hero, body, why] = C.about.sections, m = blocks([body[0], body[1]]).out[0], jobs = body.slice(3), visit = jobs.pop();
-  return `${pageHero(hero, '/about')}
-<section class="paper body"><div class="wrap">
-  <div class="mission"><h2 class="label">${esc(text(m.h))}</h2><p data-split>${esc(text(m.body[0]))}</p></div>
-  <div class="row"><h2 data-split>${esc(text(body[2]))}</h2><div class="row-body">${folds(jobs).map((f) => fold(f.title, flow(f.body).replace(/ data-rise style="--i:\d"/g, ''))).join('')}<p class="visit">${runs(visit.runs)}</p></div></div>
-</div></section>
-<section class="why"><div class="wrap why-grid"><h2 class="h-sec" data-split>${esc(text(why[0]))}</h2><div>${folds(why.slice(1)).map((f, i) => fold(f.title, f.body.map((n) => `<p>${runs(n.runs)}</p>`).join(''), !i)).join('')}</div></div></section>`;
+  return sheet('', `${top(hero)}${photo('rooftop', '', [1920, 1200])}
+<section class="mission"><h2 class="label">${esc(text(m.h))}</h2><p>${esc(text(m.body[0]))}</p></section>
+<section><h2>${esc(text(body[2]))}</h2><div class="folds">${folds(jobs).map((f) => fold(esc(f.title), flow(f.body), { set: 'jobs' })).join('')}</div><p class="visit">${runs(visit.runs)}</p></section>
+<section><h2>${esc(text(why[0]))}</h2><div class="folds">${folds(why.slice(1)).map((f) => fold(esc(f.title), f.body.map((n) => `<p>${runs(n.runs)}</p>`).join(''), { set: 'why' })).join('')}</div></section>`);
 }
 function contact() {
   const s = C.contact.sections[0], h2 = s.find((n) => n.t === 'h2'), info = s.find((n) => n.t === 'p'), frame = s.find((n) => n.t === 'iframe');
   const req = '<span class="req">(required)</span>';
-  return `${pageHero(s, '/contact')}
-<section class="paper body contact"><div class="wrap contact-grid">
+  return sheet('', `<div class="contact-grid"><div>${top(s)}
   <form class="form" data-form data-to="info@technicommechanical.com" novalidate>
     <fieldset><legend>Name ${req}</legend><div class="two"><label><span>First Name</span><input name="First Name" autocomplete="given-name" required></label><label><span>Last Name</span><input name="Last Name" autocomplete="family-name" required></label></div></fieldset>
     <label><span>Email ${req}</span><input name="Email" type="email" autocomplete="email" required></label>
     <label class="check"><input name="Sign up for news and updates" type="checkbox" value="Yes"><span>Sign up for news and updates</span></label>
     <label><span>Subject ${req}</span><input name="Subject" required></label>
-    <label><span>Message ${req}</span><textarea name="Message" rows="6" required></textarea></label>
+    <label><span>Message ${req}</span><textarea name="Message" rows="4" required></textarea></label>
     <button class="btn btn-solid" type="submit"><span>Submit</span>${arrow}</button>
     <p class="sent" role="status" hidden>Thank you!</p>
-  </form>
-  <div class="visit-us"><h2 data-split>${esc(text(h2))}</h2>${lines(info.runs)}</div>
-</div>${map(frame.src, 'Technicom Inc. location')}</section>`;
+  </form></div>
+  <div class="visit-us"><h2>${esc(text(h2))}</h2>${lines(info.runs)}${map(frame.src, 'Technicom Inc. location')}</div></div>`, 'sheet-wide', false);
 }
 
 const DESC = { home: () => text(C.home.sections[3].find((n) => n.t === 'p')) };
@@ -254,11 +239,11 @@ export function render(file) {
 <link rel="stylesheet" href="./src/css/site.css">
 <script type="module" src="./src/js/main.js"></script>
 </head>
-<body class="p-${key}">
-${key === 'home' ? '<div class="loader" aria-hidden="true"><img src="./img/logo-white.webp" alt="" width="720" height="149"><i></i></div>' : ''}
+<body data-page="${key}" data-view="${PLACE[key][0]}">
+<div class="stage"><div class="still" style="background-image:url(./img/house/${PLACE[key][0]}.webp)"></div><canvas data-house tabindex="0" role="img" aria-label="Technicom Inc."></canvas><div class="shade"></div><div class="tags" aria-hidden="true"></div><div class="load" aria-hidden="true"><i></i></div></div>
 ${header(cur)}
 <main id="page">${main}</main>
-${footer()}
+${controls()}
 </body>
 </html>`;
 }
