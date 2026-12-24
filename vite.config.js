@@ -10,7 +10,8 @@ export default defineConfig({
     name: 'technicom-pages',
     transformIndexHtml: { order: 'pre', handler: (html, ctx) => {
       const f = ctx.filename.split('/').pop().replace('.html', '');
-      return files.includes(f) ? render(f) : html;
+      const out = files.includes(f) ? render(f) : html;
+      return process.env.SITE_PREVIEW && !out.includes('name="robots"') ? out.replace('</head>', '<meta name="robots" content="noindex"></head>') : out;
     } },
   }],
 });

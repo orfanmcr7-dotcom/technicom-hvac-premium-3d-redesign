@@ -34,6 +34,10 @@ Set `VITE_FORM_ENDPOINT` at build time to the URL of a form service that accepts
 
 Any static host that serves `/hvac` from `hvac.html` works: Netlify, Cloudflare Pages, GitHub Pages, or Vercel (`vercel.json` is included). Page addresses match the original site.
 
+### Preview on GitHub Pages
+
+`.github/workflows/pages.yml` builds and publishes every push to `main`. It needs Settings > Pages > Source set to "GitHub Actions" once. The preview is marked `noindex` so search engines skip it; remove `SITE_PREVIEW` from the workflow if this ever becomes the real site.
+
 The Google reviews widget (Elfsight) and the Google map load from those services. If Elfsight limits the widget to certain domains, add the new domain in its settings.
 
 ## Check the copy against the original
