@@ -63,6 +63,7 @@ def glb(f,loc=(0,0,0),rot=0,s=1):
             c,me,ro=FIX[k];b.inputs['Base Color'].default_value=(*c,1);b.inputs['Metallic'].default_value=me;b.inputs['Roughness'].default_value=ro
         if k=='led':b.inputs['Emission Color'].default_value=(.1,.4,1,1);b.inputs['Emission Strength'].default_value=6
     for x in [e for e in bpy.data.objects if e.type=='EMPTY']:bpy.data.objects.remove(x)
+    bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     o.location=loc;o.rotation_mode='XYZ';o.rotation_euler=(0,0,rot);o.scale=(s,)*3
     return o
 def dup(o,loc,rot=0):

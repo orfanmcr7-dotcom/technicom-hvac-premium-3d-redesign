@@ -24,7 +24,7 @@ const ART = {
   '/hvac': { model: 'rooftopUnit', img: 'unit-hvac', icon: 'HVAC' },
   '/refrigeration': { model: 'refrigerationRack', img: 'unit-refrigeration', icon: 'Ice' },
   '/maintenance': { model: 'serviceUnit', img: 'unit-maintenance', icon: 'Maintenance' },
-  '/commercial': { img: 'market-commercial', icon: 'skyline', pos: '62% 50%' },
+  '/commercial': { img: 'market-commercial', icon: 'skyline', pos: '62% 88%' },
   '/residential': { img: 'market-residential', icon: 'country-house', pos: '56% 50%' },
   '/new-construction': { img: 'market-new-construction', icon: 'New-Construction', pos: '50% 50%' },
   '/food-beverage': { img: 'market-food-beverage', icon: 'restaurant', pos: '70% 50%' },
