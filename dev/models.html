@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Model bench</title>
+<style>body{margin:0;background:radial-gradient(at 60% 30%,#13294a,#04070c 70%)}canvas{width:100vw;height:100vh;display:block}</style>
+<canvas id="c"></canvas><script type="module">
+import { createStage } from '../src/three/stage.js'; import * as M from '../src/three/models.js';
+const p = new URLSearchParams(location.search), s = createStage(document.getElementById('c'));
+const o = M[p.get('m') || 'rooftopUnit'](s.materials); s.scene.add(o.group); o.explode(+p.get('e') || 0);
+const a = (+p.get('a') || 35) * Math.PI / 180, d = +p.get('d') || 9, y = +p.get('y') || 3.2, t = +p.get('t') || 1;
+s.camera.position.set(Math.sin(a) * d, y, Math.cos(a) * d); s.camera.lookAt(0, t, 0); s.onFrame((dt) => o.tick(dt)); window.ready = true;
+</script>
