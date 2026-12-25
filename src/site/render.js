@@ -86,8 +86,14 @@ function footer(withMap = true) {
 }
 
 /* ---------- one stop of the camera ----------
-   Every scene is a screenful of the page behind which the house stands. When it comes into view the camera flies to data-view. */
-const scene = (view, body, { id = '', lay = 'side', cls = '', name = '', extra = false } = {}) => `<section class="scene lay-${lay} ${cls}"${id ? ` id="${id}"` : ''}${extra ? ' data-extra' : ''} data-scene data-view="${view}" data-lay="${lay}"${name ? ` data-name="${esc(name)}"` : ''}><div class="pin">${body ? `<div class="words" data-words>${body}</div>` : ''}</div></section>`;
+   A screenful of the page behind which the house stands. When it comes into view the camera flies to data-view. */
+const scene = (view, body, { lay = 'side', cls = '' } = {}) => `<section class="scene lay-${lay} ${cls}" data-scene data-view="${view}" data-lay="${lay}"><div class="pin"><div class="words" data-words>${body}</div></div></section>`;
+/* One stop for several places: their names stand in a column and one of them is open with its words (on phones the names are
+   the row of buttons under the house). Opening another flies the camera there, so nothing has to be scrolled through.
+   With `view` the stop begins with nothing open and shows that view; without it the first place is open. */
+const set = (parts, { id = '', view = '', extra = false } = {}) => `<section class="scene lay-side set${view ? ' is-shut' : ''}"${id ? ` id="${id}"` : ''}${extra ? ' data-extra' : ''} data-scene data-view="${view || parts[0].view}" data-lay="side"><div class="pin"><div class="words" data-words>
+${parts.map((p, i) => { const on = !view && !i; return `<article class="part${on ? ' is-on' : ''}"${p.id ? ` data-name="${p.id}"` : ''} data-part data-view="${p.view}"><h2><button type="button" data-step="${i}" aria-expanded="${on}">${p.name}</button></h2><div class="part-body"><div>${p.body}</div></div></article>`; }).join('\n')}
+</div></div></section>`;
 
 /* ---------- the services around the house ----------
    Names and labels come from the owner's brief. Every explanation is looked up in content.json by its opening words. */
@@ -110,11 +116,9 @@ export const SERVICES = [
   { id: 'thermostat', name: 'Thermostats', list: () => [cite('Thermostat and humidifier'), cite('Thermostat replacement and air'), cite('Controls & zoning')], to: '/hvac', d: 'M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 16.500a4.5 4.5 0 1 0-4.5-4.500M12 12l3-3' },
   { id: 'water', name: 'Water Heaters', list: () => under('hvac', 'Water Heaters'), to: '/hvac', extra: true, d: 'M12 3.500c3.100 3.700 5.700 6.600 5.700 10a5.700 5.700 0 0 1-11.400 0c0-3.400 2.600-6.300 5.700-10zM9.300 14.200a2.700 2.700 0 0 0 2.700 2.700' },
 ];
-const WIDE = { ducts: 1, install: 1 }; // the whole house is the picture: the words lie along the bottom
+/* all ten in one stop: first the whole house from inside, then whichever is picked */
 const services = () => { const book = C.hvac.sections[0].find((n) => n.t === 'btn'), read = C.home.sections[2].find((n) => n.t === 'p' && n.runs[0][2]).runs[0][0];
-  return ORDER.map((k) => SERVICES.find((s) => s.id === k)).map((s) => scene(s.id, `<h2>${esc(s.name)}</h2><div class="say">${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="act">${btn(book)}${more(read, s.to, s.name)}</div>`, { id: s.id, lay: WIDE[s.id] ? 'wide' : 'side', name: s.name, extra: true }) + (PAUSE[s.id] ? '\n' + scene(PAUSE[s.id], '', { lay: 'bare' }) : '')).join('\n'); };
-/* after a service the whole house comes back into view, from another side each time, and the next place can be picked there */
-const PAUSE = { cooling: 'front', thermostat: 'first', filter: 'roof', ventilation: 'second', repair: 'back', maintenance: 'under' };
+  return set(ORDER.map((k) => SERVICES.find((s) => s.id === k)).map((s) => ({ id: s.id, view: s.id, name: esc(s.name), body: `<div class="say">${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="act">${btn(book)}${more(read, s.to, s.name)}</div>` })), { id: 'inside', view: 'interior', extra: true }); };
 const ORDER = ['cooling', 'heating', 'thermostat', 'filter', 'ducts', 'ventilation', 'install', 'repair', 'maintenance', 'water'];
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 /* The chooser. The house stands in it as it is built: sides, attic, floors, basement; every level lists what can be seen there. */
@@ -137,7 +141,6 @@ const controls = () => `<div class="dock" data-dock><div class="do">${tour}${spi
 <button class="enter" type="button" data-open="house" aria-expanded="false" aria-controls="pick">${svg(ICON.house)}<span>House</span></button>
 <div class="strip" data-strip aria-label="House" role="group"></div>
 ${chooser()}
-<nav class="rail" data-rail data-names="${esc(JSON.stringify(Object.fromEntries(SERVICES.map((s) => [s.id, s.name]))))}" hidden></nav>
 <div class="bar"><button type="button" data-open="house" aria-expanded="false" aria-controls="pick">${svg(ICON.house)}<span>House</span></button><button type="button" data-open="services" aria-expanded="false" aria-controls="pick">${svg(ICON.services)}<span>Services</span></button>${spin}<a href="./contact">${svg(ICON.contact)}<span>Contact</span></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open Menu" data-open-label="Open Menu" data-close-label="Close Menu">${svg(ICON.menu)}${svg(ICON.close)}<span aria-hidden="true">Menu</span></button></div>`;
 
 /* ---------- home ---------- */
@@ -151,16 +154,14 @@ function home() {
   const y = { h: years.find((n) => n.t === 'h1'), p: years.find((n) => n.t === 'p'), b: years.find((n) => n.t === 'btn') };
   return `<section class="film" data-scene data-film data-view="home" data-lay="film"><div class="pin">
   <div class="film-top"><h1><span><b>${esc(text(h1[0]))}</b></span> <span><b>${esc(text(h1[1]))}</b></span></h1><p class="lead">${esc(text(sub))}</p></div>
-  <div class="film-end"><ul class="intro-links">${links.map(([t, , h]) => `<li><a href="${url(h)}"><span class="chev">&gt;</span>${esc(t.slice(1))}</a></li>`).join('')}</ul>${btn(book, 'btn-solid')}</div>
-  <ul class="claims">${claims.map((n) => `<li><span class="tick">${esc(n.runs[0][0].trim())}</span> <span>${esc(n.runs[1][0])}</span></li>`).join('')}</ul>
+  <div class="film-end"><ul class="intro-links">${links.map(([t, , h]) => `<li><a href="${url(h)}"><span class="chev">&gt;</span>${esc(t.slice(1))}</a></li>`).join('')}</ul>${btn(book, 'btn-solid')}
+  <ul class="claims">${claims.map((n) => `<li><span class="tick">${esc(n.runs[0][0].trim())}</span> <span>${esc(n.runs[1][0])}</span></li>`).join('')}</ul></div>
 </div></section>
-${scene('interior', '', { id: 'inside', lay: 'bare', name: 'Interior' })}
 ${services()}
-${scene('exterior', '', { id: 'outside', lay: 'bare', name: 'Exterior' })}
 <div class="after" data-after>
 ${index('our-services', text(svc[0]), items)}
-<section class="years dark" id="years" data-dark><div class="wrap"><h2 class="big">${esc(text(y.h))}</h2><div class="years-side"><p class="lead">${esc(text(y.p))}</p>${btn(y.b)}</div></div><div class="frame" data-frame>${photo('fleet', 'Technicom Inc. service trucks and vans', [1920, 1226])}</div></section>
-<section class="crew dark" data-dark><div class="frame" data-frame>${photo('technician', 'A Technicom technician servicing outdoor condensing units', [1920, 1440])}</div><div class="reviews" data-reviews="elfsight-app-cf32cc44-e9e7-48db-9465-284d55c5bf34"></div></section>
+<section class="years dark" id="years" data-dark><div class="wrap"><h2 class="big">${esc(text(y.h))}</h2><div class="years-side"><p class="lead">${esc(text(y.p))}</p>${btn(y.b)}</div>
+<div class="pair"><div class="frame" data-frame>${photo('fleet', 'Technicom Inc. service trucks and vans', [1920, 1226])}</div><div class="frame" data-frame>${photo('technician', 'A Technicom technician servicing outdoor condensing units', [1920, 1440])}</div></div></div><div class="reviews" data-reviews="elfsight-app-cf32cc44-e9e7-48db-9465-284d55c5bf34"></div></section>
 <section class="clients paper" id="clients" data-paper><div class="wrap"><h2 class="big">${esc(text(who[0]))}</h2>${logoWall(who.filter((n) => n.t === 'img'))}</div></section>
 ${footer()}</div>`;
 }
@@ -209,8 +210,8 @@ function others(sec) {
 const FIRST = 'scene-first';
 function inner(key) {
   const [hero, body, other] = C[key].sections, { out, cta, brands } = blocks(body);
-  return `${scene(PLACE[key][0], top(hero), { cls: FIRST, name: text(hero.find((n) => n.t === 'h1')) })}
-${out.map((b, i) => scene(PLACE[key][i + 1], `<h2>${runs(b.h.runs)}</h2><div class="say">${flow(b.body)}</div>`, { name: text(b.h) })).join('\n')}
+  return `${scene(PLACE[key][0], top(hero), { cls: FIRST })}
+${set(out.map((b, i) => ({ view: PLACE[key][i + 1], name: runs(b.h.runs), body: `<div class="say">${flow(b.body)}</div>` })))}
 <div class="after" data-after>
 ${cta ? `<section class="cta dark" data-dark><div class="wrap"><p class="cta-h">${esc(text(cta.h))}</p>${btn(cta.b, 'btn-solid')}</div></section>` : ''}
 ${brands ? `<section class="clients paper" data-paper><div class="wrap"><h2 class="big">${esc(text(brands.h))}</h2>${logoWall(brands.imgs, 'brands')}</div></section>` : ''}
@@ -220,8 +221,8 @@ ${footer()}</div>`;
 function folds(list) { const f = []; list.forEach((n) => { if (n.t === 'toggle') f.push({ title: n.text, body: [] }); else f[f.length - 1].body.push(n); }); return f; }
 function about() {
   const [hero, body, why] = C.about.sections, m = blocks([body[0], body[1]]).out[0], jobs = body.slice(3), visit = jobs.pop();
-  return `${scene(PLACE.about[0], top(hero), { cls: FIRST, name: text(hero.find((n) => n.t === 'h1')) })}
-${scene(PLACE.about[1], `<h2 class="label">${esc(text(m.h))}</h2><p class="saying">${esc(text(m.body[0])).replace('HVAC-R ', '<span class="nb">HVAC-R</span> ')}</p>`, { lay: 'wide', name: text(m.h) })}
+  return `${scene(PLACE.about[0], top(hero), { cls: FIRST })}
+${scene(PLACE.about[1], `<h2 class="label">${esc(text(m.h))}</h2><p class="saying">${esc(text(m.body[0])).replace('HVAC-R ', '<span class="nb">HVAC-R</span> ')}</p>`, { lay: 'wide' })}
 <div class="after" data-after>
 <section class="jobs dark" data-dark><div class="wrap"><h2 class="big">${esc(text(body[2]))}</h2><div class="folds">${folds(jobs).map((f) => fold(esc(f.title), flow(f.body), { set: 'jobs' })).join('')}<p class="visit">${runs(visit.runs)}</p></div></div></section>
 <div class="dark" data-dark><div class="frame" data-frame>${photo('rooftop', '', [1920, 1200])}</div></div>

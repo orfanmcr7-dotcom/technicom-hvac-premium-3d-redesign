@@ -1,6 +1,6 @@
 # Technicom HVAC website
 
-The website is a walk through a live 3D mansion. It opens far back with the whole house in view, glides to the front door, the doors swing open and a menu comes up to pick any side, floor or room. Scrolling visits every service in turn, with the company's own words beside the picture and the whole house in between. Every place can be turned a full 360°. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
+The website is a walk through a live 3D mansion. It opens far back with the whole house in view, glides to the front door, the doors swing open and a menu comes up to pick any side, floor or room. The page itself is short: one screen holds all ten services, and picking one flies the camera there and shows the company's own words beside it. Every place can be turned a full 360°. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
 
 ## Run it
 
@@ -57,9 +57,10 @@ python art/install.py
 
 ## The walk
 
-- `scene()` in `src/site/render.js` makes one stop: a camera position from `views.js`, a layout (`side`, `wide` or `bare`) and the words. Scrolling between two stops moves the camera along the flight between them.
+- `scene()` in `src/site/render.js` makes one stop: a camera position from `views.js`, a layout (`side` or `wide`) and the words. Scrolling between two stops moves the camera along the flight between them.
+- `set()` in `render.js` makes one stop out of several places, so that the page stays short: a column of names with one of them open (on phones a row of buttons under the picture). The ten services on the first page are one such stop, and so are the headings of every inner page.
+- Left alone, the services on the first page show themselves one after another (`show()` in `src/js/main.js`), each for as long as its words take to read. Any touch or key ends that. It does not run for visitors who ask for less motion.
 - The first screen follows `ARRIVE` in `src/three/views.js` (`ARRIVE_TALL` on phones), from outside the gates to the open front door. On a first visit `arrive()` in `src/js/main.js` plays it by itself and then opens the menu; its two timings are `HOLD` and `GO`. A tap hurries it, a scroll takes over from it.
-- `PAUSE` in `render.js` says which view of the whole house follows a service.
 - `span` in `views.js` is how many metres must fit across the screen, so the whole house is seen on every shape of screen; `tall` holds what is different on an upright phone.
 - `turn` in `views.js` is the number of seconds a full turn takes at that place; `box` is the space the camera must stay inside. Leave `turn` out for a place that should not turn by itself.
 - `open` makes the outside walls that face the camera dissolve, so the whole house can be seen into from every side.
@@ -70,7 +71,6 @@ python art/install.py
 - Bottom right: House, the menu. Its left side is the house from attic to basement; its right side shows pictures of the places on that level (`LEVELS` in `render.js`). The second tab lists the services.
 - Phones have one bar at the bottom instead: House, Services, a 360° turn, Contact and Menu (every page at once).
 - Under a view of the whole house: a row of the same places, and dots with names on the house itself (`SPOTS` in `views.js`).
-- Right edge on wide screens: the list of stops.
 - Turning the house also clears the words. A tap, Escape or scrolling on brings them back.
 
 ## When 3D is not available

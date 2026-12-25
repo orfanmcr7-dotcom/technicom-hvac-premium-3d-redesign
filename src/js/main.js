@@ -18,40 +18,47 @@ function fly(k) {
   if (!world) { picture(k); return (landed = Promise.resolve(true)); }
   landed = world.go(k); landed.then((ok) => ok && view === k && showTags(k)); return landed;
 }
-const place = $('[data-place]'), rail = $('[data-rail]'), panel = $('[data-pick]'), strip = $('[data-strip]'), SEE = JSON.parse(panel.dataset.names);
+const place = $('[data-place]'), panel = $('[data-pick]'), strip = $('[data-strip]'), SEE = JSON.parse(panel.dataset.names);
 /* the house in levels, as the chooser shows it: { view, rooms } */
 const LEVELS = $$('[data-level]', panel).map((b, i) => ({ view: b.dataset.view, button: b, shelf: $(`[data-shelf="${i}"]`, panel), rooms: $$(`[data-shelf="${i}"] [data-go]`, panel).map((e) => e.dataset.go) }));
 const WHOLE = [...LEVELS[0].rooms.filter((k) => !TAGS[k]), 'interior'], ROOMS = LEVELS.slice(1).flatMap((l) => l.rooms).filter((k) => TAGS[k] && !TAGS[k][0].main), levelOf = (k) => Math.max(0, LEVELS.findIndex((l, i) => i && (l.view === k || l.rooms.includes(k))));
 function mark() {
   $$('[data-go]').forEach((e) => { const on = e.dataset.go === view; e.classList.toggle('is-on', on); on ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'); }); title(); chips();
 }
-/* a short row of the same places under every picture of the house: all sides and floors, or the rooms of the floor on show */
+/* a short row under the picture of the house: all sides and floors, the rooms of the floor on show, or (on phones) the places of a stop */
 let rowed = '';
+function row(id, list, mine) {
+  if (id !== rowed) { rowed = id; strip.replaceChildren(...list.map(({ text, last, ...data }) => { const b = document.createElement('button'); b.type = 'button'; Object.assign(b.dataset, data); b.textContent = text; if (last) b.className = 'last'; return b; })); strip.scrollLeft = 0; }
+  $$('button', strip).forEach((b) => { const me = mine(b); b.classList.toggle('is-on', me); if (me) { b.setAttribute('aria-current', 'true'); strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); } else b.removeAttribute('aria-current'); });
+}
 function chips() {
-  const k = free || (now?.lay === 'bare' ? now.view : ''), on = !!k; root.classList.toggle('has-strip', on); root.classList.toggle('is-whole', on && (WHOLE.includes(k) || LEVELS.some((l) => l.view === k))); if (!on) return; const i = levelOf(k), L = LEVELS[i], same = i && L.rooms.some((r) => SEE[r] === SEE[L.view]), list = i ? ['interior', ...(same ? [] : [L.view]), ...L.rooms] : /* attic and basement are a floor and a room in one */ [...WHOLE, ...LEVELS.slice(1).map((l) => l.view)], id = list.join();
-  if (id !== rowed) { rowed = id; strip.replaceChildren(...list.map((v, n) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.go = v; b.textContent = SEE[v]; if (i ? n === +!same : n === WHOLE.length - 1) b.className = 'last'; return b; })); }
-  $$('button', strip).forEach((b) => { const me = b.dataset.go === view || (same && L.view === view && SEE[b.dataset.go] === SEE[view]); b.classList.toggle('is-on', me); if (me) { b.setAttribute('aria-current', 'true'); strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); } else b.removeAttribute('aria-current'); });
+  const k = free, set = !k && settled && !wide.matches ? now : null; root.classList.toggle('has-strip', !!(k || set)); root.classList.toggle('is-whole', !!k && (WHOLE.includes(k) || LEVELS.some((l) => l.view === k)));
+  if (set) return row(`set ${here}`, [...(set.whole ? [{ step: -1, text: SEE[set.whole], last: true }] : []), ...set.parts.map((p, i) => ({ step: i, text: p.name }))], (b) => +b.dataset.step === set.at);
+  if (!k) return; const i = levelOf(k), L = LEVELS[i], same = i && L.rooms.some((r) => SEE[r] === SEE[L.view]), list = i ? ['interior', ...(same ? [] : [L.view]), ...L.rooms] : /* attic and basement are a floor and a room in one */ [...WHOLE, ...LEVELS.slice(1).map((l) => l.view)];
+  row(list.join(), list.map((v, n) => ({ go: v, text: SEE[v], last: i ? n === +!same : n === WHOLE.length - 1 })), (b) => b.dataset.go === view || (same && L.view === view && SEE[b.dataset.go] === SEE[view]));
 }
 
 /* ---------------- the walk ---------------- */
 let scenes = [], film = null, after = null, now = null, y = 0, H = innerHeight, W0 = innerWidth, afterTop = 1e9, papers = [], frames = [];
 /* free: a place chosen by hand, away from the page's own order; the next real scroll goes back to the page. */
-let free = '', freeY = 0;
+let free = '', freeY = 0, settled = false; // settled: a stop with several places fills the screen
 function survey() {
   H = innerHeight; W0 = innerWidth; const top = (e) => { let t = 0; for (; e; e = e.offsetParent) t += e.offsetTop; return t; }; after = $('[data-after]'); film = null;
-  scenes = $$('[data-scene]').map((el) => { const words = $('[data-words]', el), s = { el, view: el.dataset.view, lay: el.dataset.lay, id: el.id, name: el.dataset.name || '', words, pin: $('.pin', el) }; if (words) el.classList.toggle('is-long', s.lay !== 'form' && wide.matches && words.offsetHeight > H - 190); s.top = top(el); s.h = el.offsetHeight; if (s.lay === 'film') film = Object.assign(s, { title: $$('h1 > span', el), lead: $('.film-top .lead', el), claims: $$('.claims li', el), end: $('.film-end', el), body: $('.claims', el) }); return s; });
-  const stops = scenes.filter((s) => s.name); rail.hidden = stops.length < 3; rail.classList.toggle('is-named', here === '');
-  if (rail.dataset.for !== here) { rail.dataset.for = here; rail.replaceChildren(...stops.map((s) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.stop = scenes.indexOf(s); b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = s.name; return b; })); }
-  if (now) now = scenes.find((s) => s.view === now.view && s.name === now.name) || scenes[0];
+  scenes = $$('[data-scene]').map((el) => {
+    const words = $('[data-words]', el), parts = $$('[data-part]', el).map((e) => ({ el: e, view: e.dataset.view, button: $('[data-step]', e), name: $('[data-step]', e).textContent })), whole = parts.length && el.dataset.view !== parts[0].view ? el.dataset.view : '', at = parts.findIndex((p) => p.el.classList.contains('is-on'));
+    const s = { el, words, parts, whole, at, view: parts[at]?.view || el.dataset.view, lay: el.dataset.lay }; if (words) el.classList.toggle('is-long', s.lay !== 'form' && !parts.length && wide.matches && words.offsetHeight > H - 190); s.top = top(el); s.h = el.offsetHeight;
+    if (s.lay === 'film') film = Object.assign(s, { title: $$('h1 > span', el), lead: $('.film-top .lead', el), end: $('.film-end', el) }); return s; });
+  if (now) now = scenes.find((s) => s.el === now.el) || scenes[0];
   /* where everything lies, read once: scrolling itself never has to ask */
   const box = (e) => { const t = top(e); return { el: e, a: t, b: t + e.offsetHeight }; }; afterTop = after ? top(after) : 1e9; papers = $$('[data-paper]').map(box); frames = calm ? [] : $$('[data-frame]').map(box);
 }
 let aiming = 0;
 function paint() {
   painting = 0; y = scrollY; if (!scenes.length) return; const mid = y + H * (wide.matches ? .5 : .42); let s = scenes[0]; for (const x of scenes) if (x.top <= mid) s = x;
-  if (free && Math.abs(y - freeY) > H * .16) { free = ''; root.classList.remove('is-free'); aim(0, true); }
+  if (free && Math.abs(y - freeY) > H * .16) { free = ''; root.classList.remove('is-free'); aim(0, true); chips(); }
   if (looking() && !quiet && Math.abs(y - lookY) > H * .1) explore(false);
-  if (s !== now) { now = s; const i = scenes.indexOf(s); $$('button', rail).forEach((b) => { const on = +b.dataset.stop === i; b.classList.toggle('is-on', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); title(); chips(); measure(); aim(130); }
+  if (s !== now) { now = s; title(); chips(); measure(); aim(130); }
+  const rest = !!s.parts?.length && y > s.top - H * .15 && y < s.top + s.h - H * .85; if (rest !== settled) { settled = rest; chips(); measure(); rest ? show(s) : hold(); }
   const cover = afterTop - y; root.classList.toggle('is-past', cover < H - 60); root.classList.toggle('under', !!s.words && s.lay !== 'film' && (s.lay === 'form' || !wide.matches || s.el.classList.contains('is-long')) && s.words.getBoundingClientRect().top < 66); world?.pause(cover < -2); if (panel.dataset.on && Math.abs(y - pickY) > H * .12) setPick('');
   if (film && !opening) walk(clamp((y - film.top) / Math.max(1, film.h - H)));
   if (wide.matches) for (const x of scenes) { if (!x.words || x.lay === 'form') continue; const long = x.el.classList.contains('is-long'), a = range(y, x.top - H * .62, x.top - H * .06), b = 1 - range(y, x.top + x.h - H * (long ? .5 : .98), x.top + x.h - H * (long ? .1 : .5)), v = x.el.classList.contains('scene-first') ? b : Math.min(a, b); if (v === x.v) continue; x.v = v; x.words.style.opacity = v; x.words.style.visibility = v < .01 ? 'hidden' : ''; }
@@ -59,24 +66,41 @@ function paint() {
   for (const f of frames) if (f.a - y < H * 1.1 && f.b - y > -50) f.el.style.setProperty('--f', clamp(1 - (f.a - y) / H, 0, 1).toFixed(4));
 }
 let painting = 0; const repaint = () => { if (!painting) painting = requestAnimationFrame(paint); };
-/* Arriving: the name parts like the gates, the promises pass one by one, and the way in waits at the front door. */
+/* Arriving: the name parts like the gates, and the way in waits at the front door. */
 function walk(p) {
-  if (film.p === p) return; film.p = p; if (!world && root.classList.contains('flat') && view === 'home') picture(p > .72 ? 'door' : 'home'); world?.glide(p, !world.power || calm); stage.style.setProperty('--p', p.toFixed(4)); const E = film.el.style, out = range(p, .05, .27), f = film;
-  E.setProperty('--gone', out.toFixed(4)); f.el.classList.toggle('is-in', p > .02); f.title.forEach((t, i) => { t.style.transform = calm ? '' : `translate3d(${((i ? 1 : -1) * out * (wide.matches ? 26 : 60)).toFixed(2)}vw, 0, 0)`; t.style.opacity = 1 - range(p, .1, .27); }); f.lead.style.opacity = 1 - range(p, .02, .12);
-  f.claims.forEach((c, i) => { const a = .27 + i * .15, v = range(p, a, a + .05) * (1 - range(p, a + .11, a + .15)); c.style.opacity = v; c.style.visibility = v ? 'visible' : 'hidden'; c.style.transform = calm ? '' : `translate3d(0, ${((1 - range(p, a, a + .07)) * 2.4 - range(p, a + .1, a + .15) * 1.6).toFixed(3)}rem, 0)`; });
-  const e = range(p, .8, .92); f.end.style.opacity = e; f.end.style.visibility = e ? 'visible' : 'hidden'; f.end.style.transform = calm ? '' : `translate3d(0, ${((1 - e) * 2).toFixed(3)}rem, 0)`;
+  if (film.p === p) return; film.p = p; if (!world && root.classList.contains('flat') && view === 'home') picture(p > .72 ? 'door' : 'home'); world?.glide(p, !world.power || calm); stage.style.setProperty('--p', p.toFixed(4)); const out = range(p, .06, .42), f = film;
+  f.el.style.setProperty('--gone', out.toFixed(4)); f.title.forEach((t, i) => { t.style.transform = calm ? '' : `translate3d(${((i ? 1 : -1) * out * (wide.matches ? 26 : 60)).toFixed(2)}vw, 0, 0)`; t.style.opacity = 1 - range(p, .14, .4); }); f.lead.style.opacity = 1 - range(p, .03, .2);
+  const e = range(p, .62, .88); f.end.style.opacity = e; f.end.style.visibility = e ? 'visible' : 'hidden'; f.end.style.transform = calm ? '' : `translate3d(0, ${((1 - e) * 2).toFixed(3)}rem, 0)`;
 }
 /* fly to where the page is, once the scrolling has settled on a scene */
 function aim(ms = 0, force = false) { clearTimeout(aiming); const run = () => { if (free && !force) return; const k = now?.view; if (k && !free) fly(k); }; ms ? (aiming = setTimeout(run, ms)) : run(); }
-const sceneOf = (k) => scenes.find((s) => s.view === k && s.lay !== 'bare');
 /* go to a stretch of the page; far ones directly, because the camera makes the journey */
-function jump(s, how) { free = ''; root.classList.remove('is-free'); const to = Math.round(s.top + (s.lay === 'film' ? 0 : wide.matches && !s.el.classList.contains('is-long') ? 3 : 1)), far = Math.abs(to - scrollY) > H * 2.4; scrollTo({ top: to, behavior: how || (far || calm ? 'instant' : 'smooth') }); if (s.view === view) aim(0); }
+function jump(s, how) { free = ''; root.classList.remove('is-free'); const to = Math.round(s.top + (s.lay === 'film' ? 0 : wide.matches && !s.el.classList.contains('is-long') ? 3 : 1)), far = Math.abs(to - scrollY) > H * .9; scrollTo({ top: to, behavior: how || (far || calm ? 'instant' : 'smooth') }); if (s.view === view) aim(0); }
+
+/* ---------------- one stop, several places ---------------- */
+const placeOf = (id) => { for (const s of scenes) { const i = s.parts.findIndex((p) => p.el.dataset.name === id); if (i >= 0) return [s, i]; } };
+/* open one of its places (-1: none, the whole house); the camera goes there */
+function turnTo(s, i) {
+  if (i < 0 && !s.whole) i = 0; if (i === s.at) return; s.at = i; s.view = s.parts[i]?.view || s.whole; s.el.classList.toggle('is-shut', i < 0);
+  s.parts.forEach((p, n) => { p.el.classList.toggle('is-on', n === i); p.button.setAttribute('aria-expanded', n === i); }); chips(); measure(); if (s === now && !free) aim(0);
+}
+const goTo = ([s, i], how) => { const away = free; s.el.dataset.used = 1; hold(); free = ''; root.classList.remove('is-free'); turnTo(s, i); if (how || !settled || now !== s) jump(s, how); if (away && now === s) { aim(0); title(); chips(); } };
+/* Left alone, the first page shows its places one after another, each for as long as its words take to read. Any touch or key ends that for good. */
+let turns = 0; const hold = () => { turns++; root.classList.remove('is-showing'); };
+async function show({ el, whole }) {
+  if (calm || !whole || el.dataset.used) return; const me = ++turns, on = () => now?.el === el && settled && !free && !panel.dataset.on && !looking() && !document.hidden && !/is-touring|nav-open/.test(root.className);
+  while (me === turns) {
+    await landed; const i = now.at, stay = i < 0 ? 3800 : 3500 + now.parts[i].el.textContent.length * 26; if (me !== turns) return; root.style.setProperty('--stay', `${stay}ms`); root.classList.toggle('is-showing', i >= 0);
+    await wait(stay); while (me === turns && !on()) await wait(400); if (me === turns) { root.classList.remove('is-showing'); turnTo(now, i + 1 < now.parts.length ? i + 1 : -1); }
+  }
+}
+['pointerdown', 'keydown'].forEach((n) => addEventListener(n, () => { if (now?.whole && settled) { now.el.dataset.used = 1; hold(); } }, { passive: true, capture: true }));
 
 /* rooms and whole views are named in large type on arrival; the name then leaves the picture free */
 let naming = 0, named = 0;
 function title() {
-  const c = root.classList, k = free || (now?.lay === 'bare' ? now.view : ''), show = !!k && view === k; clearTimeout(naming); if (show) place.textContent = nameOf(k); c.toggle('has-place', show);
-  const me = ++named; if (show) landed.then(() => { if (me === named) naming = setTimeout(() => c.remove('has-place'), 3400); });
+  const c = root.classList, k = free, on = !!k && view === k; clearTimeout(naming); if (on) place.textContent = nameOf(k); c.toggle('has-place', on);
+  const me = ++named; if (on) landed.then(() => { if (me === named) naming = setTimeout(() => c.remove('has-place'), 3400); });
 }
 /* Looking around: as soon as someone turns the house by hand, every word over it leaves, and comes back with a tap or
    with the next scroll. The eye button keeps the words away for good, and lets a finger turn the house in every direction. */
@@ -92,10 +116,10 @@ $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => { explore(tru
 let gap = { l: 0, r: 0, t: 0, b: 0 };
 function measure() {
   requestAnimationFrame(() => {
-    const open = panel.dataset.on; root.dataset.lay = free || looking() || open ? '' : now?.lay || ''; rail.classList.toggle('is-shy', !!free || now?.lay === 'film' || now?.lay === 'bare'); const s = free || looking() || open ? null : now, W = innerWidth, h = innerHeight, w = s?.words, head = 84, bar = wide.matches ? 88 : root.classList.contains('has-strip') ? 128 : 76, side = s && (s.lay === 'side' || s.lay === 'form'), R = !wide.matches || rail.hidden ? 0 : here === '' ? rail.offsetWidth : 0;
-    const right = side && w ? w.offsetLeft + w.offsetWidth : 0; gap = wide.matches ? { l: Math.min(right * .86, W * .5), r: side ? Math.max(R, 60) : s?.lay === 'wide' ? 110 : 0, t: s?.lay === 'wide' ? head * .5 : head * .7, b: s?.lay === 'wide' && w ? w.offsetHeight + bar * .9 : bar * .5, text: right, low: s?.lay === 'wide' && w ? h - w.offsetHeight - bar : h - 24 } : { l: 0, r: 0, t: head, b: w ? h * .46 : bar, text: 0, low: w ? h * .54 : h - bar };
+    const open = panel.dataset.on; root.dataset.lay = free || looking() || open ? '' : now?.lay || ''; const s = free || looking() || open ? null : now, W = innerWidth, h = innerHeight, w = s && (wide.matches || !s.parts.length || s.at >= 0) ? s.words : null, head = 84, bar = wide.matches ? 88 : root.classList.contains('has-strip') ? 128 : 76, side = w && (s.lay === 'side' || s.lay === 'form');
+    const right = side ? w.offsetLeft + w.offsetWidth : 0, foot = w && !wide.matches ? (s.lay === 'form' ? h * .46 : clamp(w.offsetHeight - 40, h * .3, h * .62)) : 0; gap = wide.matches ? { l: Math.min(right * .86, W * .5), r: side ? 40 : 0, t: s?.lay === 'wide' ? head * .5 : head * .7, b: s?.lay === 'wide' && w ? w.offsetHeight + bar * .9 : bar * .5, text: right, low: s?.lay === 'wide' && w ? h - w.offsetHeight - bar : h - 24 } : { l: 0, r: 0, t: head, b: foot || bar, text: 0, low: h - (foot + 8 || bar) };
     if (open) { const r = panel.getBoundingClientRect(); if (wide.matches || panel.offsetWidth < W * .8) { gap.r = panel.offsetWidth + (wide.matches ? 40 : 0); gap.l = 0; } else { gap.t = 64; gap.b = r.height + 68; gap.low = h - gap.b - 8; } }
-    gap.map = open && wide.matches ? { left: W - gap.r, top: 0 } : null; gap.rail = wide.matches && !rail.hidden && !open ? rail.getBoundingClientRect() : null; world?.space({ l: gap.l, r: gap.r, t: gap.t, b: gap.b, menu: !!open });
+    gap.map = open && wide.matches ? { left: W - gap.r, top: 0 } : null; world?.space({ l: gap.l, r: gap.r, t: gap.t, b: gap.b, menu: !!open });
   });
 }
 
@@ -113,7 +137,7 @@ function showTags(k) {
 }
 function pin() {
   const W = innerWidth, s = wide.matches ? Math.min(1, innerHeight / 860) : .5, L = (gap.text || 0) + 16, R = W - 14, T = gap.t + 34, B = gap.low;
-  const wall = (yy) => Math.min(R, gap.map && yy > gap.map.top - 12 ? gap.map.left - 14 : R, gap.rail && yy > gap.rail.top - 6 && yy < gap.rail.bottom + 24 ? gap.rail.left - 14 : R);
+  const wall = (yy) => (gap.map && yy > gap.map.top - 12 ? Math.min(R, gap.map.left - 14) : R);
   for (const t of tags) { const a = world.project(t.p, t.a), off = !a.on || a.x < 8 || a.x > W - 8 || a.y < 8 || a.y > innerHeight - 8 || world.turning > 0; if (off !== t.off) { t.off = off; t.el.classList.toggle('is-off', off); t.path.classList.toggle('is-off', off); } const left = t.d[0] < 0, yy = Math.max(T, Math.min(B, a.y + t.d[1] * s)), E = wall(yy), x = left ? Math.max(L + t.w, Math.min(E, a.x + t.d[0] * s)) : Math.min(E - t.w, Math.max(L, a.x + t.d[0] * s)); t.el.style.transform = `translate(${(left ? x - t.w : x).toFixed(1)}px, ${yy.toFixed(1)}px) translateY(-100%)`; t.path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${x.toFixed(1)} ${yy.toFixed(1)}H${(left ? x - t.w : x + t.w).toFixed(1)}`); }
   for (const t of spots) { const a = world.project(t.p, t.a); t.on = a.on && a.x > 12 && a.x < wall(a.y) && a.y > 60 && a.y < innerHeight - 76 && !(t.p[1] < -.5 && world.state.cut < .4); t.el.classList.toggle('is-off', !t.on); t.el.style.transform = `translate(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px)`; }
   /* every name takes a side where it covers no other dot and no other name; with no room on either side it waits for the pointer */
@@ -130,20 +154,22 @@ const load = async (r) => { if (!cache.has(r)) { const q = await fetch(`./${r}`)
 /* have a page ready by the time its link is pressed */
 if (mouse) document.addEventListener('pointerover', (e) => { const a = e.target.closest?.('a[href]'); if (!a || a.target === '_blank') return; const r = route(a.href); if (r !== null && !cache.has(r)) load(r).catch(() => {}); }, { passive: true });
 
-async function visit(href, { push = true, focus = true, at = 0 } = {}) {
+/* what to come back to: how far down, and which place was open */
+const spot = () => ({ y: scrollY, open: scenes.find((s) => s.parts.length)?.at ?? -1 }), reopen = (i) => { const s = scenes.find((x) => x.parts.length); if (s && i >= 0) { s.el.dataset.used = 1; turnTo(s, i); } };
+async function visit(href, { push = true, focus = true, at = 0, part = -1 } = {}) {
   const r = route(href), u = new URL(href, location.href), hash = decodeURIComponent(u.hash.slice(1)); stopTour();
   if (r !== here) {
     let p; try { p = await load(r); } catch { location.href = href; return; }
-    if (push) { history.replaceState({ y: scrollY }, ''); history.pushState({ y: 0 }, '', u.pathname === location.pathname && !r ? dir : `${dir}${r}${u.hash}`); }
+    if (push) { history.replaceState(spot(), ''); history.pushState({ y: 0 }, '', u.pathname === location.pathname && !r ? dir : `${dir}${r}${u.hash}`); }
     $('#page').innerHTML = p.main; document.title = p.title; body.dataset.page = p.page; body.dataset.view = p.view; here = r; quiet = false; explore(false); now = null; free = ''; root.classList.remove('is-free'); scrollTo({ top: 0, behavior: 'instant' });
     $$('.nav a, .bar a').forEach((a) => { route(a.href) === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); $$('.has-menu').forEach((g) => g.classList.toggle('is-current', !!$('[aria-current]', g)));
     open(); if (!calm) $('#page').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); if (focus) { const h = $('#page h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
-    if (at) scrollTo({ top: at, behavior: 'instant' });
-  } else { if (push && u.href !== location.href) { history.replaceState({ y: scrollY }, ''); history.pushState({ y: 0 }, '', u.hash || `${dir}${here}`); } if (!hash) scrollTo({ top: at, behavior: push && Math.abs(scrollY) < H * 2.4 && !calm ? 'smooth' : 'instant' }); }
+    reopen(part); if (at) scrollTo({ top: at, behavior: 'instant' });
+  } else { if (push && u.href !== location.href) { history.replaceState(spot(), ''); history.pushState({ y: 0 }, '', u.hash || `${dir}${here}`); } if (!hash) scrollTo({ top: at, behavior: push && Math.abs(scrollY) < H * 2.4 && !calm ? 'smooth' : 'instant' }); }
   if (hash) seek(hash, focus); repaint();
 }
 /* what the address asks for: one service of the walk, or a part of the page below it */
-function seek(id, focus) { const t = document.getElementById(id); if (!t) return; const s = scenes.find((x) => x.el === t); if (s) jump(s); else scrollTo({ top: t.getBoundingClientRect().top + scrollY - 4, behavior: 'instant' }); if (focus) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }
+function seek(id, focus) { const at = placeOf(id); if (at) return goTo(at, 'instant'); const t = document.getElementById(id); if (!t) return; const s = scenes.find((x) => x.el === t); if (s) jump(s); else scrollTo({ top: t.getBoundingClientRect().top + scrollY - 36, behavior: 'instant' }); if (focus) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }
 /* a page has just been put in place */
 function open() { root.classList.remove('is-past', 'on-paper'); survey(); watch.disconnect(); watch.observe($('#page')); $$('.big, .row-text, .grid li, .logos li').forEach((e) => near.observe(e)); const r = $('[data-reviews]'); if (r) soon.observe(r); paint(); clearTimeout(aiming); aim(0); }
 const watch = new ResizeObserver(() => { survey(); repaint(); measure(); });
@@ -153,13 +179,13 @@ function look(k, keep) { touched = true; stopOpening(); if (!keep) setPick(''); 
 
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const go = e.target.closest('[data-go]'), stop = e.target.closest('[data-stop]'), a = e.target.closest('a[href]');
-  if (go) { const k = go.dataset.go, s = sceneOf(k); setPick(''); if (s && s.id === k) { stopOpening(); if (!quiet) explore(false); jump(s); } else look(k); return; }
-  if (stop) { setPick(''); stopOpening(); if (!quiet) explore(false); jump(scenes[+stop.dataset.stop]); return; }
+  const go = e.target.closest('[data-go]'), step = e.target.closest('[data-step]'), a = e.target.closest('a[href]');
+  if (go) { const at = placeOf(go.dataset.go); setPick(''); if (at) { stopOpening(); if (!quiet) explore(false); goTo(at); } else look(go.dataset.go); return; }
+  if (step) { const s = scenes.find((x) => x.el.contains(step)) || now, i = +step.dataset.step; setPick(''); if (!quiet) explore(false); goTo([s, i === s.at && s.whole && wide.matches ? -1 : i]); return; } // the open name closes again
   if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
   if (a.classList.contains('skip')) return; const r = route(a.href); if (r === null) return; e.preventDefault(); setNav(false); closeMenus(); setPick(''); stopOpening(); if (!quiet) explore(false); visit(a.href);
 });
-addEventListener('popstate', (e) => { visit(location.href, { push: false, at: e.state?.y || 0 }); });
+addEventListener('popstate', (e) => { visit(location.href, { push: false, at: e.state?.y || 0, part: e.state?.open ?? -1 }); });
 /* the index of pages: the picture beside it follows the row under the pointer or in the middle of the screen */
 document.addEventListener('pointerover', (e) => { const r = mouse && e.target.closest?.('[data-row]'); if (r) pick(r); }, { passive: true }); document.addEventListener('focusin', (e) => { const r = e.target.closest?.('[data-row]'); if (r) pick(r); });
 const pick = (r) => { if (r.classList.contains('is-on')) return; $$('[data-row]', r.parentNode).forEach((x) => x.classList.toggle('is-on', x === r)); };
@@ -173,10 +199,10 @@ const roll = (to, secs, me) => new Promise((done) => { const from = scrollY; let
 async function tour() {
   stopTour(); stopOpening(); setPick(''); let me = ++run; if (here !== '') { await visit('./', { focus: false }); me = ++run; } root.classList.add('is-touring'); tell(true); let i = Math.max(0, TOUR.findIndex(([k]) => k === view));
   for (;; i = (i + 1) % TOUR.length) {
-    const [k, stay] = TOUR[i], s = k === 'home' ? film : sceneOf(k), lap = world && !calm ? VIEWS[k].turn || 0 : 0; if (!quiet) explore(false);
+    const [k, stay] = TOUR[i], at = placeOf(k), lap = world && !calm ? VIEWS[k].turn || 0 : 0; if (!quiet) explore(false);
     plays.forEach((b) => { b.style.setProperty('--stay', `${stay + lap + 5}s`); b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); });
-    if (k === 'home') { if (scrollY > film.top + film.h - H) jump(film, 'instant'); await landed; if (me !== run) return; await wait(1200); if (!(await roll(film.top + film.h - H - 2, 17, me))) return; await wait(1800); if (me !== run) return; continue; }
-    if (s && s.id === k) { jump(s, 'instant'); paint(); clearTimeout(aiming); aim(0); } else look(k); const arrive = landed;
+    if (k === 'home') { if (scrollY > film.top + film.h - H) jump(film, 'instant'); await landed; if (me !== run) return; await wait(1200); if (!(await roll(film.top + film.h - H - 2, 11, me))) return; await wait(1800); if (me !== run) return; continue; }
+    if (at) { goTo(at, 'instant'); paint(); clearTimeout(aiming); aim(0); } else look(k); const arrive = landed;
     await arrive; if (me !== run) return; while (world?.turning) { await wait(150); if (me !== run) return; } await wait((stay + (world ? 0 : 3)) * 1000); if (me !== run) return; while (document.hidden) { await wait(500); if (me !== run) return; }
   }
 }
@@ -193,7 +219,7 @@ groups.forEach((g) => {
   for (const e of [g, b]) e.addEventListener('pointerenter', (e) => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(t); closeMenus(g); setMenu(g, true); } }); g.addEventListener('pointerleave', (e) => { if (wide.matches && e.pointerType === 'mouse') t = setTimeout(() => setMenu(g, false), 160); });
   g.addEventListener('focusout', (e) => { if (wide.matches && !g.contains(e.relatedTarget)) setMenu(g, false); });
 });
-const setNav = (on) => { if (on === root.classList.contains('nav-open')) return; root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.closeLabel : burger.dataset.openLabel); $$('#page, .dock, .rail, .talk, .enter, .strip, .hush-top').forEach((e) => { e.inert = on; }); };
+const setNav = (on) => { if (on === root.classList.contains('nav-open')) return; root.classList.toggle('nav-open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? burger.dataset.closeLabel : burger.dataset.openLabel); $$('#page, .dock, .talk, .enter, .strip, .hush-top').forEach((e) => { e.inert = on; }); };
 burger.addEventListener('click', () => { stopOpening(); setPick(''); setNav(!root.classList.contains('nav-open')); });
 /* on a phone every page is in plain sight: the groups stand open as headings */
 const unfold = () => { groups.forEach((g) => { setMenu(g, !wide.matches); $('button', g).tabIndex = wide.matches ? 0 : -1; }); };
@@ -209,7 +235,7 @@ openers.forEach((b) => b.addEventListener('click', () => { stopTour(); stopOpeni
 tabs.forEach((b) => b.addEventListener('click', () => setPick(b.dataset.tab))); $('[data-shut]', panel).addEventListener('click', () => setPick(''));
 /* a level: its rooms are listed and the house opens there, while the chooser stays */
 LEVELS.forEach((l, i) => l.button.addEventListener('click', () => { showLevel(i); look(l.view, true); }));
-wide.addEventListener('change', () => { setNav(false); setPick(''); unfold(); scenes.forEach((s) => { if (s.words) s.words.style.cssText = ''; }); survey(); repaint(); measure(); }); document.addEventListener('pointerdown', (e) => { if (wide.matches && !e.target.closest('.has-menu')) closeMenus(); });
+wide.addEventListener('change', () => { setNav(false); setPick(''); unfold(); scenes.forEach((s) => { if (s.words) s.words.style.cssText = ''; }); survey(); chips(); repaint(); measure(); }); document.addEventListener('pointerdown', (e) => { if (wide.matches && !e.target.closest('.has-menu')) closeMenus(); });
 
 /* ---------------- the opening ---------------- */
 /* The whole house from far off, then up to the front door; the door opens, and the chooser comes up. A touch on the house hurries it along, a scroll takes over from it. */
@@ -268,7 +294,7 @@ function reviews() { const r = $('[data-reviews]'); if (!r || r.firstChild) retu
 const flat = () => { if (root.classList.contains('flat')) return; world?.stop(); world = null; clearTags(); root.classList.add('flat', 'is-ready'); picture(view); if (fresh()) arrive(); };
 /* only a first arrival at the top of the front page plays the opening */
 const fresh = () => here === '' && !location.hash && !history.state?.y && scrollY < 4 && !touched && !opening;
-unfold(); open(); mark(); if (location.hash) seek(decodeURIComponent(location.hash.slice(1))); else if (history.state?.y) scrollTo({ top: history.state.y, behavior: 'instant' }); addEventListener('pagehide', () => history.replaceState({ y: scrollY }, '')); document.fonts?.ready.then(() => { survey(); repaint(); });
+unfold(); open(); mark(); if (location.hash) seek(decodeURIComponent(location.hash.slice(1))); else if (history.state?.y) { reopen(history.state.open ?? -1); scrollTo({ top: history.state.y, behavior: 'instant' }); } addEventListener('pagehide', () => history.replaceState(spot(), '')); document.fonts?.ready.then(() => { survey(); repaint(); });
 if (!new URLSearchParams(location.search).has('stills')) (async () => {
   try {
     if (!document.createElement('canvas').getContext('webgl2') || !self.DecompressionStream) throw new Error('no WebGL 2');
