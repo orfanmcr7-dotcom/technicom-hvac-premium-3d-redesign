@@ -10,13 +10,13 @@ const ARRIVE = [[0, [0, 7.5, 66], [0, 5.2, 0], 40], [.3, [0, 3.4, 46], [0, 4.6, 
 const ARRIVE_TALL = [[0, [0, 14, 88], [0, 6, 0], 60], [.3, [0, 9, 56], [0, 4.8, 0], 56], [.52, [0, 4, 34], [0, 4.2, 0], 54], [.76, [-.2, 4.4, 17], [-.2, 3.6, 0], 54], [1, [-.4, 1.95, 2.95], [-.4, 1.8, 0], 78]];
 const ALL = { east: 0, pavl: 0, pavr: 0 }, NEAR = { east: 1, pavr: 1, sky: .5, out: .5 }, DUSK = { f1: .74, f2: .74, sky: .52, out: .62 }, IN = { cut: 1, night: 1, sky: .45, out: .5 }, ROOM = { night: .72, sky: .5, out: .7, f1: .78, f2: .76 }, HOUSE = { fit: .8 }, MECH = [1.25, 5.0, -6.75, -.75, -2.2, -.55];
 export const VIEWS = {
-  home: { ...HOUSE, t: [0, 4.6, 2], az: 0, el: -1.6, low: -1.8, r: 50, fov: 42, span: 57, zoom: [.4, 1.2], path: ARRIVE, tall: { path: ARRIVE_TALL }, state: { ...DUSK, ...ALL }, fx: {} },
+  home: { ...HOUSE, t: [0, 4.6, 2], az: 0, el: -1.6, low: -1.8, r: 50, fov: 42, span: 57, zoom: [.4, 1.2], path: ARRIVE, tall: { path: ARRIVE_TALL, span: 67 }, state: { ...DUSK, ...ALL }, fx: {} },
   porch: { t: [-.4, 3.5, -1], az: 22, el: 0, low: -3, r: 21, fov: 34, drift: 6, zoom: [.5, 1.8], state: { ...DUSK, ...ALL, focus: .4 }, fx: {} },
-  front: { span: 58, t: [0, 4.6, 0], az: 0, el: 4.5, low: -1, r: 66, fov: 34, drift: 9, zoom: [.35, 1.3], tall: { t: [0, 5, 0], el: 6.5, fov: 50 }, state: { ...DUSK, ...ALL }, fx: {} },
+  front: { span: 58, t: [0, 4.6, 0], az: 0, el: 4.5, low: -1, r: 66, fov: 34, drift: 9, zoom: [.35, 1.3], tall: { span: 62, t: [0, 5, 0], el: 6.5, fov: 50 }, state: { ...DUSK, ...ALL }, fx: {} },
   door: { t: [-.4, 1.75, 0], az: 0, el: 3, low: -6, r: 3.0, fov: 60, fit: .1, drift: 8, zoom: [.5, 2], tall: { r: 2.95, fov: 78, fit: 0 }, state: { ...DUSK, ...ALL, out: .42, door: 1 }, fx: {} },
   roof: { span: 60, t: [0, 5, 0], az: 22, el: 44, r: 66, fov: 34, drift: 14, zoom: [.35, 1.3], tall: { fov: 48, az: 34 }, state: { ...DUSK, ...ALL, sky: 1.1, out: .8 }, fx: {} },
-  back: { span: 58, t: [0, 4.2, -7], az: 164, el: 8, r: 60, fov: 34, drift: 12, zoom: [.3, 1.3], tall: { fov: 50 }, state: { ...DUSK, ...ALL, sky: .9, out: .8 }, fx: {} },
-  exterior: { ...HOUSE, t: [0, 2.6, 5], az: -32, el: 17, r: 64, fov: 34, turn: 28, spin: 3.2, zoom: [.35, 1.3], span: 54, tall: { t: [0, 3.0, 2], fov: 46 }, state: { ...DUSK, ...ALL, sky: .86, out: .7 }, fx: {} },
+  back: { span: 58, t: [0, 4.2, -7], az: 164, el: 8, r: 60, fov: 34, drift: 12, zoom: [.3, 1.3], tall: { span: 62, fov: 50 }, state: { ...DUSK, ...ALL, sky: .9, out: .8 }, fx: {} },
+  exterior: { ...HOUSE, t: [0, 2.6, 5], az: -32, el: 17, r: 64, fov: 34, turn: 28, spin: 3.2, zoom: [.35, 1.3], span: 54, tall: { span: 59, t: [0, 3.0, 2], fov: 46 }, state: { ...DUSK, ...ALL, sky: .86, out: .7 }, fx: {} },
   interior: { fit: .95, t: [-4.8, 3.5, -3.4], az: 8, el: 7, r: 39, in: 1, open: 1, turn: 26, up: [-6, 48], drift: 8, zoom: [.3, 1.35], tall: { t: [-.6, 3.2, -3.4], r: 25 }, state: { ...IN }, fx: { air: 'cool', rooms: 'all', soft: .22 } },
   first: { span: 31, t: [-5.4, 2.6, -3.4], az: 0, el: 5, r: 24, in: 1, open: 1, up: [-4, 40], drift: 7, zoom: [.3, 1.5], tall: { t: [0, 1.6, -3.4], span: 13.4, fov: 40 }, state: { ...IN, f2: .16, bs: .16, at: .12 }, fx: { air: 'cool', rooms: ['living', 'kitchen'], soft: .2 } },
   second: { span: 31, t: [-5.4, 4.4, -3.4], az: 0, el: 5, r: 24, in: 1, open: 1, up: [-4, 40], drift: 7, zoom: [.3, 1.5], tall: { t: [0, 4.6, -3.4], span: 13.4, fov: 40 }, state: { ...IN, f1: .16, bs: .16, at: .12 }, fx: { air: 'cool', rooms: ['master', 'bath', 'bed'], soft: .2 } },
