@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { SKY, HASH, OPEN } from './house.js';
+import { SKY, HASH, OPEN, COURT } from './house.js';
 
-/* Blacked-out cars: three on the forecourt, three behind the glass doors. x, z in metres, turn in degrees. */
-const OUTSIDE = [['suv', -3.6, 9.6, -9], ['suv', -8.3, 8.7, -9], ['suv', -13.0, 7.8, -9]], INSIDE = [['suv', -7.55, -5.1, 0], ['gt', -11.0, -4.9, 0], ['gt', -14.45, -4.9, 0]];
+/* Blacked-out cars: four on the forecourt, three behind the glass doors. x, z in metres, turn in degrees. */
+const OUTSIDE = [['suv', -6.2, 12.6, 34], ['suv', -11.3, 11.2, 34], ['suv', 6.2, 12.6, -34], ['suv', 11.3, 11.2, -34]], INSIDE = [['suv', -7.55, -5.1, 0], ['gt', -11.0, -4.9, 0], ['gt', -14.45, -4.9, 0]];
 /* name: [albedo, reflectance at normal incidence, blur of the reflection, own light] */
 const LOOK = {
   paint: [[.0035, .0035, .004], .055, 0, 0], glass: [[.002, .002, .0025], .06, 0, 0], dark: [[.003, .003, .003], 0, 0, 0], trim: [[.030, .030, .032], .04, 3, 0], tyre: [[.018, .018, .018], .01, 4, 0], rim: [[.014, .014, .015], .17, 2, 0], disc: [[.10, .10, .105], .3, 3, 0], calip: [[.035, .035, .037], .04, 3, 0],
@@ -17,7 +17,7 @@ const FRAG = /* glsl */`
     if (uSelf > 0.) c = uAlb * uSelf * (.25 + .75 * uPower);
     else {
       /* the reflected house stays where it stands: the ray is followed to the front of the house, or to the walls of the hall */
-      vec3 q = R; if (uWho > .5) { if (R.z < -.02) { float t = (vP.z + .6) / -R.z; vec3 hit = vP + R * t; q = mix(R, normalize(hit - vec3(-9., 1.3, 7.)), smoothstep(-.02, -.12, R.z)); } }
+      vec3 q = R; if (uWho > .5) { if (R.z < -.02) { float t = (vP.z + .6) / -R.z; vec3 hit = vP + R * t; q = mix(R, normalize(hit - vec3(${COURT.map((v) => v.toFixed(1))})), smoothstep(-.02, -.12, R.z)); } }
       else { vec3 lo = vec3(-16.4, .12, -8.85), hi = vec3(-5.75, 3.1, -1.45), t = max((hi - vP) / R, (lo - vP) / R); q = vP + R * max(.05, min(t.x, min(t.y, t.z))) - vec3(-11., 1.45, -4.9); }
       /* small, strongly curved parts take a softer reflection, so nothing glitters */
       vec3 u = normalize(q); float w = length(fwidth(u)), lod = max(uLod, log2(max(w * 320., 1.))); vec3 env = textureLod(uEnv, q, lod).rgb * mix(.12, 1., uPower);

@@ -1,6 +1,6 @@
 # Technicom HVAC website
 
-One live 3D house is the whole website. Visitors turn it, open it, fly into its rooms and see how each service works; on arrival, each room and each service makes one full 360° turn. The original pages open as panels over it. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
+The website is a walk through a live 3D mansion. Scrolling flies the camera up the drive to the front door, opens the house and stops at every service; the company's own words sit beside the picture. Visitors can also turn the house, step into any room and take a full 360° look. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
 
 ## Run it
 
@@ -16,14 +16,14 @@ npm run dev
 | Path | What it holds |
 |---|---|
 | `src/content/content.json` | All company copy, extracted from the original site by script. Edit copy here. |
-| `src/site/render.js` | Pages, menus and the nine services. Service explanations are looked up in `content.json`, never typed. |
+| `src/site/render.js` | Pages, scenes, menus and controls. Company text is looked up in `content.json`, never typed. |
 | `src/css/site.css` | Styles |
-| `src/js/main.js` | Page changes without reloading, labels, unattended tour, menus, contact form |
-| `src/three/views.js` | Every camera position, flight, label, clickable point and the tour order. Start here to change what the camera does. |
+| `src/js/main.js` | The walk (scroll to camera), page changes without reloading, tour, menus, contact form |
+| `src/three/views.js` | Every camera position, flight, the arrival path and the tour order. Start here to change what the camera does. |
 | `src/three/world.js` | Renderer, camera, animation, lens effects, slow-device handling |
 | `src/three/house.js` | Loads the house; surface patterns, baked light, the opening front, see-through walls |
 | `src/three/system.js` | Furnace, condenser, ducts, vents, thermostat, filter, fresh-air unit, water heater, airflow |
-| `src/three/yard.js` | Sky, lawn, trees, soil |
+| `src/three/yard.js` | Sky, clouds, lawn, trees, pool, fountain, reflections, soil |
 | `public/house/` | House geometry and baked light (generated, see below) |
 | `public/img/` | Original logos and photos; `house/` holds the still pictures |
 | `art/` | Blender scripts that model the house and bake its light |
@@ -38,29 +38,36 @@ The house is modelled and lit in `art/house.py`, the cars in `art/car.py` (Blend
 
 ```bash
 python art/car.py export
-python art/house.py bake 2048 36
+python art/house.py bake 2048 28
 ```
 
 ```bash
-for a in ext in1 in2 in3 ground; do python art/denoise.py $a; done
+for a in ext pav in1 in2 in3 ground; do python art/denoise.py $a; done
+```
+
+```bash
+python art/fill.py
 ```
 
 ```bash
 python art/install.py
 ```
 
-`install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures with `scripts/capture-stills.cjs`.
+`fill.py` gives light to pieces too small to be baked. `install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures with `scripts/capture-stills.cjs`.
 
-## Turns and menu
+## The walk
 
-- `turn` in `src/three/views.js` is the number of seconds a full turn takes at that place; `box` is the space the camera must stay inside. Leave `turn` out for a place that should not turn by itself.
+- `scene()` in `src/site/render.js` makes one stop: a camera position from `views.js`, a layout (`side`, `wide` or `bare`) and the words. Scrolling between two stops moves the camera along the flight between them.
+- The first screen follows `ARRIVE` in `src/three/views.js`, from the end of the pool to the front door.
+- `turn` in `views.js` is the number of seconds a full turn takes at that place; `box` is the space the camera must stay inside. Leave `turn` out for a place that should not turn by itself.
 - `open` makes the outside walls that face the camera dissolve, so the whole house can be seen into from every side.
-- The menu is one block, `controls()` in `src/site/render.js`: services along the bottom edge, rooms in a small drawing of the house. On phones both become one strip that swipes.
 
-## Words over the picture
+## Controls
 
-- Turning, zooming or pressing 360° clears every word from the picture. A tap on the house, the text button, Escape or choosing another place brings them back. Pressing the text button keeps them away until it is pressed again.
-- A service shows its name; the plus button unfolds the explanation.
+- Bottom left: play or stop the automatic tour, one full 360° turn, and the eye, which clears every word from the picture until it is pressed again.
+- Bottom right: a drawing of the house. Point at it (tap on a phone) and press a room to go there.
+- Right edge on wide screens: the list of stops.
+- Turning the house also clears the words. A tap, Escape or scrolling on brings them back.
 
 ## When 3D is not available
 

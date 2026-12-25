@@ -1,12 +1,13 @@
-"""A black and white modern mansion. The tower holds the rooms and all the equipment: basement, two floors, attic.
-   The wing beside it holds a car gallery, a lounge and three upper rooms.
+"""A black and white estate. The central block holds the rooms and all the equipment: basement, two floors, attic.
+   A portico of six columns stands in front of it. The west wing holds a hall of cars and rooms above; pavilions close the court.
+   The east pavilion is the west one, mirrored by the site, so only one of them is modelled and baked.
    python house.py preview <view> <w> <h> <spp> [cut]      python house.py bake <size> <spp> [atlas,...]
-   Axes: x right, y back (front face of the tower at y=0), z up, ground at z=0. In three.js that is (x, z, -y).
-   Groups ending in _f _r _b _l are the outside walls that can open: front, right, back, left."""
+   Axes: x right, y back (front face of the central block at y=0), z up, ground at z=0. In three.js that is (x, z, -y).
+   Groups ending in _f _r _b _l are the outside walls that can open: front, right, back, left. ea is the east wing, pv and pi the pavilion."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 GROUP={};CUR=['ext'];LIGHTS={};PROXY=[];WHO={'f':1,'r':2,'b':3,'l':4}
-who=lambda k:WHO.get(k.split('_')[1],0) if '_' in k else 0
+who=lambda k:{'ea':5,'pv':6,'pi':6}.get(k) or (WHO.get(k.split('_')[1],0) if '_' in k else 0)
 def g(n):CUR[0]=n
 def put(o,grp=None):GROUP.setdefault(grp or CUR[0],[]).append(o);return o
 def B(x0,x1,y0,y1,z0,z1,m,bev=0,seg=2,rot=0,grp=None):
@@ -45,19 +46,103 @@ def win(axis,o,t,out,m,nx=2,nz=1,trim=False):
     if trim:
         for r in((a0-.09,a0,z0-.09,z1+.09),(a1,a1+.09,z0-.09,z1+.09),(a0,a1,z1,z1+.12),(a0-.13,a1+.13,z0-.09,z0)):q(*r,0,.035,m.trim)
     GLASS.append((axis,o,t-out*.065,who(CUR[0])))
-GLASS=[]
-def A(grp,p,to,w,h,e,c=(1,1,1),spread=180):o=area(p,to,w,h,e,c,spread);LIGHTS.setdefault(grp,[]).append(o);return o
+GLASS=[];MIR=[False]
+def A(grp,p,to,w,h,e,c=(1,1,1),spread=180):
+    o=area(p,to,w,h,e,c,spread);LIGHTS.setdefault(grp,[]).append(o)
+    if MIR[0]:LIGHTS[grp].append(area((-p[0],p[1],p[2]),(-to[0],to[1],to[2]),w,h,e,c,spread))
+    return o
+def sweep(sec,m,smooth=False):
+    """one closed solid through a row of cross sections with the same number of points"""
+    n=len(sec[0]);k=len(sec);return mesh([p for q in sec for p in q],[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k-1) for j in range(n)]+[tuple(range(n)),tuple(range((k-1)*n,k*n))],m,smooth)
+def lathe(p,runs,m,v=28):
+    """turned shape: runs of (radius, height), each run smooth on its own"""
+    for r in runs:
+        V=[(q*math.cos(2*math.pi*j/v),q*math.sin(2*math.pi*j/v),z) for q,z in r for j in range(v)]
+        o=fast('lathe',V,[(i*v+j,i*v+(j+1)%v,(i+1)*v+(j+1)%v,(i+1)*v+j) for i in range(len(r)-1) for j in range(v)],m,lambda q:True);o.location=p;put(o)
+AT3=lambda axis,a,t,z:(a,t,z) if axis=='x' else (t,a,z)
+def arc(o,zs,n=12,g=0):
+    """points along the arch of an opening, g wider"""
+    a0,a1,z0,z1=o;c,w=(a0+a1)/2,(a1-a0)/2+g;return [(c-w*math.cos(math.pi*i/n),zs+(z1-zs+g)*math.sin(math.pi*i/n)) for i in range(n+1)]
+def arched(axis,ops,zs,t0,t1,out,m,mm,ring_=.17,key=True):
+    """fill the corners over square openings so they become arches, with a moulding and a keystone on the outside"""
+    for o in ops:
+        P=arc(o,zs);sweep([[AT3(axis,a,t0,z),AT3(axis,a,t1,z),AT3(axis,a,t1,o[3]+.004),AT3(axis,a,t0,o[3]+.004)] for a,z in [(a,min(z,o[3]-.0005)) for a,z in P]],mm)
+        t=t0 if out<0 else t1;d=t+out*.05
+        if ring_:
+            Q=arc(o,zs,12,ring_);P=[(o[0],o[2])]+P+[(o[1],o[2])];Q=[(o[0]-ring_,o[2])]+Q+[(o[1]+ring_,o[2])]
+            sweep([[AT3(axis,p[0],t-out*.01,p[1]),AT3(axis,p[0],d,p[1]),AT3(axis,q[0],d,q[1]),AT3(axis,q[0],t-out*.01,q[1])] for p,q in zip(P,Q)],m.trim)
+        if key:
+            c=(o[0]+o[1])/2;e=t+out*.10;z=o[3];sweep([[AT3(axis,c-w,u,h) for w,h in((.09,z-.05),(.15,z+.30),(-.15,z+.30),(-.09,z-.05))] for u in(t,e)],m.trim)
+def dress(axis,ops,t,out,m,head=1):
+    """white surround, sill and a cornice (1) or a small pediment (2) over each window"""
+    for a0,a1,z0,z1 in ops:
+        q=lambda p0,p1,r0,r1,d:B(p0,p1,min(t,t+out*d),max(t,t+out*d),r0,r1,m.trim) if axis=='x' else B(min(t,t+out*d),max(t,t+out*d),p0,p1,r0,r1,m.trim)
+        w=.14;q(a0-w,a0,z0,z1+w,.05);q(a1,a1+w,z0,z1+w,.05);q(a0,a1,z1,z1+w,.05);q(a0-w-.08,a1+w+.08,z0-.10,z0,.12)
+        if head:q(a0-w-.03,a1+w+.03,z1+w,z1+w+.10,.10);q(a0-w-.10,a1+w+.10,z1+w+.10,z1+w+.17,.19)
+        if head==2:
+            c=(a0+a1)/2;h=(a1-a0)/2+w+.10;zz=z1+w+.17;sweep([[AT3(axis,c-h,u,zz),AT3(axis,c+h,u,zz),AT3(axis,c,u,zz+h*.42)] for u in(t,t+out*.17)],m.trim)
+def balus(axis,a0,a1,t,z,m,h=.86,step=2.7,urn=(),ends=True):
+    """stone balustrade: plinth, rail, posts; the balusters themselves are cut out of the panel by the site's shader"""
+    q=lambda p0,p1,d,r0,r1,mm:B(p0,p1,t-d,t+d,r0,r1,mm) if axis=='x' else B(t-d,t+d,p0,p1,r0,r1,mm)
+    q(a0,a1,.13,z,z+.13,m.trim);q(a0,a1,.15,z+h-.12,z+h,m.trim);n=max(1,round((a1-a0)/step))
+    for i in range(n+1):
+        if i in(0,n) and not ends:continue
+        a=a0+(a1-a0)*i/n;q(a-.17,a+.17,.17,z,z+h,m.trim);q(a-.21,a+.21,.21,z+h,z+h+.07,m.trim)
+        if i in urn or urn=='all':vase(AT3(axis,a,t,z+h+.07),m)
+    for i in range(n):q(a0+(a1-a0)*i/n+.17,a0+(a1-a0)*(i+1)/n-.17,.055,z+.13,z+h-.12,m.balu)
+def vase(p,m,s=1.):
+    lathe(p,[[(.15*s,0),(.15*s,.05*s)],[(.15*s,.05*s),(.05*s,.08*s),(.05*s,.15*s),(.16*s,.24*s),(.20*s,.40*s),(.17*s,.52*s)],[(.17*s,.52*s),(.23*s,.56*s),(.23*s,.59*s)],[(.23*s,.59*s),(.02*s,.57*s)]],m.trim,24 if s>1.2 else 14)
+def quoin(x,y,sx,sy,z0,z1,m):
+    i=0;z=z0
+    while z<z1-.2:
+        a,b=(.62,.36) if i%2 else(.36,.62);h=min(.40,z1-z);u=lambda c,s_,d0,d1:sorted((c+s_*d0,c+s_*d1));B(*u(x,sx,-a,.04),*u(y,sy,-.02,.04),z,z+h-.035,m.trim);B(*u(x,sx,-.02,.04),*u(y,sy,-b,-.02),z,z+h-.035,m.trim);z+=.40;i+=1
+def cornice(x0,x1,y0,y1,z,m,p=(1,1,1,1),roof=True):
+    """stepped slabs over a whole block; p says which sides project: front, right, back, left"""
+    for d,a,b,mm in((.05,0,.16,m.trim),(.13,.16,.30,m.dent),(.30,.30,.40,m.trim),(.42,.40,.58,m.trim)):B(x0-d*p[3],x1+d*p[1],y0-d*p[0],y1+d*p[2],z+a,z+b,mm)
+    if roof:B(x0,x1,y0,y1,z+.58,z+.60,m.roof)
+def lantern(x,y,z,m,s=1.,chain=0):
+    w,h=.17*s,.46*s;B(x-w*.72,x+w*.72,y-w*.72,y+w*.72,z+.05*s,z+h-.04*s,m.glow)
+    for i in(-1,1):
+        for j in(-1,1):B(x+i*w-.014*s,x+i*w+.014*s,y+j*w-.014*s,y+j*w+.014*s,z,z+h,m.black)
+    B(x-w*1.15,x+w*1.15,y-w*1.15,y+w*1.15,z-.03*s,z+.03*s,m.black);sweep([[(x+i*k,y+j*k,zz) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))] for k,zz in((w*1.25,z+h),(w*.35,z+h+.17*s))],m.black)
+    if chain:C((x,y,z+h+.15*s+chain/2),.014,chain,m.black,v=6)
+def dormer(axis,c,t,out,z,m,w=.62,h=1.35,back=1.3,real=False):
+    """a white dormer: its window stands at t, facing `out`; real ones leave the inside open"""
+    F=(lambda p0,p1,d0,d1,r0,r1,mm:B(p0,p1,min(t+out*d0,t+out*d1),max(t+out*d0,t+out*d1),r0,r1,mm)) if axis=='x' else (lambda p0,p1,d0,d1,r0,r1,mm:B(min(t+out*d0,t+out*d1),max(t+out*d0,t+out*d1),p0,p1,r0,r1,mm))
+    o=(c-w,c+w,z,z+h)
+    for s in(-1,1):F(min(c+s*w,c+s*(w+.13)),max(c+s*w,c+s*(w+.13)),-back,0,z-.12,z+h+.10,m.trim)
+    F(c-w,c+w,-.10 if real else -back,0,z-.12,z,m.trim);F(c-w,c+w,-back,0,z+h,z+h+.10,m.trim);F(c-w-.22,c+w+.22,-back,.12,z+h+.10,z+h+.18,m.trim)
+    H=w+.22;sweep([[AT3(axis,c-H,t+out*u,z+h+.18),AT3(axis,c+H,t+out*u,z+h+.18),AT3(axis,c,t+out*u,z+h+.18+H*.55)] for u in(-back,.10)],m.trim)
+    sweep([[AT3(axis,a,t+out*u,zz) for a,zz in((c-H-.05,z+h+.17),(c,z+h+.22+H*.55),(c+H+.05,z+h+.17),(c+H+.05,z+h+.21),(c,z+h+.27+H*.55),(c-H-.05,z+h+.21))] for u in(-back,.15)],m.slate)
+    if not real:F(c-w,c+w,-.16,-.12,z,z+h,m.dim)
+    win(axis,o,t,out,m,2,3)
+def hip(x0,x1,y0,y1,z0,z1,rx,ry,m,cap=True):
+    """slate roof on four slopes up to a flat top rx by ry"""
+    cx,cy=(x0+x1)/2,(y0+y1)/2;a=[(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0)];b=[(cx-rx,cy-ry,z1),(cx+rx,cy-ry,z1),(cx+rx,cy+ry,z1),(cx-rx,cy+ry,z1)];sweep([a,b],m.slate)
+    if cap:B(cx-rx-.08,cx+rx+.08,cy-ry-.08,cy+ry+.08,z1-.04,z1+.10,m.black)
+def chimney(x,y,z0,z1,m,w=.55,d=.38):
+    B(x-w,x+w,y-d,y+d,z0,z1,m.stone);B(x-w-.07,x+w+.07,y-d-.07,y+d+.07,z1-.42,z1-.34,m.trim);B(x-w-.12,x+w+.12,y-d-.12,y+d+.12,z1,z1+.14,m.trim);[C((x+i*w*.55,y,z1+.34),.12,.40,m.black,v=12) for i in(-1,1)]
+def column(x,y,z0,z1,r,m):
+    B(x-r*1.42,x+r*1.42,y-r*1.42,y+r*1.42,z0,z0+.13,m.trim);h=z1-z0
+    lathe((x,y,z0),[[(r*1.36,.13),(r*1.42,.18),(r*1.36,.24)],[(r*1.22,.25),(r*1.17,.29),(r*1.22,.33)],[(r*1.10,.33),(r*1.04,.40)]],m.trim,32)
+    lathe((x,y,z0),[[(r,.40),(r,.40+(h-1)*.33),(r*.95,.40+(h-1)*.66),(r*.86,h-.60)]],m.flute,40)
+    lathe((x,y,z0),[[(r*.86,h-.60),(r*.95,h-.575),(r*.86,h-.55)],[(r*.86,h-.55),(r*.90,h-.38),(r*1.16,h-.24)]],m.trim,32)
+    for sy in(-1,1):
+        for sx in(-1,1):C((x+sx*r*1.02,y+sy*r*.78,z0+h-.27),r*.40,r*.34,m.trim,'y',20);C((x+sx*r*1.02,y+sy*(r*.78+r*.19),z0+h-.27),r*.15,.03,m.trim,'y',12)
+    B(x-r*1.10,x+r*1.10,y-r*.98,y+r*.98,z0+h-.24,z0+h-.13,m.trim);B(x-r*1.30,x+r*1.30,y-r*1.30,y+r*1.30,z0+h-.13,z1,m.trim)
 W=(1,.91,.80);W2=(1,.95,.88)
 X0,X1,Y1=-5.7,5.7,7.6;F0,F1,F2,AT=-2.55,.40,3.50,6.25;C0,C1,C2=-.15,3.10,6.05;TOP=9.15
-G0,U0=-24.0,-29.5;WY0,WY1=1.3,9.0;UY0,UG=-1.6,-.9;CW=6.25  # wing: ground floor from G0, upper floor from U0, glass line UG
-CARS=[(-3.6,-9.6,-9),(-8.3,-8.7,-9),(-13.0,-7.8,-9)];INSIDE=[('suv',-7.55,5.1,0),('gt',-11.0,4.9,0),('gt',-14.45,4.9,0)]  # x, y, heading
+WX,PX,PY,UG=-17.0,-26.0,-8.0,-.9;WY0,WY1=1.3,9.0;CW=6.25  # west wing between WX and the central block, pavilion from PX to WX and forward to PY, upper front line UG
+CARS=[(-6.2,-12.6,34),(-11.3,-11.2,34),(6.2,-12.6,-34),(11.3,-11.2,-34)];INSIDE=[('suv',-7.55,5.1,0),('gt',-11.0,4.9,0),('gt',-14.45,4.9,0)]  # x, y, heading
+FT=(0,-14.6);BASIN=(-3.0,3.0,-38.0,-20.0);GATE=-54.0  # fountain, long pool (x0,x1,y0,y1), gates
 
 def materials():
-    d=dict(stucco=((.80,.80,.80),.8),trim=((.82,.82,.82),.6),marble=((.028,.028,.03),.25),slat=((.022,.022,.024),.5),metal=((.02,.02,.022),.4),podium=((.62,.62,.62),.5),soffit=((.03,.03,.032),.6),roof=((.05,.05,.052),.9),black=((.018,.018,.02),.5),door=((.02,.02,.022),.3),
+    d=dict(stucco=((.80,.80,.80),.8),stone=((.80,.80,.80),.8),rust=((.76,.76,.76),.8),flute=((.80,.80,.80),.7),dent=((.62,.62,.62),.8),balu=((.80,.80,.80),.8),slate=((.045,.045,.048),.6),trim=((.82,.82,.82),.6),marble=((.028,.028,.03),.25),slat=((.022,.022,.024),.5),metal=((.02,.02,.022),.4),podium=((.62,.62,.62),.5),soffit=((.03,.03,.032),.6),roof=((.05,.05,.052),.9),black=((.018,.018,.02),.5),door=((.02,.02,.022),.3),
         wall=((.80,.80,.80),.85),wallb=((.055,.055,.06),.8),ceil=((.86,.86,.86),.9),floor=((.66,.66,.66),.3),floorb=((.045,.045,.047),.4),epoxy=((.10,.10,.105),.2),ebony=((.03,.03,.032),.4),sofa=((.62,.62,.62),.9),noir=((.028,.028,.03),.9),ivory=((.76,.76,.76),.9),rug=((.62,.62,.62),1),cab=((.03,.03,.033),.4),
         quartz=((.80,.80,.80),.3),steelp=((.5,.5,.51),.4),tile=((.76,.76,.76),.35),tilef=((.05,.05,.053),.4),white=((.85,.85,.85),.3),leaf=((.045,.075,.05),.7),chrome=((.55,.55,.56),.3),block=((.56,.56,.56),.9),slab=((.31,.31,.31),.8),insul=((.60,.60,.60),1),rafter=((.035,.035,.037),.8),carton=((.50,.50,.50),.9),ply=((.72,.72,.72),.85),paper=((.82,.82,.82),.9),ember=((.02,.02,.02),.9),mirror=((.6,.62,.64),.1))
     M={k:mat(k,c,0,r) for k,(c,r) in d.items()}
     for k,c,e in(('shade',(1,.92,.80),3),('strip',(1,.95,.88),7),('glow',(1,.92,.80),6),('fire',(1,.80,.58),7),('dim',(1,.92,.82),1.1)):M[k]=mat(k,(1,1,1),0,.6,c,e)
+    t=M['balu'].node_tree;b=t.nodes['Principled BSDF'];q=t.nodes.new('ShaderNodeBsdfTransparent');x=t.nodes.new('ShaderNodeMixShader');x.inputs[0].default_value=.45;t.links.new(b.outputs[0],x.inputs[1]);t.links.new(q.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],t.nodes['Material Output'].inputs[0])
     return type('M',(),M)
 def T(cx,cy,r):
     """boxes in the furniture's own frame: u across, v towards the wall behind; r quarter turns"""
@@ -90,48 +175,89 @@ MAT=None
 def build():
     global MAT
     m=MAT=materials();random.seed(4)
-    # =============================================================== tower: what stays
+    # =============================================================== central block: what stays
     g('ext')
-    B(X0,X1+.02,.0,Y1+.02,-.02,.36,m.marble)
-    B(X0,X0+.12,0,Y1,.36,6.3,m.stucco);B(X0,X0+.12,0,Y1,6.3,TOP,m.slat)
-    B(X0-.9,X1+1.2,-1.9,Y1+.9,TOP,TOP+.34,m.trim);B(X0-.86,X1+1.16,-1.86,Y1+.86,TOP-.03,TOP,m.soffit);B(X0-.75,X1+1.05,-1.75,Y1+.75,TOP+.34,TOP+.36,m.roof)
-    for a,b in(((X0-.6,-1.6),(X1+.9,-1.6)),((X1+.9,-1.6),(X1+.9,Y1+.6)),((X1+.9,Y1+.6),(X0-.6,Y1+.6))):bar(a,b,TOP-.03,.05,.012,m.strip)
+    B(X0,X1+.02,.0,Y1+.02,-.02,.36,m.podium)
+    B(X0,X0+.12,0,Y1,.36,TOP,m.stone)
+    # roof: white eaves, slate on four slopes, chimneys
+    B(X0-.16,X1+.16,-.16,Y1+.16,TOP-.03,TOP+.05,m.trim);B(X0-.30,X1+.30,-.30,Y1+.30,TOP+.05,TOP+.17,m.trim);hip(X0-.22,X1+.22,-.22,Y1+.22,TOP+.17,12.25,2.7,.05,m,False);B(-2.8,2.8,3.72,3.88,12.20,12.32,m.black)
+    for i in range(9):C((-2.6+i*.65,3.8,12.42),.016,.24,m.black,v=6);S((-2.6+i*.65,3.8,12.57),.045,m.black,v=8)
+    for x in(-4.45,4.45):chimney(x,5.75,TOP+.2,13.1,m,.62,.42)
     B(6.75,8.35,1.7,3.3,-.05,.12,m.podium)
     B(-1.6,.8,Y1,Y1+2.6,.0,.34,m.podium);B(-1.6,.8,Y1+2.6,Y1+2.95,.0,.17,m.podium)
     C((X1+.03,6.95,1.1),.09,.12,m.steelp,'x',20)
-    # =============================================================== tower: walls that open
-    LW=[(.5,1.9,.45,2.95),(5.3,6.4,.45,2.95)];RF2=[(2.8,6.2,3.62,5.95)];RF3=[(3.3,6.8,7.35,8.7)]
+    # the steep lower slope of the roof, one side at a time, with room for its dormers
+    def mansard(axis,a0,a1,t,out,ops,ga=(1,1)):
+        lo,hi=.62,.10;z0,z1=6.93,TOP-.02;u=lambda z:lo+(hi-lo)*(z-z0)/(z1-z0);E=lambda k,z:(a0-u(z)*ga[0],a1+u(z)*ga[1])[k];cu=[None]+[v for o in sorted(ops) for v in o[:2]]+[None]
+        def pane(l,r,za,zb):
+            P=[(E(0,za) if l is None else l,za),(E(1,za) if r is None else r,za),(E(1,zb) if r is None else r,zb),(E(0,zb) if l is None else l,zb)];sweep([[AT3(axis,a,t+out*(u(z)-d),z) for a,z in P] for d in(0,.07)],m.slate)
+        for i in range(len(cu)-1):
+            if i%2==0:pane(cu[i],cu[i+1],z0,z1)
+            else:o=sorted(ops)[i//2];pane(cu[i],cu[i+1],z0,o[2]);pane(cu[i],cu[i+1],o[3],z1)
+    dm=lambda c:(c-.75,c+.75,7.32,8.92);do=lambda c:(c-.62,c+.62,7.42,8.72)
+    mansard('y',0,Y1,X0,-1,[dm(2.0),dm(5.4)]);[dormer('y',c,X0-.72,-1,7.42,m,h=1.3,back=.7) for c in(2.0,5.4)]
+    B(X0-.62,X0,-.0,Y1,6.55,6.75,m.trim);B(X0-.74,X0,-.0,Y1+.4,6.75,6.95,m.trim)
+    # =============================================================== central block: walls that open
+    LW=[(.5,1.9,.45,2.95),(5.3,6.4,.45,2.95)];RF2=[(2.8,6.2,3.62,5.95)];RF3=[do(2.0),do(5.4)]
     g('x_r')
-    for z0,z1,o,mm in((.36,3.3,LW,m.stucco),(3.3,AT,RF2,m.stucco),(AT,TOP,RF3,m.slat)):wall('y',.0,Y1,X1-.12,X1,z0,z1,o,mm)
-    for o in LW:win('y',o,X1,1,m,1 if o[1]-o[0]<1.2 else 2,1)
-    win('y',RF2[0],X1,1,m,3,1);win('y',RF3[0],X1,1,m,4,1);B(X1,X1+.1,-.0,Y1,6.1,6.4,m.trim)
+    for z0,z1,o,mm in((.36,3.3,LW,m.rust),(3.3,AT,RF2,m.stone),(AT,TOP,RF3,m.stone)):wall('y',.0,Y1,X1-.12,X1,z0,z1,o,mm)
+    for o in LW:win('y',o,X1,1,m,2,4)
+    dress('y',LW,X1,1,m,1);win('y',RF2[0],X1,1,m,5,3);dress('y',RF2,X1,1,m,1);B(X1,X1+.09,0,Y1,3.22,3.40,m.trim);quoin(X1,0,1,-1,.36,6.2,m);quoin(X1,Y1,1,1,.36,6.2,m)
+    mansard('y',0,Y1,X1,1,[dm(2.0),dm(5.4)]);[dormer('y',c,X1+.72,1,7.42,m,h=1.3,back=.72,real=True) for c in(2.0,5.4)]
+    for d,a,b,mm in((.06,6.15,6.35,m.trim),(.16,6.35,6.52,m.dent),(.40,6.52,6.66,m.trim),(.74,6.66,6.95,m.trim)):B(X1,X1+d,-.0,Y1+d,a,b,mm)
     g('x_b')
-    BK1=[(-4.5,-2.7,1.5,2.65),(1.58,2.12,1.2,2.5),(4.65,5.25,1.2,2.5)];BK2=[(-4.7,-3.1,4.25,5.65),(-1.0,-.3,4.7,5.6),(2.1,4.3,4.25,5.65)];BD=(-1.0,.2,.4,2.75);BK3=[(-4.8,-.6,7.35,8.7),(.6,4.8,7.35,8.7)]
-    wall('x',X0,X1,Y1-.12,Y1,.36,3.3,BK1+[BD],m.stucco);wall('x',X0,X1,Y1-.12,Y1,3.3,AT,BK2,m.stucco);wall('x',X0,X1,Y1-.12,Y1,AT,TOP,BK3,m.slat)
-    for o in BK1+BK2:win('x',o,Y1,1,m,1 if o[1]-o[0]<1 else 2,1)
-    win('x',BD,Y1,1,m,2,1);[win('x',o,Y1,1,m,5,1) for o in BK3];B(X0,X1+.1,Y1,Y1+.1,6.1,6.4,m.trim)
+    BK1=[(-4.5,-2.7,1.5,2.65),(1.58,2.12,1.2,2.5),(4.65,5.25,1.2,2.5)];BK2=[(-4.7,-3.1,4.25,5.65),(-1.0,-.3,4.7,5.6),(2.1,4.3,4.25,5.65)];BD=(-1.0,.2,.4,2.75);BK3=[do(-3.9),do(0.),do(3.9)]
+    wall('x',X0,X1,Y1-.12,Y1,.36,3.3,BK1+[BD],m.rust);wall('x',X0,X1,Y1-.12,Y1,3.3,AT,BK2,m.stone);wall('x',X0,X1,Y1-.12,Y1,AT,TOP,BK3,m.stone)
+    for o in BK1+BK2:win('x',o,Y1,1,m,1 if o[1]-o[0]<1 else 2,2)
+    dress('x',BK1+BK2,Y1,1,m,1);win('x',BD,Y1,1,m,2,3);dress('x',[BD],Y1,1,m,2);B(X0,X1+.09,Y1,Y1+.09,3.22,3.40,m.trim)
+    mansard('x',X0,X1,Y1,1,[dm(-3.9),dm(0.),dm(3.9)]);[dormer('x',c,Y1+.72,1,7.42,m,h=1.3,back=.72,real=True) for c in(-3.9,0.,3.9)]
+    for d,a,b,mm in((.06,6.15,6.35,m.trim),(.16,6.35,6.52,m.dent),(.40,6.52,6.66,m.trim),(.74,6.66,6.95,m.trim)):B(X0,X1,Y1,Y1+d,a,b,mm)
     g('x_f');bx0,bx1,by=.9,5.5,-.6;V0=bx0-.28
-    B(X0-.0,X1+.02,-.02,.16,-.0,.36,m.marble)
-    K=(-5.2,-2.0,.45,2.95);SL=[(-1.38,-1.03,.4,2.95),(.23,.56,.4,2.95)];DR=(-.95,.15,.4,2.95);U2=[(-5.2,-2.4,3.62,5.95),(-1.5,.2,5.0,5.8)];A3=[(-5.0,-.4,7.35,8.7),(.4,5.0,7.35,8.7)]
-    wall('x',X0,bx0,0,.12,.36,3.3,[K,DR]+SL,m.marble);wall('x',X0,bx0,0,.12,3.3,AT,U2,m.stucco);wall('x',bx1,X1,0,.12,.36,AT,[],m.stucco);wall('x',X0,X1,0,.12,AT,TOP,A3,m.slat)
-    win('x',K,0,-1,m,3,1);[win('x',o,0,-1,m,1,1) for o in SL];win('x',U2[0],0,-1,m,3,1);win('x',U2[1],0,-1,m,2,1);[win('x',o,0,-1,m,5,1) for o in A3]
-    B(-.93,.13,.02,.07,.4,2.94,m.door);[B(-.93,.13,.012,.02,.62+i*.29,.632+i*.29,m.black) for i in range(8)];B(-.02,.02,-.07,-.03,.95,2.35,m.chrome)
-    for x in(-1.56,.72):B(x-.03,x+.03,-.05,0,1.3,2.6,m.glow)
-    B(bx0,bx1,by-.02,.0,-.02,.36,m.marble);L1=(1.1,5.3,.45,2.98);M2=(1.1,5.3,3.62,5.95)
-    wall('x',bx0,bx1,by,by+.12,.36,3.3,[L1],m.metal);wall('x',bx0,bx1,by,by+.12,3.3,6.15,[M2],m.metal);win('x',L1,by,-1,m,4,1);win('x',M2,by,-1,m,4,1)
-    for x in(bx0,bx1-.12):B(x,x+.12,by+.12,.0,.36,6.15,m.stucco)
-    # white portal round the two-storey window
-    B(V0,bx0,-1.25,0,.34,6.55,m.trim);B(bx1,bx1+.28,-1.25,0,.34,6.55,m.trim);B(bx0,bx1,-1.25,0,6.12,6.55,m.trim);B(bx0+.1,bx1-.1,-1.1,-1.05,6.105,6.12,m.strip);B(X0,V0,-.1,0,6.1,6.4,m.trim)
-    # terrace, steps, entrance canopy that is also a balcony
-    B(X0-.3,6.1,-3.4,-.02,0,.34,m.podium)
-    for i in range(2):y=-3.4-.45*i;B(-5.4,.4,y-.45,y,0,.34-.115*(i+1),m.podium)
-    for i in range(3):y=-3.4-.45*i;B(-5.38,.38,y-.008,y-.001,.34-.115*i-.045,.34-.115*i-.02,m.strip)
-    B(X0-.0,V0,-2.9,0,3.06,3.40,m.trim);B(X0+.04,V0-.04,-2.86,-.0,3.035,3.06,m.soffit)
-    for x in(-4.9,-3.4,-1.9,-.4):C((x,-1.45,3.03),.06,.012,m.glow,v=16)
-    for x in(-5.5,.18):B(x,x+.18,-2.72,-2.54,.34,3.04,m.black)
-    B(X0,V0,-2.86,-2.82,4.36,4.40,m.black);GLASS.append(('x',(X0+.02,V0-.02,3.42,4.36),-2.84,1))
-    B(1.0,5.7,-2.35,-1.75,.34,.72,m.black);B(-5.55,-2.0,-.55,-.15,.34,.62,m.black)
-    B(-4.6,-3.0,-1.6,-1.1,.70,.76,m.ebony,.01);[B(x,x+.06,-1.58,-1.12,.34,.70,m.black) for x in(-4.55,-3.11)]
+    B(X0-.0,X1+.02,-.02,.16,-.0,.36,m.podium)
+    K=(-5.2,-2.0,.45,2.95);SL=[(-1.38,-1.03,.4,2.95),(.23,.56,.4,2.95)];DR=(-.95,.15,.4,2.95);U2=[(-5.2,-2.4,3.62,5.95),(-1.5,.2,5.0,5.8)];A3=[do(-3.9),do(3.9)]
+    wall('x',X0,bx0,0,.12,.36,3.3,[K,DR]+SL,m.stone);wall('x',X0,bx0,0,.12,3.3,AT,U2,m.stone);wall('x',bx1,X1,0,.12,.36,AT,[],m.stone);wall('x',X0,X1,0,.12,AT,TOP,A3,m.stone)
+    win('x',K,0,-1,m,4,4);[win('x',o,0,-1,m,1,4) for o in SL];win('x',U2[0],0,-1,m,4,3);win('x',U2[1],0,-1,m,2,1);dress('x',[K],0,-1,m,1);dress('x',[U2[0]],0,-1,m,1);dress('x',[U2[1]],0,-1,m,0)
+    B(-.93,.13,.02,.07,.4,2.94,m.door);B(-.41,-.39,.005,.02,.4,2.94,m.black)
+    for x in(-.90,-.37):
+        for z0,z1 in((.55,1.15),(1.28,2.1),(2.23,2.82)):B(x+.03,x+.44,.008,.02,z0,z1,m.black);B(x+.07,x+.40,.0,.012,z0+.05,z1-.05,m.door)
+    for x in(-.46,-.34):B(x-.013,x+.013,-.07,-.03,1.2,1.75,m.chrome)
+    for x in(-1.66,.60):B(x-.14,x+.14,-.16,0,.36,3.02,m.trim);B(x-.18,x+.18,-.20,0,.36,.52,m.trim);B(x-.18,x+.18,-.20,0,2.9,3.02,m.trim);lantern(x,-.30,1.75,m,.85)
+    B(-1.90,.84,-.26,0,3.02,3.26,m.trim);B(-2.0,.94,-.38,0,3.26,3.36,m.trim);sweep([[(-2.0,u,3.36),(.94,u,3.36),(-.53,u,3.95)] for u in(-.34,0)],m.trim)
+    B(bx0,bx1,by-.02,.0,-.02,.36,m.podium);L1=(1.1,5.3,.45,2.98);M2=(1.1,5.3,3.62,5.95)
+    wall('x',bx0,bx1,by,by+.12,.36,3.3,[L1],m.metal);wall('x',bx0,bx1,by,by+.12,3.3,6.15,[M2],m.metal);win('x',L1,by,-1,m,6,4);win('x',M2,by,-1,m,6,3)
+    for x in(bx0,bx1-.12):B(x,x+.12,by+.12,.0,.36,6.15,m.stone)
+    B(V0,bx0,-.95,0,.34,6.42,m.trim);B(bx1,bx1+.2,-.95,0,.34,6.42,m.trim);B(bx0,bx1,-.95,0,6.05,6.42,m.trim);B(bx0,bx1,-.90,-.60,3.12,3.42,m.trim);B(bx0+.1,bx1-.1,-.85,-.80,6.035,6.05,m.strip)
+    # portico: floor, three steps, six columns, entablature, pediment
+    PO=-4.1;B(-6.35,6.35,PO,-.02,0,.34,m.podium)
+    for i in range(2):y=PO-.48*i;B(-6.35,6.35,y-.48,y,0,.34-.115*(i+1),m.podium)
+    for i in range(3):y=PO-.48*i;B(-6.33,6.33,y-.008,y-.001,.34-.115*i-.045,.34-.115*i-.02,m.strip)
+    for s in(-1,1):x=6.62*s;B(x-.30,x+.30,PO-1.05,PO+.55,0,.78,m.trim);B(x-.36,x+.36,PO-1.11,PO+.61,.78,.88,m.trim);vase((x,PO-.6,.88),m,1.5)
+    for i in range(6):column(-5.4+i*2.16,-3.4,.34,6.10,.33,m)
+    for s in(-1,1):B(min(5.45*s,5.72*s),max(5.45*s,5.72*s),-.12,0,.34,6.1,m.trim)
+    B(-5.86,5.86,-3.82,-2.98,6.10,6.44,m.trim);[B(min(5.08*s,5.86*s),max(5.08*s,5.86*s),-2.98,0,6.10,6.44,m.trim) for s in(-1,1)];[B(x-.2,x+.2,-2.98,0,6.22,6.44,m.trim) for x in(-3.24,-1.08,1.08,3.24)]
+    B(-5.80,5.80,-3.76,0,6.44,6.68,m.trim)
+    for d,a,b in((.10,6.68,6.74),(.34,6.88,6.97),(.46,6.97,7.12)):B(-5.86-d,5.86+d,-3.82-d,0,a,b,m.trim)
+    B(-5.90,5.90,-3.86,0,6.74,6.88,m.trim);n=66
+    for i in range(n):x=-5.98+i*(11.96-.10)/(n-1);B(x,x+.10,-4.02,-3.86,6.755,6.88,m.trim)
+    for s in(-1,1):
+        for i in range(16):y=-3.95+i*.182;B(min(5.90*s,6.05*s),max(5.90*s,6.05*s),y,y+.10,6.755,6.88,m.trim)
+    ap=9.02;hw=6.32;sweep([[(-5.7,u,7.12),(5.7,u,7.12),(0,u,ap-.22)] for u in(-3.72,-.3)],m.stone)
+    for s in(-1,1):
+        for d,a,b in((0,.0,.13),(.12,.13,.24)):sweep([[(s*hw,u,7.12+a),(s*hw,u,7.12+b),(0,u,ap-.0+b),(0,u,ap-.0+a)] for u in(-4.16-d,-.1)],m.trim)
+        sweep([[(s*(hw+.02),u,7.36),(s*(hw+.02),u,7.40),(0,u,ap+.29),(0,u,ap+.24)] for u in(-4.20,-.1)],m.slate)
+    ring((0,-3.74,7.98),.50,.07,m.trim,(math.pi/2,0,0));ring((0,-3.74,7.98),.36,.03,m.trim,(math.pi/2,0,0));C((0,-3.735,7.98),.36,.03,m.shade,'y',36);[B(-.36,.36,-3.77,-3.755,7.965,7.995,m.black),B(-.015,.015,-3.77,-3.755,7.62,8.34,m.black)]
+    # carved scrolls running out from the round window
+    def scroll(x,z,r,turns,d,sx):
+        Q=[];n=int(26*turns)
+        for i in range(n+1):
+            f=i/n;a=math.pi*(-.5)+d*2*math.pi*turns*f;q=r*(1-.86*f);w=.052*(1-.55*f);ca,sa=math.cos(a),math.sin(a);c=(x+sx*q*ca,z+q*sa);Q.append([(c[0]-sx*w*ca,-3.70,c[1]-w*sa),(c[0]-sx*w*.4*ca,-3.79,c[1]-w*.4*sa),(c[0]+sx*w*.4*ca,-3.79,c[1]+w*.4*sa),(c[0]+sx*w*ca,-3.70,c[1]+w*sa)])
+        sweep(Q,m.trim);o=S((x,-3.74,z),r*.16,m.trim,v=10)
+    for s in(-1,1):
+        for x,z,r,d in((1.12,7.86,.40,1),(1.98,7.72,.31,-1),(2.68,7.62,.23,1),(3.22,7.54,.165,-1),(3.64,7.48,.115,1)):scroll(s*x,z,r,1.55,d,s)
+        for x,r,z in((.70,.05,7.40),(1.55,.045,7.36),(2.35,.04,7.34),(2.97,.032,7.33),(3.45,.026,7.32)):S((s*x,-3.74,z),r,m.trim,v=8)
+    vase((0,-4.0,ap+.24),m,1.3);[vase((s*6.1,-4.0,7.38),m,1.1) for s in(-1,1)]
+    lantern(-.4,-2.0,4.55,m,1.7,1.0)
+    mansard('x',X0,X1,0,-1,[dm(-3.9),dm(3.9)]);[dormer('x',c,-.72,-1,7.42,m,h=1.3,back=.72,real=True) for c in(-3.9,3.9)]
     g('bs_f');B(X0+.02,X1-.02,.0,.18,F0-.1,-.02,m.block)
     # =============================================================== basement
     g('bs');yb=Y1-.2;xl,xr=X0+.2,X1-.2;pw=.7
@@ -277,28 +403,25 @@ def build():
     g('at_r');wall('y',.12,Y1-.12,X1-.135,X1-.12,C2+.2,TOP-.05,RF3,m.ply);studs('y',X1-.22,X1-.135,.12,Y1-.12,RF3)
     g('at_f');wall('x',X0+.12,X1-.12,.12,.135,C2+.2,TOP-.05,A3,m.ply);studs('x',.135,.22,X0+.12,X1-.12,A3)
 
-    # =============================================================== wing: shell
-    g('ext');P1=-16.5;R1,R2=-14.0,-21.5
-    B(G0,X0,WY0,WY1,-.02,.12,m.marble);B(U0,X0,UY0,WY1,3.12,3.5,m.trim);B(U0+.05,X0,UY0+.05,WY0,3.09,3.12,m.soffit);B(U0+.05,G0,WY0,WY1-.05,3.09,3.12,m.soffit)
-    B(U0,X0,UY0,WY1,6.3,6.95,m.trim);B(U0+.12,X0,UY0+.12,WY1-.12,6.95,6.97,m.roof)
-    B(U0+.35,X0-.3,-1.08,-1.02,3.078,3.09,m.strip);B(U0+.35,X0-.1,-1.2,-1.15,6.285,6.3,m.strip)
-    for i in range(9):C((-28.4+i*2.65,.55,3.085),.055,.012,m.glow,v=14)
-    B(-27.7,-27.25,2.2,8.2,0,3.1,m.marble);B(U0-.2,G0,WY0-1.4,WY1+.2,-.02,.10,m.podium)
-    B(-9.0,-8.0,7.9,8.4,6.97,7.45,m.black)
-    sofa(-25.6,6.6,.10,2.6,0,m.noir,m.ivory);sofa(-26.35,4.2,.10,1.5,1,m.noir,None,2) if False else None
-    chair(-26.4,3.6,.10,2,m.noir);chair(-24.9,3.6,.10,2,m.noir);B(-26.3,-24.9,4.7,5.3,.10,.42,m.podium,.02);B(-26.1,-25.1,4.9,5.1,.42,.45,m.fire)
-    # glass garage doors, lounge glass, the long glass front upstairs
-    g('x_f');DD=[(-16.1,-12.95,.14,2.85),(-12.65,-9.45,.14,2.85),(-9.15,-6.0,.14,2.85)];LG=(G0+.25,-16.75,.42,2.98)
-    wall('x',P1,X0,WY0,WY0+.14,.12,3.12,DD,m.marble);wall('x',G0,P1,WY0,WY0+.14,.12,3.12,[LG],m.marble);[win('x',o,WY0,-1,m,4,4) for o in DD];win('x',LG,WY0,-1,m,5,1)
-    win('x',(U0+.25,X0,3.5,6.3),UG,-1,m,16,1);B(U0+.25,X0,UY0+.1,UG-.1,3.5,3.52,m.podium)
-    B(U0+.25,X0,UY0+.02,UY0+.06,4.42,4.46,m.black);GLASS.append(('x',(U0+.27,X0-.02,3.52,4.42),UY0+.04,1))
-    g('x_b');GB=[(-22.9,-18.0,.42,2.9),(-15.6,-12.6,1.7,2.85),(-11.4,-7.4,1.7,2.85)];UB=[(-28.7,-27.6,3.9,6.0),(-23.4,-22.3,3.9,6.0),(-12.8,-7.2,3.9,6.0)]
-    wall('x',G0,X0,WY1-.14,WY1,.12,3.12,GB,m.marble);wall('x',U0,X0,WY1-.14,WY1,3.5,6.3,UB,m.stucco);[win('x',o,WY1,1,m,4,1) for o in GB];win('x',UB[0],WY1,1,m,1,1);win('x',UB[1],WY1,1,m,1,1);win('x',UB[2],WY1,1,m,5,1)
-    g('x_l');GL=[(2.0,8.1,.42,2.95)];UL=[(.6,7.2,3.75,6.05)]
-    wall('y',WY0,WY1,G0,G0+.14,.12,3.12,GL,m.marble);win('y',GL[0],G0,-1,m,5,1);wall('y',UY0,WY1,U0,U0+.25,3.5,6.3,UL,m.trim);win('y',UL[0],U0,-1,m,5,1)
-    # ------------------------------------------------ ground floor: gallery for cars, lounge
-    g('w1');xa=X0-.05;B(P1+.1,X0,WY0+.14,WY1-.14,.10,.125,m.epoxy);B(G0+.14,P1+.1,WY0+.14,WY1-.14,.12,.40,m.floor);B(G0+.14,X0,WY0+.14,WY1-.14,3.09,3.12,m.ceil);B(P1,P1+.12,WY0+.14,WY1-.14,.12,3.1,m.wallb);B(xa,X0,WY0+.14,WY1-.14,.12,3.1,m.wall)
-    for x in(-15.2,-12.8,-10.4,-8.0):B(x-.03,x+.03,8.70,8.74,.4,2.9,m.strip) if x in(-12.8,) else None
+    # =============================================================== west wing: an arcade in front of the hall of cars, tall windows above
+    P1,R1=-16.5,-14.0;DD=[(-16.1,-12.95,.14,2.85),(-12.65,-9.45,.14,2.85),(-9.15,-6.0,.14,2.85)];AR=[(-15.88,-13.17,.12,2.90),(-12.40,-9.70,.12,2.90),(-8.93,-6.22,.12,2.90)]
+    UW=[(c-.56,c+.56,3.62,5.86) for c in(-15.25,-13.80,-11.77,-10.33,-8.30,-6.85)]
+    g('ext');B(WX,X0,UG-.02,WY1,-.02,.12,m.podium);B(WX,X0,UG,WY1,3.12,3.45,m.trim);B(WX,X0,UG-.10,UG,3.18,3.36,m.trim);B(WX,X0,UG+.5,WY0,3.09,3.12,m.ceil)
+    cornice(WX,X0,UG,WY1,6.32,m,(1,0,1,0));balus('x',WX+.35,-7.4,UG-.02,6.90,m,urn=(1,2,3));balus('x',WX+.35,-7.4,WY1+.02,6.90,m)
+    for o in AR:c=(o[0]+o[1])/2;C((c,.2,3.085),.07,.012,m.glow,v=16)
+    B(WX,WX+.14,UG,WY1,.12,6.32,m.stone)
+    g('x_f')
+    for a,b in((-16.98,-15.9),(-13.15,-12.42),(-9.68,-8.95),(-6.2,-5.72)):lantern((a+b)/2,UG-.26,2.02,m,.8);B((a+b)/2-.03,(a+b)/2+.03,UG-.24,UG,1.96,2.0,m.black)
+    wall('x',WX,X0,UG,UG+.5,.12,3.12,AR,m.rust);arched('x',AR,1.98,UG,UG+.5,-1,m,m.rust)
+    wall('x',WX,X0,UG,UG+.25,3.45,6.32,UW,m.stone);[win('x',o,UG,-1,m,2,4) for o in UW];dress('x',UW,UG,-1,m,1)
+    for o in UW:
+        B(o[0]-.16,o[1]+.16,UG-.34,UG,3.50,3.58,m.trim);B(o[0]-.12,o[1]+.12,UG-.31,UG-.285,4.40,4.43,m.black);n=10
+        for i in range(n+1):x=o[0]-.12+(o[1]-o[0]+.24)*i/n;B(x-.008,x+.008,UG-.305,UG-.29,3.58,4.41,m.black)
+    wall('x',P1,X0,WY0,WY0+.14,.12,3.12,DD,m.stone);[win('x',o,WY0,-1,m,4,4) for o in DD]
+    g('x_b');GB=[(-15.6,-12.6,1.7,2.85),(-11.4,-7.4,1.7,2.85)];UB=[(-15.9,-14.7,3.9,5.9),(-12.8,-7.2,3.9,5.9)]
+    wall('x',WX,X0,WY1-.14,WY1,.12,3.12,GB,m.rust);wall('x',WX,X0,WY1-.14,WY1,3.45,6.32,UB,m.stone);[win('x',o,WY1,1,m,4,2) for o in GB];win('x',UB[0],WY1,1,m,2,3);win('x',UB[1],WY1,1,m,6,3);dress('x',GB+UB,WY1,1,m,1);B(WX,X0,WY1,WY1+.1,3.18,3.36,m.trim)
+    # ------------------------------------------------ ground floor: the hall of cars
+    g('w1');xa=X0-.05;B(P1+.1,X0,WY0+.14,WY1-.14,.10,.125,m.epoxy);B(P1,X0,WY0+.14,WY1-.14,3.09,3.12,m.ceil);B(P1,P1+.12,WY0+.14,WY1-.14,.12,3.1,m.wallb);B(xa,X0,WY0+.14,WY1-.14,.12,3.1,m.wall)
     # hexagons of light over the cars
     hx=lambda i,j:(-15.6+i*1.5,2.35+j*1.732+(i%2)*.866)
     for i in range(7):
@@ -309,23 +432,11 @@ def build():
                 if min(a[1],b[1])<1.55 or max(a[1],b[1])>8.8 or max(a[0],b[0])>-5.95 or min(a[0],b[0])<-16.3:continue
                 bar(a,b,3.09,.035,.012,m.strip)
     B(P1+.12,P1+.5,4.2,6.4,.12,1.0,m.cab,.01);[B(P1+.12,P1+.16,3.6+i*.75,3.62+i*.75,1.5,2.5,m.strip) for i in range(5)]
-    # lounge: two white sofas, black marble hearth, grand piano, rings of light
-    yb=WY1-.14;B(-22.3,-18.3,yb-.45,yb,.40,3.1,m.marble) if False else None
-    B(-17.0,P1,3.2,7.4,.40,3.1,m.marble);B(-17.03,-17.0,4.2,6.4,.80,1.14,m.ember);B(-17.05,-17.03,4.3,6.3,.84,.89,m.fire);B(-17.04,-17.0,4.35,6.25,1.5,2.65,m.black,.006)
-    B(-22.3,-18.0,3.6,7.0,.40,.42,m.rug,.008);sofa(-20.1,6.75,.40,2.9,0,m.ivory,m.noir);sofa(-20.1,3.95,.40,2.9,2,m.ivory,m.noir);C((-20.45,5.35,.40+.32),.52,.06,m.ebony,v=36);C((-20.45,5.35,.40+.15),.3,.28,m.black,v=28);C((-19.5,5.15,.40+.24),.34,.05,m.quartz,v=32);C((-19.5,5.15,.40+.11),.2,.22,m.chrome,v=24)
-    for i,(r,z) in enumerate(((.95,2.45),(.68,2.2),(.42,1.98))):
-        ring((-20.1+.12*i,5.35,z),r,.022,m.glow)
-        for k in range(3):a=k*2.1+i;C((-20.1+.12*i+r*math.cos(a),5.35+r*math.sin(a),(3.09+z)/2),.004,3.09-z,m.black,v=5)
-    pc=(-22.55,2.75);out=[(-.75,-.72),(.75,-.72),(.75,.05),(.70,.42),(.52,.78),(.22,1.02),(-.10,1.12),(-.42,1.08),(-.66,.92),(-.75,.66)];plate([(pc[0]+x,pc[1]+y) for x,y in out],.40+.62,.40+.95,m.door);plate([(pc[0]+x*1.02,pc[1]+y*1.02) for x,y in out],.40+.95,.40+.975,m.door)
-    B(pc[0]-.68,pc[0]+.68,pc[1]-.93,pc[1]-.70,.40+.60,.40+.71,m.door);B(pc[0]-.62,pc[0]+.62,pc[1]-.92,pc[1]-.76,.40+.71,.40+.725,m.white);[C((pc[0]+x,pc[1]+y,.40+.31),.045,.62,m.door,v=12) for x,y in((-.62,-.55),(.62,-.55),(-.05,.85))];B(pc[0]-.4,pc[0]+.4,pc[1]-1.5,pc[1]-1.15,.40+.40,.40+.5,m.noir,.03);[B(pc[0]+x,pc[0]+x+.04,pc[1]-1.45,pc[1]-1.2,.40,.80,m.black) for x in(-.36,.32)]
-    B(-23.7,-23.2,8.0,8.6,.40,1.2,m.black);C((-23.45,8.3,1.35),.16,.3,m.chrome,v=24)
-    for x,y in((-22.9,3.0),(-22.9,7.6),(-17.9,2.2),(-17.9,8.0),(-20.4,2.2),(-20.4,8.0)):C((x,y,3.087),.055,.01,m.strip,v=14)
-    g('w1_f');wall('x',P1+.12,xa,WY0+.14,WY0+.17,.12,3.1,DD,m.wallb);wall('x',G0+.14,P1,WY0+.14,WY0+.17,.40,3.1,[LG],m.wall)
-    g('w1_b');wall('x',P1+.12,xa,WY1-.17,WY1-.14,.12,3.1,GB[1:],m.wall);wall('x',G0+.14,P1,WY1-.17,WY1-.14,.40,3.1,GB[:1],m.wall)
-    g('w1_l');wall('y',WY0+.17,WY1-.17,G0+.14,G0+.17,.40,3.1,GL,m.wall)
-    # ------------------------------------------------ upper floor: suite, library, games lounge
-    g('w2');z=F2;B(U0+.25,X0,UG+.1,WY1-.14,z-.02,z+.005,m.floorb);B(U0+.25,X0,UG+.1,WY1-.14,CW,CW+.05,m.ceil);B(xa,X0,UG+.1,WY1-.14,z,CW,m.wall)
-    for x in(R1,R2):wall('y',UG+.12,WY1-.14,x-.06,x+.06,z,CW,[(.2,1.7,z,z+2.35)],m.wall)
+    g('w1_f');wall('x',P1+.12,xa,WY0+.14,WY0+.17,.12,3.1,DD,m.wallb)
+    g('w1_b');wall('x',P1+.12,xa,WY1-.17,WY1-.14,.12,3.1,GB,m.wall)
+    # ------------------------------------------------ upper floor: library and games lounge
+    g('w2');z=F2;B(WX+.14,X0,UG+.25,WY1-.14,z-.05,z+.005,m.floorb);B(WX+.14,X0,UG+.25,WY1-.14,CW,CW+.05,m.ceil);B(xa,X0,UG+.25,WY1-.14,z,CW,m.wall);B(WX+.14,WX+.18,UG+.25,WY1-.14,z,CW,m.wall)
+    wall('y',UG+.28,WY1-.14,R1-.06,R1+.06,z,CW,[(.2,1.7,z,z+2.35)],m.wall)
     # games lounge
     b=T(-9.9,2.2,0);b(-1.4,1.4,-.75,.75,z+.68,z+.84,m.door,.02);b(-1.22,1.22,-.57,.57,z+.835,z+.845,m.sofa);[b(u-.09,u+.09,v-.09,v+.09,z,z+.7,m.door,.01) for u in(-1.2,1.2) for v in(-.55,.55)]
     for i in range(9):S((-9.6+.055*(i%3)*1.7,2.12+.05*(i//3)*1.8,z+.875),.03,[m.white,m.noir,m.chrome][i%3],v=10)
@@ -337,35 +448,102 @@ def build():
         y=3.7
         while y<7.25:h=random.uniform(.12,.27);r=random.uniform(.025,.045);C((-5.92,y,z+1.45+k*.36+h/2),r,h,random.choice([m.chrome,m.white,m.noir,m.steelp]),v=12);y+=random.uniform(.11,.26)
     # library
-    B(-20.6,-14.9,8.5,8.84,z,z+2.6,m.cab)
-    for i in range(6):
+    B(-16.75,-14.1,8.5,8.84,z,z+2.6,m.cab)
+    for i in range(3):
         for k in range(6):
-            x0,z0=-20.5+i*.93,z+.12+k*.41;B(x0,x0+.87,8.47,8.51,z0,z0+.36,m.wall if False else m.noir);B(x0,x0+.87,8.462,8.47,z0+.35,z0+.36,m.strip);x=x0+.03
-            while x<x0+.8:
+            x0,z0=-16.7+i*.87,z+.12+k*.41;B(x0,x0+.81,8.47,8.51,z0,z0+.36,m.noir);B(x0,x0+.81,8.462,8.47,z0+.35,z0+.36,m.strip);x=x0+.03
+            while x<x0+.74:
                 w=random.uniform(.03,.06);h=random.uniform(.2,.3)
                 if random.random()<.86:B(x,x+w,8.24,8.46,z0,z0+h,random.choice([m.ivory,m.white,m.carton,m.noir,m.steelp]))
                 x+=w+.006
-            B(x0-.03,x0+.9,8.22,8.5,z0-.04,z0,m.ebony)
-    B(-19.6,-16.0,3.6,6.8,z,z+.022,m.rug,.008);B(-19.1,-16.6,5.6,6.5,z+.70,z+.76,m.ebony,.01);[B(x,x+.06,5.65,6.45,z,z+.7,m.black) for x in(-19.0,-16.76)];B(-18.3,-17.4,5.95,6.0,z+.86,z+1.32,m.black,.01);B(-18.0,-17.7,5.9,6.1,z+.76,z+.78,m.black);chair(-17.85,7.25,z,0,m.noir);chair(-18.8,4.3,z,2,m.ivory);chair(-16.9,4.3,z,2,m.ivory);C((-16.9,6.1,z+.86),.05,.2,m.chrome,v=14);C((-16.9,6.1,z+1.05),.13,.2,m.shade,v=24)
-    chair(-20.4,1.2,z,3,m.noir);C((-19.5,.9,z+.45),.25,.03,m.quartz,v=28);C((-19.5,.9,z+.22),.02,.44,m.black,v=8);ring((-17.85,5.2,z+2.1),.8,.022,m.glow);[C((-17.85+.8*math.cos(a),5.2+.8*math.sin(a),(CW+z+2.1)/2),.004,CW-z-2.1,m.black,v=5) for a in(0,2.1,4.2)]
-    # suite
-    B(-27.9,-23.0,4.4,7.8,z,z+.022,m.rug,.008);B(-27.2,-23.8,8.66,8.84,z,z+1.5,m.noir,.03);B(-26.6,-24.4,6.4,8.66,z+.08,z+.32,m.ebony,.02);B(-26.55,-24.45,6.45,8.62,z+.32,z+.60,m.ivory,.07,3);B(-26.62,-24.38,6.38,7.7,z+.42,z+.66,m.white,.07,3);B(-26.62,-24.38,7.0,7.5,z+.62,z+.70,m.noir,.03)
-    for x in(-26.05,-24.95):B(x-.42,x+.42,8.1,8.5,z+.58,z+.8,m.white,.08,3);B(x-.3,x+.3,7.92,8.1,z+.6,z+.92,m.noir,.07,3)
-    for x in(-27.0,-24.0):B(x-.26,x+.26,8.3,8.64,z+.12,z+.5,m.ebony,.012);C((x,8.45,z+.6),.05,.18,m.chrome,v=14);C((x,8.45,z+.8),.14,.22,m.shade,v=24)
-    B(-26.4,-24.6,5.7,6.15,z+.30,z+.46,m.noir,.04,3);[B(x,x+.04,5.75,6.1,z,z+.3,m.black) for x in(-26.3,-24.74)]
-    B(-28.7,-27.0,.4,1.25,z+.01,z+.60,m.white,.16,4);B(-28.55,-27.15,.52,1.13,z+.56,z+.606,m.tile,.12,3);C((-26.85,.82,z+.5),.018,1.0,m.chrome,v=10);C((-26.95,.82,z+1.0),.014,.24,m.chrome,'x',10)
-    chair(-23.0,1.2,z,3,m.ivory);chair(-23.0,2.5,z,3,m.ivory);C((-23.0,1.85,z+.45),.22,.03,m.ebony,v=28);C((-23.0,1.85,z+.22),.02,.44,m.black,v=8);ring((-25.5,4.4,z+2.15),.7,.022,m.glow);[C((-25.5+.7*math.cos(a),4.4+.7*math.sin(a),(CW+z+2.15)/2),.004,CW-z-2.15,m.black,v=5) for a in(0,2.1,4.2)]
-    for x in(-28.2,-22.6,-20.6,-15.0,-13.0,-6.8):
+            B(x0-.03,x0+.84,8.22,8.5,z0-.04,z0,m.ebony)
+    B(-16.5,-14.3,3.6,6.8,z,z+.022,m.rug,.008);B(-16.4,-14.4,5.6,6.4,z+.70,z+.76,m.ebony,.01);[B(x,x+.06,5.65,6.35,z,z+.7,m.black) for x in(-16.3,-14.56)];chair(-15.4,7.1,z,0,m.noir);chair(-15.4,4.3,z,2,m.ivory);C((-14.7,6.0,z+.86),.05,.2,m.chrome,v=14);C((-14.7,6.0,z+1.05),.13,.2,m.shade,v=24)
+    ring((-15.4,3.0,z+2.1),.55,.022,m.glow);[C((-15.4+.55*math.cos(a),3.0+.55*math.sin(a),(CW+z+2.1)/2),.004,CW-z-2.1,m.black,v=5) for a in(0,2.1,4.2)]
+    for x in(-15.4,-13.0,-6.8):
         for y in(.4,3.6,7.4):C((x,y,CW-.003),.055,.01,m.strip,v=14)
-    art('x',R2+.06,1,3.0,5.4,z+.8,z+2.1,((.08,.5,.15,.85,m.noir),(.42,.9,.3,.6,m.sofa),(.6,.8,.5,.9,m.steelp)));art('x',R1-.09,-1,3.0,5.0,z+.8,z+2.0,((.1,.6,.2,.5,m.noir),(.4,.9,.45,.85,m.sofa)));art('x',R2-.09,-1,3.4,5.8,z+.8,z+2.1,((.1,.45,.1,.9,m.sofa),(.4,.88,.25,.7,m.noir)))
-    plant(-14.8,.2,z,1.1,40,.18);plant(-6.4,.2,z,1.2,44,.2);plant(-22.1,7.9,z,1.0,36,.17);g('w1');plant(-17.4,2.1,.40,1.2,44,.2)
-    g('w2_b');wall('x',U0+.25,xa,WY1-.17,WY1-.14,z,CW,UB,m.wall);g('w2_l');wall('y',UG+.12,WY1-.17,U0+.25,U0+.28,z,CW,UL,m.wall)
-
+    art('x',R1-.09,-1,3.0,5.0,z+.8,z+2.0,((.1,.6,.2,.5,m.noir),(.4,.9,.45,.85,m.sofa)));plant(-14.6,.2,z,1.1,40,.18);plant(-6.4,.2,z,1.2,44,.2)
+    g('w2_f');wall('x',WX+.14,xa,UG+.25,UG+.28,z,CW,UW,m.wall)
+    g('w2_b');wall('x',WX+.14,xa,WY1-.17,WY1-.14,z,CW,UB,m.wall)
+    # =============================================================== the pavilion at the end of the wing (its mirror image stands at the east end)
+    MIR[0]=True;g('pv');E=.25
+    PF=[(-25.05,-23.55,.55,2.98),(-22.35,-20.65,.40,3.02),(-19.45,-17.95,.55,2.98)];PU=[(-24.90,-23.70,3.75,5.86),(-22.30,-20.70,3.55,5.90),(-19.30,-18.10,3.75,5.86)]
+    PL=[(c-.72,c+.72,.55,2.98) for c in(-6.2,-3.1,0.,3.1,6.2)]+[];PLU=[(c-.58,c+.58,3.75,5.86) for c in(-6.2,-3.1,0.,3.1,6.2)];PR=[(c-.72,c+.72,.55,2.98) for c in(-6.2,-3.2)];PRU=[(c-.58,c+.58,3.75,5.86) for c in(-6.2,-3.2)];PB=[(c-.72,c+.72,.55,2.98) for c in(-24.2,-21.5,-18.8)];PBU=[(c-.58,c+.58,3.75,5.86) for c in(-24.2,-21.5,-18.8)]
+    B(PX-.06,WX+.06,PY-.06,WY1+.06,-.02,.36,m.podium);B(PX,WX,PY,WY1,3.12,3.45,m.trim);B(PX-.10,WX+.10,PY-.10,WY1+.10,3.18,3.36,m.trim)
+    for ax,a0,a1,t0,t1,out,lo,up in(('x',PX,WX,PY,PY+E,-1,PF,PU),('y',PY+E,WY1-E,PX,PX+E,-1,PL,PLU),('y',PY+E,UG,WX-E,WX,1,PR,PRU),('x',PX,WX,WY1-E,WY1,1,PB,PBU)):
+        t=t0 if out<0 else t1;wall(ax,a0,a1,t0,t1,.36,3.12,lo,m.rust);arched(ax,lo,2.12,t0,t1,out,m,m.rust,.15);wall(ax,a0,a1,t0,t1,3.45,6.32,up,m.stone)
+        [win(ax,o,t,out,m,4 if o[1]-o[0]>1.6 else 2,4) for o in lo];[win(ax,o,t,out,m,2,4) for o in up];dress(ax,up,t,out,m,2 if ax=='x' else 1)
+    wall('y',UG,WY1-E,WX-E,WX,.36,6.32,[],m.wall)
+    for x,y,a,b in((PX,PY,-1,-1),(WX,PY,1,-1),(PX,WY1,-1,1)):quoin(x,y,a,b,.36,3.1,m);quoin(x,y,a,b,3.5,6.3,m)
+    cornice(PX,WX,PY,WY1,6.32,m,(1,1,1,1),False);hip(PX-.30,WX+.30,PY-.30,WY1+.30,6.88,9.35,.9,4.9,m)
+    for i in range(12):C((-21.5,-4.0+i*.82,9.55),.016,.24,m.black,v=6);S((-21.5,-4.0+i*.82,9.70),.045,m.black,v=8)
+    B(-21.52,-21.48,-4.0,5.05,9.61,9.64,m.black)
+    dormer('x',-21.5,PY+.55,-1,7.40,m,.60,1.25,2.2);[dormer('y',c,WX-.55,1,7.40,m,.56,1.2,2.2) for c in(-5.0,-1.6)];[dormer('y',c,PX+.55,-1,7.40,m,.56,1.2,2.2) for c in(-4.6,.5,5.6)]
+    for y in(-2.6,5.2):chimney(-24.2,y,7.8,10.7,m,.42,.55)
+    # balcony over the garden door
+    B(-22.75,-20.25,PY-.95,PY,3.36,3.52,m.trim);[B(x-.10,x+.10,PY-.8,PY,2.95,3.36,m.trim) for x in(-22.6,-20.4)];balus('x',-22.70,-20.30,PY-.84,3.52,m,.80,2.4);[balus('y',PY-.84,PY,x,3.52,m,.80,1,ends=False) for x in(-22.70,-20.30)]
+    B(-22.6,-20.4,PY-.75,PY,0,.18,m.podium);[lantern(x,PY-.26,1.95,m,.8) for x in(-22.95,-20.05)]
+    # inside: dining hall and lounge, salon and suite
+    g('pi');z=.40;B(PX+E,WX-E,PY+E,WY1-E,.34,z,m.floor);B(PX+E,WX-E,PY+E,WY1-E,3.09,3.12,m.ceil);B(PX+E,WX-E,PY+E,WY1-E,F2-.05,F2+.005,m.floorb);B(PX+E,WX-E,PY+E,WY1-E,CW,CW+.05,m.ceil)
+    for ax,a0,a1,t0,t1,lo,up in(('x',PX+E,WX-E,PY+E,PY+E+.03,PF,PU),('y',PY+E,WY1-E,PX+E,PX+E+.03,PL,PLU),('y',PY+E,UG,WX-E-.03,WX-E,PR,PRU),('x',PX+E,WX-E,WY1-E-.03,WY1-E,PB,PBU)):
+        wall(ax,a0,a1,t0,t1,z,3.1,lo,m.wall);wall(ax,a0,a1,t0,t1,F2,CW,up,m.wall);d=t1+.02 if t0<0 and ax=='x' or t0<PX+1 else t0-.07
+        for o,zz,h in[(o,z,2.62) for o in lo]+[(o,F2,2.62) for o in up]:
+            for k in(0,1):  # curtains
+                a=o[0]-.30 if k==0 else o[1]-.02
+                for i in range(4):b=(a+i*.08,a+i*.08+.06);B(*b,d,d+.05,zz+.02,zz+h,m.ivory) if ax=='x' else B(d,d+.05,*b,zz+.02,zz+h,m.ivory)
+    B(PX+E,WX-E,.95,1.07,z,3.1,m.wall) if False else None;wall('x',PX+E,WX-E,.95,1.07,z,3.1,[(-22.6,-20.4,z,2.9)],m.wall);wall('x',PX+E,WX-E,.95,1.07,F2,CW,[(-22.3,-20.7,F2,F2+2.35)],m.wall)
+    B(-23.6,-19.4,-6.4,-.6,z,z+.02,m.rug,.008);B(-22.1,-20.9,-6.0,-1.0,z+.70,z+.76,m.door,.01);[B(-21.7,-21.3,y,y+.3,z,z+.7,m.black) for y in(-5.2,-2.1)]
+    for i in range(6):[chair(-21.5+s*1.05,-5.6+i*.82,z,3 if s<0 else 1,m.noir) for s in(-1,1)] if i%1==0 else None
+    for y in(-4.6,-2.4):[ring((-21.5,y,zz),r,.022,m.glow) for r,zz in((.62,2.35),(.40,2.12))];[C((-21.5+.62*math.cos(a),y+.62*math.sin(a),2.72),.004,.74,m.black,v=5) for a in(0,2.1,4.2)]
+    LG=(-1.35,0);put_=GROUP.setdefault('pi',[]);n0=len(put_)
+    B(-22.3,-18.0,3.6,7.0,.40,.42,m.rug,.008);sofa(-20.1,6.75,.40,2.9,0,m.ivory,m.noir);sofa(-20.1,3.95,.40,2.9,2,m.ivory,m.noir);C((-20.45,5.35,.40+.32),.52,.06,m.ebony,v=36);C((-20.45,5.35,.40+.15),.3,.28,m.black,v=28);C((-19.5,5.15,.40+.24),.34,.05,m.quartz,v=32);C((-19.5,5.15,.40+.11),.2,.22,m.chrome,v=24)
+    for i,(r,z) in enumerate(((.95,2.45),(.68,2.2),(.42,1.98))):
+        ring((-20.1+.12*i,5.35,z),r,.022,m.glow)
+        for k in range(3):a=k*2.1+i;C((-20.1+.12*i+r*math.cos(a),5.35+r*math.sin(a),(3.09+z)/2),.004,3.09-z,m.black,v=5)
+    pc=(-22.55,2.75);out=[(-.75,-.72),(.75,-.72),(.75,.05),(.70,.42),(.52,.78),(.22,1.02),(-.10,1.12),(-.42,1.08),(-.66,.92),(-.75,.66)];plate([(pc[0]+x,pc[1]+y) for x,y in out],.40+.62,.40+.95,m.door);plate([(pc[0]+x*1.02,pc[1]+y*1.02) for x,y in out],.40+.95,.40+.975,m.door)
+    B(pc[0]-.68,pc[0]+.68,pc[1]-.93,pc[1]-.70,.40+.60,.40+.71,m.door);B(pc[0]-.62,pc[0]+.62,pc[1]-.92,pc[1]-.76,.40+.71,.40+.725,m.white);[C((pc[0]+x,pc[1]+y,.40+.31),.045,.62,m.door,v=12) for x,y in((-.62,-.55),(.62,-.55),(-.05,.85))];B(pc[0]-.4,pc[0]+.4,pc[1]-1.5,pc[1]-1.15,.40+.40,.40+.5,m.noir,.03);[B(pc[0]+x,pc[0]+x+.04,pc[1]-1.45,pc[1]-1.2,.40,.80,m.black) for x in(-.36,.32)]
+    B(-23.7,-23.2,8.0,8.6,.40,1.2,m.black);C((-23.45,8.3,1.35),.16,.3,m.chrome,v=24)
+    for x,y in((-22.9,3.0),(-22.9,7.6),(-17.9,2.2),(-17.9,8.0),(-20.4,2.2),(-20.4,8.0)):C((x,y,3.087),.055,.01,m.strip,v=14)
+    for o in put_[n0:]:o.location.x+=-1.35
+    z=F2;B(-23.8,-19.2,-6.6,-.6,z,z+.022,m.rug,.008);sofa(-21.5,-1.0,z,2.8,0,m.ivory,m.noir);sofa(-21.5,-6.2,z,2.8,2,m.ivory,m.noir);C((-21.5,-3.6,z+.34),.6,.05,m.quartz,v=36);C((-21.5,-3.6,z+.16),.3,.32,m.black,v=28);[ring((-21.5,-3.6,z+zz),r,.024,m.glow) for r,zz in((.85,2.0),(.58,1.78),(.32,1.58))];[C((-21.5+.85*math.cos(a),-3.6+.85*math.sin(a),(CW+z+2.0)/2),.004,CW-z-2.0,m.black,v=5) for a in(0,2.1,4.2)]
+    B(-24.0,-19.0,4.0,7.8,z,z+.022,m.rug,.008);B(-23.2,-19.8,8.55,8.72,z,z+1.5,m.noir,.03);B(-22.6,-20.4,6.3,8.55,z+.08,z+.32,m.ebony,.02);B(-22.55,-20.45,6.35,8.5,z+.32,z+.60,m.ivory,.07,3);B(-22.62,-20.38,6.28,7.6,z+.42,z+.66,m.white,.07,3);B(-22.62,-20.38,6.9,7.4,z+.62,z+.70,m.noir,.03)
+    for x in(-22.05,-20.95):B(x-.42,x+.42,8.0,8.4,z+.58,z+.8,m.white,.08,3);B(x-.3,x+.3,7.82,8.0,z+.6,z+.92,m.noir,.07,3)
+    for x in(-23.0,-20.0):B(x-.26,x+.26,8.2,8.54,z+.12,z+.5,m.ebony,.012);C((x,8.35,z+.6),.05,.18,m.chrome,v=14);C((x,8.35,z+.8),.14,.22,m.shade,v=24)
+    ring((-21.5,4.4,z+2.15),.7,.022,m.glow);[C((-21.5+.7*math.cos(a),4.4+.7*math.sin(a),(CW+z+2.15)/2),.004,CW-z-2.15,m.black,v=5) for a in(0,2.1,4.2)]
+    MIR[0]=False
+    # =============================================================== east wing, set back: an open court behind the arcade keeps the air round the condenser free
+    g('ea');ER=[(-b,-a,c,d) for a,b,c,d in AR][::-1];EY=4.4;ED=[(c-.85,c+.85,.40,2.95) for c in(7.6,11.05,14.5)];EU=[(-b,-a,c,d) for a,b,c,d in UW][::-1]
+    B(X1+.02,17.0,EY-.02,WY1,-.02,.36,m.podium);B(X1,17.0,UG-.02,UG+.52,-.02,.12,m.podium);wall('x',X1,17.0,UG,UG+.5,.12,3.12,ER,m.rust);arched('x',ER,1.98,UG,UG+.5,-1,m,m.rust);B(X1,17.0,UG-.10,UG+.60,3.12,3.22,m.trim);B(X1,17.0,UG-.14,UG+.64,3.22,3.40,m.trim);balus('x',5.95,16.75,UG+.22,3.40,m,urn=(1,2,3))
+    for a,b in((15.9,16.98),(12.42,13.15),(8.95,9.68),(5.72,6.2)):lantern((a+b)/2,UG-.26,2.02,m,.8);B((a+b)/2-.03,(a+b)/2+.03,UG-.24,UG,1.96,2.0,m.black)
+    wall('x',X1,17.0,EY,EY+.25,.36,3.12,ED,m.rust);arched('x',ED,2.1,EY,EY+.25,-1,m,m.rust,.15);[win('x',o,EY,-1,m,4,4) for o in ED]
+    B(X1,17.0,EY,WY1,3.12,3.45,m.trim);B(X1,17.0,EY-.10,EY,3.18,3.36,m.trim);wall('x',X1,17.0,EY,EY+.25,3.45,6.32,EU,m.stone);[win('x',o,EY,-1,m,2,4) for o in EU];dress('x',EU,EY,-1,m,1)
+    wall('x',X1,17.0,WY1-.25,WY1,.36,3.12,[(c-.6,c+.6,1.2,2.8) for c in(8.0,11.3,14.6)],m.rust);wall('x',X1,17.0,WY1-.25,WY1,3.45,6.32,[(c-.6,c+.6,3.9,5.8) for c in(8.0,11.3,14.6)],m.stone);[win('x',(c-.6,c+.6,a,b),WY1,1,m,2,3) for c in(8.0,11.3,14.6) for a,b in((1.2,2.8),(3.9,5.8))];dress('x',[(c-.6,c+.6,a,b) for c in(8.0,11.3,14.6) for a,b in((1.2,2.8),(3.9,5.8))],WY1,1,m,1)
+    cornice(X1+.7,17.0,EY,WY1,6.32,m,(1,0,1,0));balus('x',7.0,16.65,EY-.02,6.90,m,urn=(1,2,3));balus('x',7.0,16.65,WY1+.02,6.90,m)
+    for z0,z1,fl in((.36,3.1,m.floor),(F2,CW,m.floorb)):B(X1+.02,17.0,EY+.25,WY1-.25,z0-.03,z0+.03,fl);B(X1+.02,17.0,EY+.25,WY1-.25,z1,z1+.03,m.ceil);B(X1+.02,17.0,WY1-.30,WY1-.25,z0,z1,m.wall) if False else None;B(X1+.02,X1+.06,EY+.25,WY1-.25,z0,z1,m.wall);B(16.94,17.0,EY+.25,WY1-.25,z0,z1,m.wall);B(11.27,11.33,EY+.25,WY1-.25,z0,z1,m.wall)
+    for ops,z0,h in((ED,.40,2.6),(EU,F2,2.62)):
+        for o in ops:
+            for a in(o[0]-.28,o[1]-.02):
+                for i in range(4):B(a+i*.08,a+i*.08+.06,EY+.27,EY+.32,z0,z0+h,m.ivory)
+    for x in(8.6,14.0):sofa(x,7.6,.39,2.6,0,m.ivory,m.noir);ring((x,6.7,2.35),.55,.022,m.glow);ring((x,6.7,F2+2.0),.55,.022,m.glow);B(x-1.3,x+1.3,8.2,8.6,F2,F2+2.0,m.cab,.01);[B(x-1.25,x+1.25,8.18,8.2,F2+.4+k*.45,F2+.415+k*.45,m.strip) for k in range(4)]
+    # =============================================================== the forecourt: fountain, edge of the long pool, gates
+    g('gd_f');fx,fy=FT
+    lathe((fx,fy,0),[[(2.75,0),(2.75,.12)],[(2.75,.12),(2.55,.14),(2.50,.30),(2.62,.42)],[(2.62,.42),(2.72,.44),(2.72,.54)],[(2.72,.54),(2.30,.54)],[(2.30,.54),(2.30,.28)]],m.trim,56)
+    lathe((fx,fy,0),[[(.60,.28),(.60,.42)],[(.60,.42),(.30,.52),(.22,.85),(.30,1.15),(.62,1.28),(1.22,1.44),(1.30,1.52)],[(1.30,1.52),(1.30,1.57)],[(1.30,1.57),(1.18,1.56),(.9,1.47),(.16,1.42)],[(.16,1.42),(.12,1.62),(.17,1.90),(.34,1.98),(.62,2.08),(.66,2.13)],[(.66,2.13),(.66,2.16),(.56,2.13),(.08,2.06)],[(.08,2.06),(.06,2.22),(.12,2.36),(.02,2.50)]],m.trim,40)
+    x0,x1,y0,y1=BASIN
+    for a in((x0-.45,x1+.45,y0-.45,y0),(x0-.45,x1+.45,y1,y1+.45),(x0-.45,x0,y0,y1),(x1,x1+.45,y0,y1)):B(*a,-.02,.16,m.trim)
+    for y in(y0+.3,(y0+y1)/2,y1-.3):[vase((s*(x1+1.35),y,.42),m,1.5) or B(s*(x1+1.35)-.34,s*(x1+1.35)+.34,y-.34,y+.34,0,.42,m.trim) for s in(-1,1)]
+    for s in(-1,1):
+        x=s*4.6;B(x-.65,x+.65,GATE-.65,GATE+.65,0,.45,m.trim);B(x-.52,x+.52,GATE-.52,GATE+.52,.45,3.3,m.rust);B(x-.66,x+.66,GATE-.66,GATE+.66,3.3,3.44,m.trim);B(x-.78,x+.78,GATE-.78,GATE+.78,3.44,3.62,m.trim);lantern(x,GATE,3.72,m,1.7)
+        for i in range(7):
+            a,b=sorted((s*(5.12+i*5.0),s*(5.12+i*5.0+4.5)));B(a,b,GATE-.2,GATE+.2,0,.55,m.trim);B(a,b,GATE-.02,GATE+.02,.75,.80,m.black);B(a,b,GATE-.02,GATE+.02,1.95,2.0,m.black);c=s*(5.12+i*5.0+4.75);B(c-.27,c+.27,GATE-.27,GATE+.27,0,2.3,m.rust);B(c-.36,c+.36,GATE-.36,GATE+.36,2.3,2.44,m.trim);n=20
+            for k in range(n+1):x=a+.1+(b-a-.2)*k/n;B(x-.013,x+.013,GATE-.013,GATE+.013,.55,2.2,m.black)
+    for y in(-20.5,-29,-37.5,-46):
+        for s in(-1,1):x=s*13.4;B(x-.13,x+.13,y-.13,y+.13,0,.5,m.black);C((x,y,1.7),.045,2.6,m.black,v=10);lantern(x,y,3.0,m,1.15)
     # =============================================================== ground
-    g('ground');bpy.ops.mesh.primitive_plane_add(size=GS,location=(GX,0,0));o=bpy.context.object;o.data.materials.append(mat('lawn',(.05,.062,.045),0,1));put(o)
+    g('ground');bpy.ops.mesh.primitive_plane_add(size=GS,location=(GX,GY,0));o=bpy.context.object;o.data.materials.append(mat('lawn',(.05,.062,.045),0,1));put(o)
     # stand-ins for live equipment, planting and cars, only there to cast baked shadow
     px=mat('px',(.42,.42,.43),0,.6);hg=mat('hg',(.03,.045,.03),0,1);cr=mat('cr',(.02,.02,.02),0,.4)
-    for a in((7.0,8.1,1.95,3.05,.12,1.3,px),(3.02,3.6,4.2,5.0,F0,-.75,px),(4.6,5.2,5.9,6.5,F0,F0+1.6,px),(1.05,5.65,-2.3,-1.8,.7,1.15,hg),(-5.5,-2.05,-.52,-.18,.6,.95,hg),(6.0,6.5,4.0,7.4,0,.8,hg),(-24.6,-24.15,-13.6,-1.2,0,1.1,hg)):PROXY.append(box((a[0]+a[1])/2,(a[2]+a[3])/2,a[4],a[1]-a[0],a[3]-a[2],a[5]-a[4],a[6]))
+    for a in((7.0,8.1,1.95,3.05,.12,1.3,px),(3.02,3.6,4.2,5.0,F0,-.75,px),(4.6,5.2,5.9,6.5,F0,F0+1.6,px)):PROXY.append(box((a[0]+a[1])/2,(a[2]+a[3])/2,a[4],a[1]-a[0],a[3]-a[2],a[5]-a[4],a[6]))
+    for x,y,r,h in TREES:PROXY.append(cyl((x,y,h*.55),r*.8,h*.85,hg,'z',12))
     import car
     for k,x,y,h,z in [('suv',x,y,h,.04) for x,y,h in CARS]+[(k,x,y,h,.125) for k,x,y,h in INSIDE]:PROXY.append(car.proxy(k,(x,y,z),math.radians(h),cr))
     # =============================================================== light
@@ -377,29 +555,44 @@ def build():
     for x,y in((1.72,7.18),(4.78,7.18),(-3.83,7.18)):A('f2',(x,y-.05,F2+1.0),(x,y+.05,6),.2,.2,5,W);A('f2',(x,y-.1,F2+.68),(x,y-.1,0),.2,.2,3.5,W)
     for x in(-3.4,0,3.4):A('at',(x,2.2,TOP-.5),(x,2.6,6),2.6,.4,85,W);A('at',(x,5.6,TOP-.5),(x,5.4,6),2.6,.4,60,W)
     A('bs',(-3.1,3.6,C0-.16),(-3.1,3.6,-3),3.6,4.0,70,W2);A('bs',(3.2,5.9,C0-.12),(3.2,5.6,-3),2.4,.5,40,(.95,.97,1));A('bs',(3.0,1.7,C0-.12),(3.2,3.8,-2),2.8,.5,52,(.95,.97,1))
-    # wing rooms
+    # rooms of the wing, the pavilions and the east wing
     for x in(-14.3,-11.0,-7.7):A('w1',(x,4.9,3.04),(x,4.9,0),2.6,5.6,95,W2)
-    A('w1',(-20.2,5.2,3.04),(-20.2,5.2,0),5.0,5.6,150,W);A('w1',(-17.4,5.3,2.95),(-16.9,5.3,1),.1,3.4,24,W2);A('w1',(-17.3,5.3,.95),(-19,5.3,.7),.3,1.8,9,W);A('w1',(P1+.4,5.1,2.0),(-13,5.1,1.2),.2,3.2,20,W2)
-    A('w2',(-9.9,3.6,CW-.05),(-9.9,3.6,0),6.0,6.6,170,W);A('w2',(-17.8,3.6,CW-.05),(-17.8,3.6,0),5.6,6.6,150,W);A('w2',(-25.4,3.6,CW-.05),(-25.4,3.6,0),5.6,6.6,150,W)
-    A('w2',(-17.8,7.9,CW-.1),(-17.8,8.5,z+.9),5.2,.1,40,W2);A('w2',(-6.6,5.5,CW-.2),(-5.9,5.5,z+1),.1,3.6,22,W2)
-    for x in(-27.0,-24.0):A('w2',(x,8.4,z+1.0),(x,8.5,6.2),.2,.2,5,W)
-    # outside: soffits, canopy, washes on white walls, light under the steps, edge of the pool
-    for i in range(9):x=-28.4+i*2.65;A('out',(x,.55,3.06),(x,.6,0),.16,.16,20,W,125)
-    A('out',(-17.6,-1.05,3.06),(-17.6,-1.0,0),23,.06,60,W2,150);A('out',(-17.6,-1.17,6.27),(-17.6,-1.1,3.5),23,.05,42,W2)
-    for x in(-4.9,-3.4,-1.9,-.4):A('out',(x,-1.45,3.02),(x,-1.4,0),.14,.14,15,W,135)
-    A('out',(-2.5,-4.32,.2),(-2.5,-5.4,0),5.6,.04,7,W2);A('out',(-2.5,-3.87,.3),(-2.5,-5.0,.1),5.6,.04,5,W2)
-    A('out',(3.2,-1.08,6.08),(3.2,-1.0,.4),4.2,.05,34,W2);A('out',(0,-1.6,TOP-.06),(0,-1.2,6.3),11.4,.05,42,W2);A('out',(X1+.9,3.4,TOP-.06),(X1+.6,3.4,6.3),.05,8,34,W2);A('out',(0,Y1+.6,TOP-.06),(0,Y1+.3,6.3),11.4,.05,34,W2)
-    for x in(.76,5.64,-5.62):A('out',(x,-2.6 if x>0 else -.9,.42),(x,-1.2 if x>0 else -.0,6),.2,.2,16,W2,80)
-    for y in(2.6,4.4):A('out',(6.7,y,.15),(5.75,y+.1,5),.25,.25,11,W2,110)
-    A('out',(5.95,3.2,3.0),(7.5,2.4,.4),.3,.3,22,W2)
-    for x in(-22.0,-14.0,-9.2,-4.0,.6,4.6):A('out',(x,11.2,.12),(x,8.6 if x>-5 else 9.4,5),.25,.25,20,W2,90)
-    for y in(-.2,5.4,8.4):A('out',(-31.0,y,.12),(-29.4,y,5),.25,.25,18,W2,90)
-    A('out',(-25.6,5.0,.6),(-25.6,5.0,3),1.0,.3,9,W);A('out',(8.4,-5.4,.10),(8.4,-4.6,.0),10,.04,8,W2)
-    for x,y in((-24.4,-3.0),(-24.4,-7.4),(-24.4,-11.8),(-17.5,-14.9),(-3.0,-14.9)):A('out',(x+.35,y,.55),(x+1.4,y,0),.15,.15,7,W2,140)
-    A('moon',(-34,-34,30),(-11,0,2),22,16,6400,(.74,.84,1));A('moon',(26,-16,17),(3,3,3),9,9,1700,(.66,.80,1));A('moon',(-4,38,24),(-11,8,3),20,14,3600,(.70,.82,1))
+    A('w1',(P1+.4,5.1,2.0),(-13,5.1,1.2),.2,3.2,20,W2)
+    A('w2',(-9.9,3.6,CW-.05),(-9.9,3.6,0),6.0,6.6,150,W);A('w2',(-15.4,3.6,CW-.05),(-15.4,3.6,0),2.4,6.6,70,W);A('w2',(-6.6,5.5,CW-.2),(-5.9,5.5,F2+1),.1,3.6,22,W2)
+    MIR[0]=True;A('p',(-21.5,-3.4,3.04),(-21.5,-3.4,0),5.6,6.0,150,W);A('p',(-21.5,5.2,3.04),(-21.5,5.2,0),5.6,5.6,150,W);A('p',(-21.5,-3.4,CW-.05),(-21.5,-3.4,0),5.6,6.0,150,W);A('p',(-21.5,5.0,CW-.05),(-21.5,5.0,0),5.6,5.8,140,W);MIR[0]=False
+    for x in(8.6,14.0):A('e',(x,6.7,3.04),(x,6.7,0),4.2,3.0,95,W);A('e',(x,6.7,CW-.05),(x,6.7,0),4.2,3.0,95,W)
+    # outside: under the arcades, in the portico, washes up the white walls, round the water, along the drive
+    U=lambda x,y,tx,ty,e=26,h=5.5,sp=85:A('out',(x,y,.16),(tx,ty,h),.22,.22,e,W2,sp)
+    for o in AR:
+        c=(o[0]+o[1])/2;A('out',(c,.25,3.05),(c,.25,0),.5,.5,26,W,150);A('out',(-c,1.4,3.05),(-c,1.4,0),.5,.5,16,W,150)
+    for x in(-16.45,-12.78,-9.32,-6.1):U(x,-1.75,x,-.75);U(-x,-1.75,-x,-.75,16,3.2)
+    for x in(-15.25,-13.80,-11.77,-10.33,-8.30,-6.85):A('out',(x,-1.35,3.62),(x,-.85,6),.5,.12,5,W2,120);A('out',(-x,3.95,3.62),(-x,4.45,6),.5,.12,5,W2,120)
+    for x in(6.6,9.3,12.8,16.2):U(x,3.6,x,4.5,20)
+    for i in range(5):x=-4.32+i*2.16;A('out',(x,-1.75,6.38),(x,-1.75,0),.35,.35,34,W,140)
+    for i in range(6):x=-5.4+i*2.16;U(x,-4.02,x,-3.3,13,6.5,60);U(x+.52,-2.6,x,-3.4,6,6,70)
+    A('out',(0,-5.5,6.2),(0,-3.6,8.1),9.0,.1,40,W2,110);A('out',(-.4,-2.0,4.75),(-.4,-2,0),.3,.3,22,W)
+    for x in(-1.66,.60):A('out',(x,-.5,2.0),(x,-1.8,1.4),.14,.2,5,W)
+    A('out',(0,-5.15,.18),(0,-6.6,0),12.4,.04,8,W2);A('out',(0,-4.68,.28),(0,-5.8,.1),12.4,.04,6,W2)
+    for y in(1.2,3.9,6.6):U(6.55,y,5.75,y,14)
+    for x in(-22.0,-14.0,-9.2,-4.0,.6,4.6,9.4,14.0):U(x,11.2 if abs(x)>5.7 else 9.6,x,9.1 if abs(x)>5.7 else 7.7,20)
+    MIR[0]=True
+    for x in(-25.55,-22.95,-20.05,-17.45):U(x,PY-.95,x,PY+.05,28)
+    for y in(-7.4,-4.7,-1.7):U(WX+.95,y,WX-.05,y,24)
+    for y in(-7.4,-4.65,-1.55,1.55,4.65,7.6):U(PX-.95,y,PX+.05,y,22)
+    for x in(-24.3,-21.5,-18.7):A('out',(x,PY-.45,3.62),(x,PY+.05,6),.5,.12,5,W2,120)
+    A('out',(-21.5,PY-.5,3.3),(-21.5,PY-.4,0),1.6,.4,12,W,140);A('out',(-21.5,PY-2.4,6.3),(-21.5,PY+1.2,8.2),4.0,.1,16,W2,110);MIR[0]=False
+    for a in range(10):q=2*math.pi*a/10;A('out',(fx+1.9*math.cos(q),fy+1.9*math.sin(q),.36),(fx+.3*math.cos(q),fy+.3*math.sin(q),2.0),.2,.2,7,W2,120)
+    for s_ in(-1,1):
+        A('out',(s_*(BASIN[1]+.55),(BASIN[2]+BASIN[3])/2,.10),(s_*(BASIN[1]+2),(BASIN[2]+BASIN[3])/2,0),.05,17,16,W2)
+        for y in(-20.5,-29,-37.5,-46):A('out',(s_*13.4,y,2.95),(s_*13.4,y,0),.4,.4,30,W,170)
+        A('out',(s_*4.6,GATE,3.7),(s_*4.6,GATE,0),1.2,1.2,26,W,175)
+        for i in range(0,7,2):c=s_*(5.12+i*5.0+4.75);U(c,GATE+.9,c,GATE,8,3)
+    for x,y,r,h in TREES:A('out',(x*.985,y-r-.45,.15),(x,y,h*.75),.2,.2,9,W2,80)
+    A('moon',(-46,-60,46),(0,-4,2),34,24,24000,(.80,.87,1));A('moon',(48,-34,30),(4,0,3),16,14,6500,(.72,.83,1));A('moon',(-4,50,32),(0,6,3),30,18,8000,(.72,.83,1))
     sky([(-.05,(.022,.026,.034)),(0,(.30,.30,.32)),(.06,(.24,.27,.33)),(.28,(.085,.12,.20)),(1,(.018,.034,.075))],.6)
     return m
-GS,GX=84.,-9.  # side and centre of the baked ground square
+GS,GX,GY=128.,0.,-16.  # side and centre of the baked ground square
+TREES=[(s*x,y,r,h) for s in(-1,1) for x,y,r,h in((5.5,-24.6,.50,2.1),(5.5,-33.4,.50,2.1),(5.5,-42.2,.50,2.1),(15.7,-9.4,.60,4.6),(27.8,-9.6,.80,7.2),(30.8,-5.0,.85,8.4),(31.2,1.5,.85,7.8),(31.0,8.,.85,8.6))]
 def hide(cut):
     for k in cut:
         for o in GROUP.get(k,[]):o.hide_render=True
@@ -407,10 +600,11 @@ def glass():
     gm=mat('gls',(1,1,1),0,.02,trans=1);gm.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.08
     for ax,(a0,a1,z0,z1),t,w in GLASS:
         o=box((a0+a1)/2,t,z0,a1-a0,.006,z1-z0,gm) if ax=='x' else box(t,(a0+a1)/2,z0,.006,a1-a0,z1-z0,gm);o.visible_shadow=False;o.visible_diffuse=False
-VIEWS={'home':((22,-37,3.4),(-8.5,0,3.2),30),'front':((-11.5,-48,5),(-11.5,3,3.6),30),'back':((-32,42,9),(-10,5,3.6),30),'left':((-50,-22,6),(-14,2,3.4),30),'side':((16.5,-9.5,2.4),(6,2.8,3.6),30),'court':((3,-17,1.7),(-9,-4,1.8),30),
- 'cut':((-6,-42,7),(-11.5,3.5,3.2),30),'living':((2.6,-.2,2.0),(3.4,6,1.35),22),'attic':((3,1.5,7.6),(-1,5,7.6),20),'lounge':((-23.4,2.0,2.2),(-18.5,6.5,1.2),20),'gallery':((-6.4,1.8,1.7),(-14,6,1.1),20),'upper':((-13.6,-.4,5.3),(-7,6,4.4),20),'suite':((-22,-.4,5.4),(-26,7,4.3),20)}
-ATLAS={'ext':['ext','x_f','x_b','x_r','x_l'],'in1':['f1','f1_f','f1_b','f1_r','bs','bs_f','bs_b','bs_r'],'in2':['f2','f2_f','f2_b','f2_r','at','at_f','at_b','at_r'],'in3':['w1','w1_f','w1_b','w1_l','w2','w2_b','w2_l'],'ground':['ground']}
-CH={'ext':(('moon','sky'),('out',),('f1','f2','at','bs','w1','w2')),'ground':(('moon','sky'),('out',),('f1','f2','at','bs','w1','w2')),'in1':(('f1',),('bs',),('moon','sky','out','w1','w2')),'in2':(('f2',),('at',),('moon','sky','out','w1','w2')),'in3':(('w1',),('w2',),('moon','sky','out','f1','f2'))}
+VIEWS={'home':((0,-49,3.2),(0,0,5.2),26),'front':((0,-62,9),(0,-4,4),30),'air':((-34,-52,26),(0,-8,2),32),'back':((-30,44,14),(0,4,4),30),'left':((-56,-22,9),(-14,0,4),32),'side':((20,-13,2.6),(6,2.8,3.6),28),'court':((-13,-24,1.7),(-2,-3,4.2),28),'porch':((9,-17,2.0),(-1,-1,4.0),30),'pav':((-10,-24,2.4),(-21,-6,4.6),32),
+ 'cut':((-6,-42,7),(-6,3.5,3.2),30),'living':((2.6,-.2,2.0),(3.4,6,1.35),22),'attic':((3,1.5,7.6),(-1,5,7.6),20),'gallery':((-6.4,1.8,1.7),(-14,6,1.1),20),'upper':((-13.6,-.4,5.3),(-7,6,4.4),20),'dining':((-18,-7,2.0),(-24,0,1.4),20),'salon':((-18,-7,5.3),(-24,0,4.6),20),'gate':((9,-66,2.2),(-2,-20,4),30),'fountain':((5,-21,1.8),(-.5,-13,1.8),30)}
+IN_=('f1','f2','at','bs','w1','w2','p','e')
+ATLAS={'ext':['ext','x_f','x_b','x_r','gd_f'],'pav':['pv','pi','ea'],'in1':['f1','f1_f','f1_b','f1_r','bs','bs_f','bs_b','bs_r'],'in2':['f2','f2_f','f2_b','f2_r','at','at_f','at_b','at_r'],'in3':['w1','w1_f','w1_b','w2','w2_f','w2_b'],'ground':['ground']}
+CH={'ext':(('moon','sky'),('out',),IN_),'pav':(('moon','sky'),('out',),IN_),'ground':(('moon','sky'),('out',),IN_),'in1':(('f1',),('bs',),('moon','sky','out','w1','w2')),'in2':(('f2',),('at',),('moon','sky','out','w1','w2')),'in3':(('w1',),('w2',),('moon','sky','out','f1','f2'))}
 def prepare():
     """join each group, drop faces nobody can ever see, unwrap one atlas per zone"""
     from mathutils.bvhtree import BVHTree
@@ -422,6 +616,8 @@ def prepare():
         bpy.context.view_layer.objects.active=L[0];bpy.ops.object.convert(target='MESH');bpy.ops.object.make_single_user(object=True,obdata=True)
         if len(L)>1:bpy.ops.object.join()
         o=bpy.context.object;o.name=o.data.name=k;bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);J[k]=o
+    for k in('pv','pi'):  # the east pavilion: seen by the light, never baked
+        o=J[k].copy();bpy.context.collection.objects.link(o);o.scale=(-1,1,1);o.name=k+'.east';PROXY.append(o)
     def tree(ks):
         V=[];F=[]
         for k in ks:
@@ -453,7 +649,7 @@ def prepare():
         bpy.context.view_layer.objects.active=J[ks[0]]
         if a=='ground':
             me=J['ground'].data
-            for l in me.loops:v=me.vertices[l.vertex_index].co;me.uv_layers[0].data[l.index].uv=((v.x-GX)/GS+.5,v.y/GS+.5)
+            for l in me.loops:v=me.vertices[l.vertex_index].co;me.uv_layers[0].data[l.index].uv=((v.x-GX)/GS+.5,(v.y-GY)/GS+.5)
             continue
         unwrap(J,ks,None)
     return J
@@ -479,7 +675,7 @@ def lit(J):
                 q=[uv[l].uv for l in p.loop_indices];cx=sum(u[0] for u in q)/len(q);cy=sum(u[1] for u in q)/len(q);m=0
                 for u in [(cx,cy)]+[(cx+(u[0]-cx)*f,cy+(u[1]-cy)*f) for u in q for f in(.45,.9)]:
                     i=min(n-1,max(0,int((1-u[1])*n)));j=min(n-1,max(0,int(u[0]*n)));m=max(m,x[i,j])
-                if m<2e-4 or me.materials[p.material_index].name=='roof':dark[k].add(p.index)  # roof tops need no detail
+                if m<2e-4 or me.materials[p.material_index].name in('roof',):dark[k].add(p.index)  # roof tops need no detail
             t+=len(dark[k])
         bpy.ops.object.select_all(action='DESELECT')
         for k in ATLAS[a]:J[k].select_set(True)
@@ -508,7 +704,7 @@ def bake(J,sizes,spp,only=None,probe=False):
 def export(J):
     """positions as int16 millimetres-ish, normals int8, lightmap uv uint16, gzip: header json + arrays"""
     import numpy as np,json,gzip
-    SC=32767/40.;parts=[];blob=b''
+    SC=32767/60.;parts=[];blob=b''
     for k,o in J.items():
         if k=='ground':continue
         me=o.data;me.calc_loop_triangles();co=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3);nl=len(me.loops)
@@ -530,9 +726,14 @@ if __name__=='__main__':
         z,sp=int(sys.argv[2]),int(sys.argv[3]);only=sys.argv[4].split(',') if len(sys.argv)>4 else None
         reset();build();J=prepare();lit(J)
         if not only or 'export' in only:export(J)
-        bake(J,{'ext':z,'in1':z,'in2':z*3//4,'in3':z,'ground':z*3//4},sp,only)
+        bake(J,{'ext':z,'pav':z,'in1':z*3//4,'in2':z*3//4,'in3':z*3//4,'ground':z},sp,only)
     if sys.argv[1]=='preview':
         v,w,h,s=sys.argv[2],*map(int,sys.argv[3:6]);reset();build();glass()
-        if len(sys.argv)>6:hide([k for k in GROUP if who(k)==1]+['ground']);[setattr(o,'hide_render',True) for o in PROXY if o.location.y<0]
-        cam(*VIEWS[v]);render('v_'+v,w,h,s,.35)
+        for k,L in GROUP.items():
+            bpy.ops.object.select_all(action='DESELECT');[o.select_set(True) for o in L];bpy.context.view_layer.objects.active=L[0];bpy.ops.object.convert(target='MESH');bpy.ops.object.make_single_user(object=True,obdata=True)
+            if len(L)>1:bpy.ops.object.join()
+            o=bpy.context.object;bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);GROUP[k]=[o]
+            if k in('pv','pi'):q=o.copy();bpy.context.collection.objects.link(q);q.scale=(-1,1,1);L=GROUP[k]=[o,q]
+        if len(sys.argv)>6:hide([k for k in GROUP if who(k) in(1,5,6)]+['ground']);[setattr(o,'hide_render',True) for o in PROXY if o.location.y<0]
+        [cam(*VIEWS[q]) and render('v_'+q,w,h,s,.35) for q in v.split(',')]
         print('POLYS',{k:sum(len(o.data.polygons) for o in L) for k,L in GROUP.items()})

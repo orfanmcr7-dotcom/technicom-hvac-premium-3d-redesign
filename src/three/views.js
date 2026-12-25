@@ -5,20 +5,22 @@
 /* room: the camera is inside. box: the space it may use [x0, x1, z0, z1, y0, y1], so a full turn never meets a wall.
    turn: seconds for one automatic turn all the way round. pan: the room to look round in, for things fixed to a wall.
    open: every outside wall that faces the camera opens. zone: places in the same room are joined directly. */
-const DUSK = { f1: .74, f2: .74 }, IN = { cut: 1, night: 1, sky: .45, out: .5 }, ROOM = { night: .72, sky: .5, out: .7, f1: .78, f2: .76 }, HOUSE = { fit: .8 }, MECH = [1.25, 5.0, -6.75, -.75, -2.2, -.55];
+/* Arriving: from the gates, low along the water, over the fountain and up to the front door. [progress, camera, looks at, field of view] */
+const ARRIVE = [[0, [0, 3.1, 49], [0, 4.7, 2], 42], [.3, [0, 1.7, 38], [0, 4.1, 3], 41], [.52, [0, 1.5, 27], [0, 4.0, 2], 42], [.76, [0, 4.6, 16.6], [0, 4.3, 0], 44], [1, [0, 2.3, 8.2], [0, 3.3, -.5], 48]];
+const ALL = { east: 0, pavl: 0, pavr: 0 }, NEAR = { east: 1, pavr: 1, sky: .5, out: .5 }, DUSK = { f1: .74, f2: .74, sky: .52, out: .62 }, IN = { cut: 1, night: 1, sky: .45, out: .5 }, ROOM = { night: .72, sky: .5, out: .7, f1: .78, f2: .76 }, HOUSE = { fit: .8 }, MECH = [1.25, 5.0, -6.75, -.75, -2.2, -.55];
 export const VIEWS = {
-  home: { ...HOUSE, t: [-7.0, 2.9, .6], az: 38, el: 4, r: 51, spin: 2.6, zoom: [.4, 1.3], tall: { t: [-2.9, 3.0, 2.2], az: -34, r: 40 }, state: { ...DUSK }, fx: {} },
-  porch: { t: [-2.0, 2.3, .4], az: 27, el: 5, r: 15.5, low: 1.5, drift: 8, zoom: [.5, 1.8], state: { ...DUSK, focus: .5 }, fx: {} },
-  exterior: { ...HOUSE, t: [-11.4, 2.8, 0], az: -34, el: 9, r: 45, turn: 26, spin: 3.2, zoom: [.35, 1.35], tall: { t: [-5.0, 3.0, 1.5], r: 40 }, state: { ...DUSK }, fx: { outdoor: 1 } },
-  interior: { fit: .95, t: [-5.4, 2.5, -3.4], az: 8, el: 7, r: 37, in: 1, open: 1, turn: 26, up: [-6, 48], drift: 8, zoom: [.3, 1.35], tall: { t: [-.6, 3.2, -3.4], r: 25 }, state: { ...IN }, fx: { air: 'cool', rooms: 'all', soft: .22 } },
-  cooling: { fit: .7, t: [7.5, .82, -2.45], az: 47, el: 9, r: 5.2, box: [6.0, 20, -20, 20], lift: 26, dolly: .62, low: 2, turn: 17, drift: 7, zoom: [.5, 2.2], state: { focus: .9 }, fx: { hi: 'ac', lines: 1, outdoor: 1, air: 'cool' } },
+  home: { ...HOUSE, t: [0, 4.6, 2], az: 0, el: -1.6, low: -1.8, r: 50, fov: 42, zoom: [.4, 1.2], path: ARRIVE, state: { ...DUSK, ...ALL }, fx: {} },
+  porch: { t: [-.4, 3.5, -1], az: 22, el: 0, low: -3, r: 21, fov: 34, drift: 6, zoom: [.5, 1.8], state: { ...DUSK, ...ALL, focus: .4 }, fx: {} },
+  exterior: { ...HOUSE, t: [0, 2.6, 5], az: -32, el: 17, r: 64, fov: 34, turn: 28, spin: 3.2, zoom: [.35, 1.3], tall: { t: [0, 3.0, 2], r: 54 }, state: { ...DUSK, ...ALL, sky: .86, out: .7 }, fx: { outdoor: 1 } },
+  interior: { fit: .95, t: [-4.8, 3.5, -3.4], az: 8, el: 7, r: 39, in: 1, open: 1, turn: 26, up: [-6, 48], drift: 8, zoom: [.3, 1.35], tall: { t: [-.6, 3.2, -3.4], r: 25 }, state: { ...IN }, fx: { air: 'cool', rooms: 'all', soft: .22 } },
+  cooling: { fit: .7, t: [7.5, .82, -2.45], az: 47, el: 9, r: 5.2, box: [6.0, 20, -20, 20], lift: 26, dolly: .62, low: 2, turn: 17, drift: 7, zoom: [.5, 2.2], state: { ...NEAR, focus: .9 }, fx: { hi: 'ac', lines: 1, outdoor: 1, air: 'cool' } },
   heating: { room: 1, zone: 'mech', t: [3.25, -1.5, -4.5], az: 17, el: 4, r: 3.4, fov: 46, box: MECH, lift: 4, in: 1, turn: 18, drift: 5, state: { ...ROOM, bs: .85, focus: .5 }, fx: { hi: 'heat', air: 'warm', rooms: ['base'], ducts: .85 } },
   ducts: { ...HOUSE, t: [-1.2, 3.1, -4], az: 12, el: 7, r: 25, in: 1, open: 1, turn: 24, up: [-8, 45], drift: 12, zoom: [.4, 1.3], state: { ...IN, ghost: .92, f1: .42, f2: .42, bs: .42, at: .5, sky: .2, amb: .6 }, fx: { air: 'cool', ducts: 1, wave: 1, rooms: 'all', soft: .4 } },
   filter: { zone: 'live', t: [1.05, 1.0, -5.55], az: 113, el: 9, r: 2.9, in: 1, pan: 'living', turn: 18, drift: 4, state: { ...ROOM, f1: .9, focus: .5 }, fx: { hi: 'filter', filter: 1, return: .8 } },
   thermostat: { zone: 'live', t: [.8, 1.84, -4.4], az: 58, el: 3, r: 1.4, in: 1, pan: 'living', turn: 18, drift: 4, zoom: [.6, 2.4], state: { ...ROOM, f1: .85, focus: .6 }, fx: { signal: 1, air: 'cool' } },
   ventilation: { t: [1.4, 6.6, -3.4], az: 13, el: 9, r: 14.5, in: 1, open: 1, turn: 22, drift: 6, up: [-6, 40], state: { ...IN, at: 1.4, f1: .5 }, fx: { hi: 'vent', air: 'fresh', fresh: 1, exhaust: 1, rooms: ['master', 'bath', 'bed'], ducts: .5, soft: .4 } },
   install: { ...HOUSE, t: [-.6, 3.1, -4], az: 20, el: 10, r: 26, in: 1, open: 1, turn: 24, up: [-8, 45], drift: 12, zoom: [.4, 1.3], state: { ...IN, ghost: 1, f1: .3, f2: .3, bs: .4, at: .4, sky: .16, amb: .8 }, fx: { build: 1, ducts: .75, air: 'cool', rooms: 'all', lines: 1, hi: 'heat', service: 1 } },
-  repair: { fit: .75, t: [7.5, 1.3, -2.45], az: 40, el: 10, r: 6.2, box: [6.0, 20, -20, 20], lift: 20, dolly: .62, low: 2, turn: 17, drift: 8, zoom: [.5, 2], state: { focus: .9 }, fx: { hi: 'ac', explode: 1, repair: 1 } },
+  repair: { fit: .75, t: [7.5, 1.3, -2.45], az: 40, el: 10, r: 6.2, box: [6.0, 20, -20, 20], lift: 20, dolly: .62, low: 2, turn: 17, drift: 8, zoom: [.5, 2], state: { ...NEAR, focus: .9 }, fx: { hi: 'ac', explode: 1, repair: 1 } },
   maintenance: { room: 1, zone: 'mech', t: [3.2, -1.72, -4.5], az: -20, el: 9, r: 3.0, fov: 46, box: MECH, lift: 4, in: 1, turn: 18, drift: 5, state: { ...ROOM, bs: .9, focus: .5 }, fx: { hi: 'heat', service: 1, air: 'cool', return: .7 } },
   water: { zone: 'mech', fit: .7, t: [4.75, -1.6, -6.1], az: -5, el: 5, r: 4.1, fov: 34, in: 1, pan: 'heating', turn: 18, drift: 4, state: { ...ROOM, bs: .9, focus: .5 }, fx: { hi: 'water' } },
   living: { room: 1, zone: 'live', t: [3.1, 1.62, -3.5], az: 6, el: 5, r: 3.6, fov: 50, box: [1.35, 4.75, -6.2, -.1, 1.5, 2.6], dolly: .25, in: 1, turn: 18, drift: 5, state: { ...ROOM }, fx: { air: 'cool', rooms: ['living'], soft: .12 } },
@@ -36,9 +38,8 @@ export const LINKS = {
   'heating>basement': [{ p: [.7, -1.1, -1.3], t: [-2.4, -1.4, -2.6] }], 'basement>heating': [{ p: [.7, -1.1, -1.3], t: [3.2, -1.4, -3.4] }],
 };
 /* Inside the ductwork: into the trunk above the furnace, up the riser, along the branch and out of a ceiling vent. */
-export const RIDES = {
-  'heating>living': { time: 8.5, path: [[3.3, -.62, -3.9], [2.7, -.42, -4.55], [1.6, -.42, -4.66], [1.08, -.42, -5.2], [1.05, -.36, -6.5], [1.05, .3, -7.03], [1.05, 1.6, -7.05], [1.05, 2.9, -7.05], [1.05, 3.18, -7.02], [1.05, 3.28, -6.85], [1.05, 3.29, -6.2], [1.05, 3.29, -4.4], [1.07, 3.29, -3.8], [1.25, 3.29, -3.61], [1.9, 3.29, -3.6], [2.9, 3.29, -3.6], [3.16, 3.22, -3.58], [3.2, 2.95, -3.4], [3.2, 2.3, -2.2]] },
-};
+const DUCT = [[3.3, -.62, -3.9], [2.7, -.42, -4.55], [1.6, -.42, -4.66], [1.08, -.42, -5.2], [1.05, -.36, -6.5], [1.05, .3, -7.03], [1.05, 1.6, -7.05], [1.05, 2.9, -7.05], [1.05, 3.18, -7.02], [1.05, 3.28, -6.85], [1.05, 3.29, -6.2], [1.05, 3.29, -4.4], [1.07, 3.29, -3.8], [1.25, 3.29, -3.61], [1.9, 3.29, -3.6], [2.9, 3.29, -3.6], [3.16, 3.22, -3.58], [3.2, 2.95, -3.4], [3.2, 2.3, -2.2]];
+export const RIDES = { 'heating>living': { time: 8.5, path: DUCT }, 'heating>thermostat': { time: 8.5, path: DUCT } };
 /* Names that appear beside the equipment, and points you can pick on the house. d: label offset in pixels. */
 export const TAGS = {
   cooling: [{ t: 'AIR CONDITIONING', p: [7.55, 1.3, -2.9], d: [-60, -130], main: 1 }, { t: 'Fan', p: [7.62, 1.28, -2.35], d: [120, -76] }, { t: 'Condenser Coil', p: [8.08, .72, -2.1], d: [96, 20] }, { t: 'Refrigerant Lines', p: [6.3, .42, -2.33], d: [-70, 74] }],
@@ -46,7 +47,7 @@ export const TAGS = {
   ducts: [{ t: 'AIR DUCT SYSTEM', p: [1.05, 4.7, -7.05], d: [-250, -190], main: 1 }],
   filter: [{ t: 'INDOOR AIR QUALITY', p: [.9, 1.38, -5.5], d: [-60, -110], main: 1 }, { t: 'Air Filter', p: [1.12, .62, -5.9], d: [-130, 60] }, { t: 'Return Vent', p: [1.3, 1.0, -5.95], d: [120, 30] }],
   thermostat: [{ t: 'SMART THERMOSTAT', p: [.8, 1.95, -4.35], d: [-90, -120], main: 1 }],
-  ventilation: [{ t: 'VENTILATION', p: [4.5, 7.1, -2.0], d: [-120, -96], main: 1 }, { t: 'Fresh Air', p: [5.6, 7.0, -2.0], d: [30, -110] }, { t: 'Ceiling Vent', p: [3.2, 6.04, -3.3], d: [110, 64] }, { t: 'Exhaust', p: [.05, 7.9, -.42], d: [-60, -70] }],
+  ventilation: [{ t: 'VENTILATION', p: [4.5, 7.1, -2.0], d: [-120, -96], main: 1 }, { t: 'Fresh Air', p: [6.3, 7.0, -2.0], d: [30, -110] }, { t: 'Ceiling Vent', p: [3.2, 6.04, -3.3], d: [110, 64] }, { t: 'Exhaust', p: [.05, 7.9, -.42], d: [-60, -70] }],
   install: [{ t: 'HVAC INSTALLATION', p: [3.3, -.9, -4.4], d: [-330, 120], main: 1 }],
   repair: [{ t: 'HVAC REPAIR', p: [7.55, 2.75, -2.5], d: [-150, -40], main: 1 }, { t: 'Fan Motor', p: [7.62, 2.2, -2.45], d: [130, -30] }, { t: 'Condenser Coil', p: [8.0, 1.2, -2.1], d: [120, 0] }, { t: 'Compressor', p: [7.7, .45, -2.55], d: [150, 50] }],
   maintenance: [{ t: 'MAINTENANCE', p: [3.2, -1.05, -4.25], d: [-190, -30], main: 1 }, { t: 'Air Filter', p: [2.93, -2.05, -3.9], d: [-120, 70] }, { t: 'Blower', p: [3.3, -2.27, -4.4], d: [150, 30] }],
@@ -54,7 +55,7 @@ export const TAGS = {
   ...Object.fromEntries([['living', 'Living Room', [3.2, 3.05, -3.6]], ['kitchen', 'Kitchen', [-3.55, 3.05, -2.5]], ['bedroom', 'Bedroom', [3.2, 6.0, -3.3]], ['bathroom', 'Bathroom', [-.65, 6.0, -2.6]], ['basement', 'Basement', [-3.1, -.18, -3.5]], ['attic', 'Attic', [0, 6.8, -5.1]]].map(([k, t, p]) => [k, [{ t, p, d: [90, -26] }]])),
 };
 export const SPOTS = {
-  exterior: [['cooling', [7.55, 1.4, -2.5]], ['ventilation', [5.9, 7.05, -2.0]]],
+  exterior: [['cooling', [7.55, 1.4, -2.5]], ['ventilation', [6.5, 7.05, -2.0]]],
   home: [['cooling', [7.55, 1.4, -2.5]]],
   interior: [['cooling', [7.55, 1.4, -2.5]], ['heating', [3.3, -1.3, -4.3]], ['ducts', [1.05, 6.8, -5.1]], ['filter', [.9, 1.0, -5.55]], ['thermostat', [.8, 1.88, -4.35]], ['ventilation', [4.5, 6.9, -1.9]], ['water', [4.9, -1.6, -6.0]], ['living', [3.4, 1.1, -3.4]], ['kitchen', [-3.6, 1.2, -4.0]], ['bedroom', [3.4, 4.4, -4]], ['bathroom', [-.7, 4.4, -3]], ['basement', [-3.2, -1.6, -3.6]]],
 };

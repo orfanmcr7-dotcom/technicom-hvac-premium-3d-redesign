@@ -1,1 +1,1 @@
-{"name":"technicom-site","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"@fontsource-variable/archivo":"^5.3.1","three":"^0.188.0"},"devDependencies":{"vite":"^8.4.6"}}
+{"name":"technicom-site","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"@fontsource-variable/archivo":"^5.3.1","@fontsource-variable/bodoni-moda":"^5.3.1","three":"^0.188.0"},"devDependencies":{"vite":"^8.4.6"}}
