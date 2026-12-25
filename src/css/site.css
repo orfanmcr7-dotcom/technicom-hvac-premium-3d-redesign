@@ -70,7 +70,7 @@ h1, h2, h3 { font-weight: 560; font-stretch: 112%; letter-spacing: -.03em; line-
 .spot i::before { content: ''; position: absolute; inset: 1rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .3rem rgb(74 157 255 / .4), 0 0 1.2rem .3rem rgb(20 112 232 / .7); transition: transform .4s var(--out); }
 .spot-room i::before { inset: 1.125rem; background: var(--mist); box-shadow: 0 0 0 .2rem rgb(200 220 255 / .22); }
 .spot span { position: absolute; left: 1.1rem; top: 0; translate: 0 -50%; padding: .3rem .6rem; white-space: nowrap; font: 550 .8125rem/1.2 Archivo, sans-serif; border-radius: 7px; background: var(--glass-2); border: 1px solid var(--line); transition: opacity .3s, transform .4s var(--out); }
-.spot.flip span { left: auto; right: 1.1rem; }
+.spot.flip span { left: auto; right: 1.1rem; } .spot.mute:not(:hover) span { opacity: 0; }
 .spot-room span, .has-sheet .spot span { opacity: 0; transform: translateX(-.4rem); }
 .spot:hover { z-index: 2; } .spot:hover span { opacity: 1; transform: none; } .spot:hover i::before { transform: scale(1.35); }
 
