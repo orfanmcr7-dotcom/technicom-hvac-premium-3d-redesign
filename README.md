@@ -34,14 +34,15 @@ The root `.html` files are empty stubs filled in by the plugin in `vite.config.j
 
 ## Changing the house
 
-The house is modelled and lit in `art/house.py` (Blender 4.5 as the `bpy` Python module, plus `scipy` and `pillow`):
+The house is modelled and lit in `art/house.py`, the cars in `art/car.py` (Blender 4.5 as the `bpy` Python module, plus `scipy` and `pillow`):
 
 ```bash
-python art/house.py bake 2048 44
+python art/car.py export
+python art/house.py bake 2048 36
 ```
 
 ```bash
-for a in ext in1 in2 ground; do python art/denoise.py $a; done
+for a in ext in1 in2 in3 ground; do python art/denoise.py $a; done
 ```
 
 ```bash

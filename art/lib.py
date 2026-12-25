@@ -21,18 +21,20 @@ def mat(n,c,metal=0,rough=.5,emit=None,es=0,bump=0,scale=20,trans=0,alpha=1,rv=0
             r=t.nodes.new('ShaderNodeMapRange');r.inputs['From Min'].default_value=.22;r.inputs['From Max'].default_value=.78;r.inputs['To Min'].default_value=max(.14,rough-rv);r.inputs['To Max'].default_value=min(1,rough+rv)
             t.links.new(y.outputs['Fac'],r.inputs['Value']);t.links.new(r.outputs['Result'],b.inputs['Roughness'])
     return m
+def fast(name,v,f,m,smooth=None):
+    """an object straight from its corners: much quicker than Blender's own add commands when there are thousands"""
+    me=bpy.data.meshes.new(name);me.from_pydata(v,[],f);me.materials.append(m)
+    if smooth:me.polygons.foreach_set('use_smooth',[smooth(len(p)) for p in f])
+    o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o);return o
 def box(x,y,z,w,d,h,m,bev=0,rot=0):
     """centre x,y; base z; size w,d,h"""
-    bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z+h/2),rotation=(0,0,rot));o=bpy.context.object;o.scale=(w,d,h)
-    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(m)
+    a,b,c=w/2,d/2,h/2;o=fast('box',[(i*a,j*b,k*c) for i in(-1,1) for j in(-1,1) for k in(-1,1)],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m);o.location=(x,y,z+h/2);o.rotation_euler=(0,0,rot)
     if bev:
         b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=2
     return o
 def cyl(p,r,l,m,axis='z',v=48):
-    rot={'z':(0,0,0),'x':(0,math.pi/2,0),'y':(math.pi/2,0,0)}[axis]
-    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=l,location=p,rotation=rot,vertices=v);o=bpy.context.object;o.data.materials.append(m)
-    for f in o.data.polygons:f.use_smooth=len(f.vertices)==4
-    return o
+    t=[2*math.pi*i/v for i in range(v)];V=[(r*math.sin(a),r*math.cos(a),z) for z in(-l/2,l/2) for a in t];o=fast('cyl',V,[tuple(range(v)),tuple(range(2*v-1,v-1,-1))]+[(i,v+i,v+(i+1)%v,(i+1)%v) for i in range(v)],m,lambda n:n==4)
+    o.location=p;o.rotation_euler={'z':(0,0,0),'x':(0,math.pi/2,0),'y':(math.pi/2,0,0)}[axis];return o
 def area(p,to,w,h,e,c=(1,1,1),spread=180):
     l=bpy.data.lights.new('a','AREA');l.shape='RECTANGLE';l.size=w;l.size_y=h;l.energy=e;l.color=c;l.spread=math.radians(spread)
     o=bpy.data.objects.new('a',l);bpy.context.collection.objects.link(o);o.location=p;look(o,to);o.visible_camera=False;o.visible_transmission=False;return o

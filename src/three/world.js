@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createHouse } from './house.js';
 import { createYard } from './yard.js';
+import { createCars } from './cars.js';
 import { createSystem, at } from './system.js';
 import { VIEWS, LINKS, RIDES } from './views.js';
 
@@ -12,7 +13,7 @@ export const quality = () => {
 /* long softboxes in a dark room: what the metal reflects */
 function studio(renderer) {
   const s = new THREE.Scene(); s.background = new THREE.Color(.012, .02, .036); const lamp = (c, i, w, h, p) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); l.position.set(...p); l.lookAt(0, 0, 0); s.add(l); };
-  lamp(0xfff4e4, 5, 9, 1.6, [0, 8, 2]); lamp(0xdcebff, 3.4, 1.6, 8, [-9, 3, 4]); lamp(0x4f90ff, 3.4, 2, 9, [9, 3, -4]); lamp(0xffd9ae, 1.5, 6, 3, [5, 1, 9]);
+  lamp(0xfffaf2, 5, 9, 1.6, [0, 8, 2]); lamp(0xdcebff, 3.4, 1.6, 8, [-9, 3, 4]); lamp(0xa9c4f5, 3.2, 2, 9, [9, 3, -4]); lamp(0xfff0dd, 1.5, 6, 3, [5, 1, 9]);
   const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .03).texture; p.dispose(); return t;
 }
 const QUAD = 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -39,14 +40,16 @@ function lens(renderer) {
 
 export async function createWorld(canvas, { base, calm = false, progress, tooSlow, failed } = {}) {
   const q = quality(), renderer = new THREE.WebGLRenderer({ canvas, antialias: q.lite, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18; renderer.setClearColor(0x05080f, 1); renderer.debug.onShaderError = (g, p) => { console.warn('A graphics program was rejected.', g.getProgramInfoLog(p)); failed?.(); };
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .05, 220), house = await createHouse(base, q.small, progress), yard = createYard(house, q.lite), sys = createSystem(q.lite); scene.environment = studio(renderer); scene.environmentIntensity = .75; scene.add(yard.root, house.root, sys.root); sys.root.updateMatrixWorld(true);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .05, 220), house = await createHouse(base, q.small, progress), yard = createYard(house, q.lite), cars = createCars(house), sys = createSystem(q.lite); scene.environment = studio(renderer); scene.environmentIntensity = .75; scene.add(yard.root, house.root, cars.root, sys.root); sys.root.updateMatrixWorld(true);
   const fx = q.lite ? null : lens(renderer), S = house.shared;
-  /* one reflection of the living room serves every polished surface indoors */
-  { const rt = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 60, rt), blank = new THREE.WebGLCubeRenderTarget(2); S.uRoom.value = blank.texture; cc.position.set(3.0, 1.75, -3.4); S.uBubble.value = 0; sys.root.visible = false; yard.root.visible = false; const e = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; cc.update(renderer, scene); renderer.toneMapping = e; sys.root.visible = yard.root.visible = true; S.uRoom.value = rt.texture; }
+  /* three reflections, each taken once: the living room for polished surfaces indoors, the lit house for the forecourt, the pool and the cars outside, the hall of lights for the cars inside */
+  { const blank = new THREE.WebGLCubeRenderTarget(2), tone = renderer.toneMapping, shot = (n, p) => { const rt = new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.1, 200, rt); cc.position.set(...p); cc.update(renderer, scene); return rt.texture; };
+    S.uRoom.value = S.uCourt.value = S.uHall.value = blank.texture; S.uBubble.value = 0; renderer.toneMapping = THREE.NoToneMapping; sys.root.visible = yard.root.visible = cars.root.visible = false; const room = shot(128, [3.0, 1.75, -3.4]), hall = shot(q.lite ? 128 : 256, [-11, 1.45, -4.9]); S.uRoom.value = room; yard.root.visible = true; const court = shot(q.lite ? 256 : 512, [-9, 1.3, 7]);
+    S.uHall.value = hall; S.uCourt.value = court; renderer.toneMapping = tone; sys.root.visible = cars.root.visible = true; }
 
   /* ---- camera: an orbit you can hold, joined by flights between places ---- */
   const free = { l: 0, r: 0, t: 0, b: 0 }, frame = { w: 1, h: 1, tall: false }, cur = { t: new THREE.Vector3(), az: 0, el: 0, r: 20, fov: 32, sx: 0, sy: 0 }, user = { az: 0, el: 0, z: 1, vaz: 0, vel: 0, idle: 9 }, sway = { x: 0, y: 0, tx: 0, ty: 0 };
-  const st = { cut: 0, right: 0, back: 0, left: 0, night: 0, ghost: 0, sky: 1, out: 1, f1: 1, f2: 1, bs: 1, at: 1, focus: 0, amb: 1 }, goal = { ...st }; let view = null, name = '', flight = null, clock = 0, since = 0, on = {}, listeners = new Set(), power = calm ? 1 : 0;
+  const st = { cut: 0, right: 0, back: 0, left: 0, wing: 0, top: 0, night: 0, ghost: 0, sky: 1, out: 1, f1: 1, f2: 1, bs: 1, at: 1, focus: 0, amb: 1 }, goal = { ...st }; let view = null, name = '', flight = null, clock = 0, since = 0, on = {}, listeners = new Set(), power = calm ? 1 : 0;
   const P = new THREE.Vector3(), T = new THREE.Vector3(), tmp = new THREE.Vector3();
   /* how far out the camera may go in one direction: a rounded box keeps it clear of the walls all the way round */
   const reach = (t, b, az, r) => { const x = Math.sin(az), z = Math.cos(az), k = (d, s) => (s > 1e-4 ? (s / Math.max(d, .05)) ** 5 : 0); return (k(b[1] - t.x, x) + k(t.x - b[0], -x) + k(b[3] - t.z, z) + k(t.z - b[2], -z) + (1 / r) ** 5) ** -.2; };
@@ -64,12 +67,12 @@ export async function createWorld(canvas, { base, calm = false, progress, tooSlo
   };
   /* the subject sits in the middle of whatever the panels leave free, and backs off when that space is narrow */
   const resolve = (k) => {
-    const v = VIEWS[k], W = Math.max(120, frame.w - free.l - free.r), H = Math.max(120, frame.h - free.t - free.b), k1 = Math.max(.92, frame.h / W, .82 * frame.h / H);
+    const v = frame.tall && VIEWS[k].tall ? { ...VIEWS[k], ...VIEWS[k].tall } : VIEWS[k], W = Math.max(120, frame.w - free.l - free.r), H = Math.max(120, frame.h - free.t - free.b), k1 = Math.max(.92, frame.h / W, .82 * frame.h / H);
     const lens = (f, p) => 2 * Math.atan(Math.tan(f * D / 2) * Math.pow(k1, p)) / D, half = (n) => { const b = VIEWS[n]; return { t: new THREE.Vector3(...b.t), el: b.el * D, r: b.r, fov: Math.min(80, lens(b.fov, .42)), box: b.box, lift: b.lift, dolly: b.dolly, wide: 84 }; };
     return { t: new THREE.Vector3(...v.t), az: v.az * D, el: v.el * D, home: v.az * D, el0: v.el * D, box: v.box, lift: v.lift, dolly: v.dolly, wide: v.room ? 84 : 66, pan: v.pan && half(v.pan), r: v.room ? v.r : v.r * Math.pow(k1, v.fit ?? .5), fov: v.room ? Math.min(80, lens(v.fov, .42)) : v.fov || 30, sx: (free.l - free.r) / 2 / frame.w * (v.lean ?? 1), sy: (free.b - free.t) / 2 / frame.h };
   };
   let carry = false; // warm air followed from the furnace into the room
-  const set = (k) => { carry = !!RIDES[`${name}>${k}`]; view = VIEWS[k]; name = k; since = 0; Object.assign(goal, { cut: 0, right: 0, back: 0, left: 0, night: 0, ghost: 0, sky: 1, out: 1, f1: 1, f2: 1, bs: 1, at: 1, focus: 0, amb: 1 }, view.state); listeners.forEach((f) => f(k)); };
+  const set = (k) => { carry = !!RIDES[`${name}>${k}`]; view = VIEWS[k]; name = k; since = 0; Object.assign(goal, { cut: 0, right: 0, back: 0, left: 0, wing: 0, top: 0, night: 0, ghost: 0, sky: 1, out: 1, f1: 1, f2: 1, bs: 1, at: 1, focus: 0, amb: 1 }, view.state); listeners.forEach((f) => f(k)); };
   const path = new THREE.Vector3(), gaze = new THREE.Vector3(), push = { on: false, p: new THREE.Vector3(), t: new THREE.Vector3() }; let rest = 0, swing = 0, lap = null, turned = 0; // lap: one automatic turn all the way round; idle drift starts from standstill each time the camera lands
   const endLap = (whole) => { if (!lap) return; const l = lap; lap = null; if (!whole) user.az += l.a; l.done(whole); };
   /* all the way round once, back to where it began */
@@ -122,7 +125,7 @@ export async function createWorld(canvas, { base, calm = false, progress, tooSlo
   }
   function draw(dt, show = true) {
     clock += dt; since += dt; if (!calm) air += dt; if (!view) return; power = Math.min(1, power + dt * .45);
-    for (const k in st) if (goal[k] !== undefined) st[k] = damp(st[k], goal[k], k === 'cut' ? 1.7 : 2.4, dt); for (const k of ['cut', 'right', 'back', 'left']) if (Math.abs(st[k] - goal[k]) < .004) st[k] = goal[k];
+    for (const k in st) if (goal[k] !== undefined) st[k] = damp(st[k], goal[k], k === 'cut' || k === 'wing' ? 1.7 : 2.4, dt); for (const k of ['cut', 'right', 'back', 'left', 'wing', 'top']) if (Math.abs(st[k] - goal[k]) < .004) st[k] = goal[k];
     const v = view, up = v.up || [-14, 34]; let fov = cur.fov;
     if (flight) {
       flight.t = clamp(flight.t + dt / flight.T, 0, 1); const e = clamp(flight.ride ? mix(flight.t, ease(flight.t), .6) : ease(flight.t), 0, 1), n = flight.c.points.length - 1; flight.c.getPointAt(e, P); if (flight.ride) { flight.c.getPointAt(Math.min(1, e + .06), T); if (e < .1) T.lerp(flight.ta, 1 - ease(e / .1)); if (e > .74) T.lerp(flight.b.t, ease(clamp((e - .74) / .12, 0, 1))); } else { let l = e * flight.all, i = 1; while (i < flight.cuts.length - 1 && flight.cuts[i] < l) i++; const u = (i - 1 + (l - flight.cuts[i - 1]) / Math.max(1e-5, flight.cuts[i] - flight.cuts[i - 1])) / (flight.cuts.length - 1); flight.d.getPoint(clamp(n > 1 ? u : e, 0, 1), T); } if (push.on) { const k = flight.t * flight.T * (1 - flight.t) ** 6; P.addScaledVector(push.go, k); T.addScaledVector(push.gt, k); } if (flight.t > dt / flight.T * 1.5) { push.p.subVectors(P, path).divideScalar(Math.max(dt, 1e-3)); push.t.subVectors(T, gaze).divideScalar(Math.max(dt, 1e-3)); } path.copy(P); gaze.copy(T); fov = mix(flight.fa.fov, flight.bf, e); if (flight.ride) fov = mix(fov, 78, Math.sin(Math.PI * e) ** .4); const w = resolve(name); cur.sx = mix(flight.fa.sx, w.sx, e); cur.sy = mix(flight.fa.sy, w.sy, e);
@@ -138,12 +141,12 @@ export async function createWorld(canvas, { base, calm = false, progress, tooSlo
       fov = spot({ ...cur, az: cur.az + user.az + swing + (lap ? lap.a : 0), el: cur.el + user.el, r: near ? cur.r : cur.r * user.z }, P, T); if (near) fov = clamp(fov * user.z ** .8, 14, 92); gaze.copy(T);
     }
     /* walls: a whole-house view opens every side that faces the camera; on the way into a room the front closes behind it */
-    { const x = P.x, z = P.z + 3.8, l = Math.hypot(x, z) || 1, f = (d, was) => (d / l > (was ? .2 : .3) ? 1 : 0); if (v.open) { goal.cut = f(z, goal.cut); goal.right = f(x, goal.right); goal.back = f(-z, goal.back); goal.left = f(-x, goal.left); } else { goal.right = goal.back = goal.left = 0; if (v.in) goal.cut = flight?.out && !(flight.t > .5 && P.z < .2) ? 1 : 0; } }
+    { const x = P.x, z = P.z + 3.8, l = Math.hypot(x, z) || 1, f = (d, was) => (d / l > (was ? .2 : .3) ? 1 : 0); if (v.open) { goal.cut = f(z, goal.cut); goal.right = f(x, goal.right); goal.back = f(-z, goal.back); goal.left = f(-x, goal.left); goal.wing = -x / l > (goal.wing ? .76 : .84) ? 1 : 0; const up1 = (P.y - 3) / P.distanceTo(T); goal.top = up1 > (goal.top ? .36 : .44) ? 1 : 0; } else { goal.right = goal.back = goal.left = goal.wing = goal.top = 0; if (v.in) goal.cut = flight?.out && !(flight.t > .5 && P.z < .2) ? 1 : 0; } }
     sway.x = damp(sway.x, sway.tx, 2.5, dt); sway.y = damp(sway.y, sway.ty, 2.5, dt); if (!calm && !drag) { const r = P.distanceTo(T); tmp.copy(P).sub(T).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -sway.x * .035); tmp.y += sway.y * r * .02; P.copy(T).add(tmp); }
     if (!v.in && P.y < .35 && !flight) P.y = .35; const intro = 1 - power; if (intro > 0 && !calm) { tmp.copy(P).sub(T).applyAxisAngle(THREE.Object3D.DEFAULT_UP, intro * intro * -.7).multiplyScalar(1 + ease(intro) * .55); P.copy(T).add(tmp); }
     camera.position.copy(P); camera.lookAt(T); camera.fov = fov; camera.aspect = frame.w / frame.h; camera.setViewOffset(frame.w, frame.h, -cur.sx * frame.w, cur.sy * frame.h, frame.w, frame.h); camera.updateMatrixWorld();
-    S.uCut.value = st.cut; S.uSide.value.set(st.right, st.back, st.left); S.uNight.value = st.night; S.uTime.value = clock; S.uEye.value.copy(P); S.uBubble.value = damp(S.uBubble.value, flight ? (flight.ride ? .8 : Math.min(1.15, P.distanceTo(T) * .4)) : Math.min(.3, P.distanceTo(T) * .25), 5, dt); const on1 = clamp(power * 1.6 - .25, 0, 1), fl1 = (k, d) => { const t = clamp(on1 * 2.4 - d, 0, 1); return t < .5 && t > 0 ? .25 + .35 * (Math.sin(clock * 60) > .1) : t; };
-    Object.assign(house.mix, { sky: st.sky * (.45 + .55 * power), out: st.out * fl1(0, .1), f1: st.f1 * fl1(0, .55), f2: st.f2 * fl1(0, 1.0), bs: st.bs, at: st.at }); house.apply(); house.ghost(['f1', 'f2', 'bs', 'at', 'ext', 'front', 'f1f', 'f2f'], st.ghost); animate(dt); yard.tick();
+    S.uCut.value = st.cut; S.uSide.value.set(st.right, st.back, st.left); S.uWing.value = st.wing; S.uTop.value = st.top; S.uNight.value = st.night; S.uTime.value = clock; S.uEye.value.copy(P); S.uBubble.value = damp(S.uBubble.value, flight ? (flight.ride ? .8 : Math.min(1.15, P.distanceTo(T) * .4)) : Math.min(.3, P.distanceTo(T) * .25), 5, dt); const on1 = clamp(power * 1.6 - .25, 0, 1), fl1 = (k, d) => { const t = clamp(on1 * 2.4 - d, 0, 1); return t < .5 && t > 0 ? .25 + .35 * (Math.sin(clock * 60) > .1) : t; };
+    Object.assign(house.mix, { sky: st.sky * (.45 + .55 * power), out: st.out * fl1(0, .1), f1: st.f1 * fl1(0, .55), f2: st.f2 * fl1(0, 1.0), bs: st.bs, at: st.at }); house.apply(); house.ghost(house.groups, st.ghost); cars.ghost.value = st.ghost; cars.power.value = house.mix.out * (.4 + .6 * (house.mix.f1 + house.mix.f2) / 2); animate(dt); yard.tick();
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (jump) { last.copy(vp); jump = false; }
     if (!show) { /* time passes, nothing is drawn */ } else if (fx && !plain) { const u = fx.fin.uniforms; u.inv.value.copy(vp).invert(); u.prev.value.copy(last); u.time.value = clock % 97; u.blur.value = calm ? 0 : clamp(.5 * .0167 / Math.max(dt, .004), .1, .8); u.focus.value.set(P.distanceTo(T), st.focus); fx.render(scene, camera); } else { renderer.setRenderTarget(null); renderer.render(scene, camera); } last.copy(vp); listeners.forEach((f) => f.frame?.(dt));
   }
