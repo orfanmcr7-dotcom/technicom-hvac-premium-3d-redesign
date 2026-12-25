@@ -22,7 +22,8 @@ def links(root):
     for f in root.select('iframe[src]'):o.add(f['src'])
     return o
 BRIEF={'Air Conditioning','Heating','HVAC Installation','HVAC Repair','Maintenance','Ductwork','Indoor Air Quality','Ventilation','Thermostats','Water Heaters',
- 'Living Room','Kitchen','Bedroom','Bathroom','Basement','Attic','Exterior','Interior','CONTACT TECHNICOM','360°'}
+ 'Living Room','Kitchen','Bedroom','Bathroom','Basement','Attic','Exterior','Interior','CONTACT TECHNICOM','360°',
+ 'House','Services','Contact','Menu','Front','Front Door','Roof','Back','All Around','First Floor','Second Floor','Garage','Lounge','Dining Room'}
 flat=lambda s:re.sub(r'\s+',' ',s.replace('\u200d','').replace('\ufeff','').replace('\xa0',' ')).strip()
 corpus=' '.join(flat(BeautifulSoup(open(l.split()[1],encoding='utf8').read(),'html.parser').get_text(' ')) for l in open(src+'/map.txt'))
 added={}
@@ -33,7 +34,7 @@ for l in open(src+'/map.txt'):
     k='index' if 'technicomhvac' in k else k
     o=BeautifulSoup(open(f,encoding='utf8').read(),'html.parser');n=BeautifulSoup(open(f'{dist}/{k}.html',encoding='utf8').read(),'html.parser')
     lo=links(o.select_one('header'))|links(o.select_one('main'))|links(o.select_one('footer'));ln=links(n.body)
-    for e in n.select('[data-extra],.dock,.talk,.place'):
+    for e in n.select('[data-extra],.dock,.enter,.strip,.pick,.bar,.talk,.place'):
         for s in e.find_all(string=True):
             s=flat(s)
             if s and s not in BRIEF and s not in corpus:print('      NOT ORIGINAL:',s);bad+=1

@@ -56,10 +56,11 @@ function header(cur) {
     ${group('Markets', 'menu-markets')}
     <li${cur === '/about' ? ' class="is-current"' : ''}><a class="nav-link" href="./about"${here('/about')}>About Us</a></li>
     <li${cur === '/contact' ? ' class="is-current"' : ''}><a class="nav-link" href="./contact"${here('/contact')}>Contact</a></li>
+    <li class="nav-call" data-extra><a class="nav-link" href="tel:7034339445">(703)-433-9445</a></li>
     <li class="nav-social"><a class="nav-link" href="${FB}" target="_blank" rel="noopener" aria-label="Facebook">${fbIcon}</a></li>
   </ul></nav>
   <a class="talk" href="./contact" data-talk><span>CONTACT TECHNICOM</span></a>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open Menu" data-open="Open Menu" data-close="Close Menu"><i></i><i></i></button>
+  <button class="hush hush-top" type="button" data-hush aria-pressed="false" aria-label="Hide text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12S6.500 6.500 12 6.500 20.500 12 20.500 12 17.500 17.500 12 17.500 3.500 12 3.500 12zM12 14.600a2.600 2.600 0 1 0 0-5.200 2.600 2.600 0 0 0 0 5.200z"/></svg></button>
 </header>`;
 }
 /* Contact lines keep their original "> " markers. */
@@ -107,26 +108,41 @@ export const SERVICES = [
   { id: 'filter', name: 'Indoor Air Quality', list: () => [cite('Energy-efficient systems to improve'), cite('Thermostat replacement and air')], say: () => cite('Your air matters'), to: '/residential', d: 'M3 9h10.500a2.5 2.5 0 1 0-2.4-3.200M3 13h15a2.7 2.7 0 1 1-2.6 3.500M3 17h7.500a2 2 0 1 1-1.9 2.6' },
   { id: 'ventilation', name: 'Ventilation', list: () => under('hvac', 'Ventilation'), to: '/hvac', d: 'M12 13.500a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 10.500C9.5 8.5 9.3 3.8 12.3 3.500c3-.2 3.2 4 1 7.300M13.3 12.700c3.1-.9 7 1.7 5.8 4.4-1.3 2.7-4.9.5-6.5-3.200M10.8 13c-.7 3.1-4.9 5.3-6.6 2.9-1.7-2.5 2-4.4 6.3-3.8' },
   { id: 'thermostat', name: 'Thermostats', list: () => [cite('Thermostat and humidifier'), cite('Thermostat replacement and air'), cite('Controls & zoning')], to: '/hvac', d: 'M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 16.500a4.5 4.5 0 1 0-4.5-4.500M12 12l3-3' },
-  { id: 'water', name: 'Water Heaters', list: () => under('hvac', 'Water Heaters'), to: '/hvac', extra: true, d: '' },
+  { id: 'water', name: 'Water Heaters', list: () => under('hvac', 'Water Heaters'), to: '/hvac', extra: true, d: 'M12 3.500c3.100 3.700 5.700 6.600 5.700 10a5.700 5.700 0 0 1-11.400 0c0-3.400 2.600-6.300 5.700-10zM9.300 14.200a2.700 2.700 0 0 0 2.700 2.700' },
 ];
 const WIDE = { ducts: 1, install: 1 }; // the whole house is the picture: the words lie along the bottom
 const services = () => { const book = C.hvac.sections[0].find((n) => n.t === 'btn'), read = C.home.sections[2].find((n) => n.t === 'p' && n.runs[0][2]).runs[0][0];
-  return ORDER.map((k) => SERVICES.find((s) => s.id === k)).map((s) => scene(s.id, `<h2>${esc(s.name)}</h2><div class="say">${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="act">${btn(book)}${more(read, s.to, s.name)}</div>`, { id: s.id, lay: WIDE[s.id] ? 'wide' : 'side', name: s.name, extra: true })).join('\n'); };
+  return ORDER.map((k) => SERVICES.find((s) => s.id === k)).map((s) => scene(s.id, `<h2>${esc(s.name)}</h2><div class="say">${s.say ? `<p>${esc(s.say())}</p>` : ''}${s.list ? `<ul class="spec">${s.list().map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div><div class="act">${btn(book)}${more(read, s.to, s.name)}</div>`, { id: s.id, lay: WIDE[s.id] ? 'wide' : 'side', name: s.name, extra: true }) + (PAUSE[s.id] ? '\n' + scene(PAUSE[s.id], '', { lay: 'bare' }) : '')).join('\n'); };
+/* after a service the whole house comes back into view, from another side each time, and the next place can be picked there */
+const PAUSE = { cooling: 'front', thermostat: 'first', filter: 'roof', ventilation: 'second', repair: 'back', maintenance: 'under' };
 const ORDER = ['cooling', 'heating', 'thermostat', 'filter', 'ducts', 'ventilation', 'install', 'repair', 'maintenance', 'water'];
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-export const ROOMS = [['attic', 'Attic'], ['bathroom', 'Bathroom'], ['bedroom', 'Bedroom'], ['kitchen', 'Kitchen'], ['living', 'Living Room'], ['basement', 'Basement'], ['water', 'Water Heaters']];
-/* The house as a drawing: every room of it is a button. x, y, width, height in the drawing's own units. */
-const SPOT = { attic: [22, 52, 116, 27], bedroom: [100, 79, 38, 27], bathroom: [62, 79, 38, 27], kitchen: [22, 106, 46, 27], living: [68, 106, 70, 27], basement: [22, 133, 60, 27], water: [82, 133, 56, 27] };
-const PLAN = '<svg class="plan" viewBox="0 0 160 172" aria-hidden="true"><path class="ground" d="M0 133h22M138 133h22"/><path d="M34 22V9h9v10M117 19V9h9v13M44 17h72l24 24H20zM22 41v12M138 41v12M18 41h124v4H18zM22 45v115h116V45M22 79h116M22 106h116M22 133h116M62 79v27M100 79v27M68 106v27M82 133v27M146 124h10v9h-10zM151 126.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></svg>';
-const go = (k, t) => { const [x, y, w, h] = SPOT[k]; return `<li style="--x:${x};--y:${y};--w:${w};--h:${h}"><button type="button" data-go="${k}"><span>${esc(t)}</span></button></li>`; };
-const controls = () => `<div class="dock" data-dock>
-<div class="do"><button class="tour" type="button" data-tour aria-pressed="false" aria-label="Play">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="11.200" pathLength="1"/><path class="i-play" d="M9 7v10l8-5z"/><path class="i-pause" d="M8.500 7.500h2.400v9H8.500zM13.100 7.500h2.400v9h-2.400z"/></svg>'}</button><button class="spin" type="button" data-spin aria-label="Rotate 360°">${'<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="11.200" pathLength="1"/></svg>'}<b aria-hidden="true">360°</b></button><button class="hush" type="button" data-hush aria-pressed="false" aria-label="Hide text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12S6.500 6.500 12 6.500 20.500 12 20.500 12 17.500 17.500 12 17.500 3.500 12 3.500 12z"/><circle cx="12" cy="12" r="2.600"/></svg></button><button class="near" type="button" data-zoom=".82" aria-label="Zoom in">${svg('M12 6v12M6 12h12')}</button><button class="near" type="button" data-zoom="1.22" aria-label="Zoom out">${svg('M6 12h12')}</button><button class="open-plan" type="button" data-plan aria-expanded="false" aria-controls="plan" aria-label="Interior">${svg('M4 11 12 4.500 20 11M6 9.500V19.500h12V9.500M6 14.500h12M12 9.500v10')}</button></div></div>
-<nav class="map-nav" id="plan" aria-label="Interior" data-map><div class="house">${PLAN}<ul class="rooms">${ROOMS.map(([k, t]) => go(k, t)).join('')}</ul><button class="unit" type="button" data-go="cooling" aria-label="Air Conditioning"></button></div><p class="room-name" aria-hidden="true"></p><div class="modes" role="group"><button type="button" data-go="exterior" aria-pressed="false">Exterior</button><button type="button" data-go="interior" aria-pressed="false">Interior</button></div></nav>
-<nav class="rail" data-rail data-names="${esc(JSON.stringify(Object.fromEntries(SERVICES.map((s) => [s.id, s.name]))))}" hidden></nav>`;
+/* The chooser. The house stands in it as it is built: sides, attic, floors, basement; every level lists what can be seen there. */
+const SEE = { front: 'Front', door: 'Front Door', roof: 'Roof', back: 'Back', exterior: 'All Around', interior: 'Interior', top: 'Attic', second: 'Second Floor', first: 'First Floor', under: 'Basement', attic: 'Attic', bedroom: 'Bedroom', bathroom: 'Bathroom', lounge: 'Lounge', living: 'Living Room', kitchen: 'Kitchen', dining: 'Dining Room', garage: 'Garage', basement: 'Basement', ...Object.fromEntries(SERVICES.map((s) => [s.id, s.name])) };
+const LEVELS = [['front', 'Exterior', ['front', 'door', 'roof', 'back', 'exterior', 'cooling']], ['top', 'Attic', ['attic', 'ventilation']], ['second', 'Second Floor', ['bedroom', 'bathroom', 'lounge']], ['first', 'First Floor', ['living', 'kitchen', 'dining', 'garage', 'thermostat', 'filter']], ['under', 'Basement', ['basement', 'heating', 'water']]];
+const ICON = {
+  house: 'M4 11.500 12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5.500h4v5.500', services: 'M5 5.500h5v5H5zM14 5.500h5v5h-5zM5 14.500h5v5H5zM14 14.500h5v5h-5z', contact: 'M4.500 6.500h15v11h-15zM4.500 7.500l7.500 5.500 7.500-5.500', menu: 'M4.500 8h15M4.500 12h15M4.500 16h15', close: 'M7 7l10 10M17 7 7 17',
+  eye: 'M3.500 12S6.500 6.500 12 6.500 20.500 12 20.500 12 17.500 17.500 12 17.500 3.500 12 3.500 12zM12 14.600a2.600 2.600 0 1 0 0-5.200 2.600 2.600 0 0 0 0 5.200z',
+};
+const tour = '<button class="tour" type="button" data-tour aria-pressed="false" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="11.200" pathLength="1"/><path class="i-play" d="M9 7v10l8-5z"/><path class="i-pause" d="M8.500 7.500h2.400v9H8.500zM13.100 7.500h2.400v9h-2.400z"/></svg></button>';
+const spin = '<button class="spin" type="button" data-spin aria-label="Rotate 360°"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="11.200" pathLength="1"/></svg><b aria-hidden="true">360°</b></button>';
+const hush = `<button class="hush" type="button" data-hush aria-pressed="false" aria-label="Hide text">${svg(ICON.eye)}</button>`;
+const tile = (k) => `<li><button type="button" data-go="${k}"><img src="./img/house/t/${k}.webp" alt="" width="320" height="200" loading="lazy" decoding="async"><span>${esc(SEE[k])}</span></button></li>`;
+const chooser = () => `<section class="pick" id="pick" data-pick data-names="${esc(JSON.stringify(SEE))}" aria-label="House" inert>
+<div class="pick-top"><div class="tabs" role="group"><button type="button" data-tab="house" aria-pressed="true">House</button><button type="button" data-tab="services" aria-pressed="false">Services</button></div>${tour}<button class="shut" type="button" data-shut aria-label="Close">${svg(ICON.close)}</button></div>
+<div class="pick-house"><ul class="levels">${LEVELS.map(([k, t], i) => `<li><button type="button" data-level="${i}" data-view="${k}" aria-pressed="${!i}"><span>${esc(t)}</span></button></li>`).join('')}</ul>
+<div class="shelves">${LEVELS.map(([, , list], i) => `<ul class="tiles${i ? '' : ' is-on'}" data-shelf="${i}">${list.map(tile).join('')}</ul>`).join('')}</div></div>
+<ul class="pick-services">${ORDER.map((k) => SERVICES.find((s) => s.id === k)).map((s) => `<li><button type="button" data-go="${s.id}">${svg(s.d)}<span>${esc(s.name)}</span></button></li>`).join('')}</ul></section>`;
+const controls = () => `<div class="dock" data-dock><div class="do">${tour}${spin}${hush}<button class="near" type="button" data-zoom=".82" aria-label="Zoom in">${svg('M12 6v12M6 12h12')}</button><button class="near" type="button" data-zoom="1.22" aria-label="Zoom out">${svg('M6 12h12')}</button></div></div>
+<button class="enter" type="button" data-open="house" aria-expanded="false" aria-controls="pick">${svg(ICON.house)}<span>House</span></button>
+<div class="strip" data-strip aria-label="House" role="group"></div>
+${chooser()}
+<nav class="rail" data-rail data-names="${esc(JSON.stringify(Object.fromEntries(SERVICES.map((s) => [s.id, s.name]))))}" hidden></nav>
+<div class="bar"><button type="button" data-open="house" aria-expanded="false" aria-controls="pick">${svg(ICON.house)}<span>House</span></button><button type="button" data-open="services" aria-expanded="false" aria-controls="pick">${svg(ICON.services)}<span>Services</span></button>${spin}<a href="./contact">${svg(ICON.contact)}<span>Contact</span></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open Menu" data-open-label="Open Menu" data-close-label="Close Menu">${svg(ICON.menu)}${svg(ICON.close)}<span aria-hidden="true">Menu</span></button></div>`;
 
 /* ---------- home ---------- */
 /* an index of pages: large names, and beside them the part of the house each one is about */
-const LOOK = { '/hvac': 'interior', '/refrigeration': 'fridge', '/maintenance': 'maintenance', '/commercial': 'exterior', '/residential': 'living', '/new-construction': 'install', '/food-beverage': 'kitchen' };
+const LOOK = { '/hvac': 'interior', '/refrigeration': 'fridge', '/maintenance': 'maintenance', '/commercial': 'front', '/residential': 'living', '/new-construction': 'install', '/food-beverage': 'kitchen' };
 const index = (id, h, items) => `<section class="index paper"${id ? ` id="${id}"` : ''} data-paper><div class="wrap"><h2 class="big">${esc(h)}</h2><ul class="rows">${items.map((m, i) => `<li${i ? '' : ' class="is-on"'} data-row><div class="row-text"><h3>${esc(m.title)}</h3>${m.desc ? `<p>${esc(m.desc)}</p>` : ''}</div>${more(m.link[0], m.link[2], m.title)}<div class="row-img"><img src="./img/house/${LOOK[m.link[2]]}.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"></div></li>`).join('')}</ul></div></section>`;
 function home() {
   const [hero, claims, svc, years, who] = C.home.sections;

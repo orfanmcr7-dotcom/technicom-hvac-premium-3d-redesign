@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { box, cyl, ring, pipe, instances, fan, createMaterials } from './kit.js';
+import { box, cyl, ring, pipe, instances, fan, fuse, createMaterials } from './kit.js';
 import { serviceUnit } from './models.js';
 
 /* Everything Technicom works on, placed inside the house. House plans are drawn (x, back, up); at() converts. */
@@ -39,6 +39,7 @@ function furnace(m) {
   for (const s of [-1, 1]) { const c = new THREE.Group(), f = []; for (let i = 0; i < 44; i++) f.push([0, 0, -.33 + i * .0153]); c.add(instances(new THREE.BoxGeometry(.05, .43, .003), m.fin, f)); for (let i = 0; i < 6; i++) c.add(pipe([[0, -.18 + i * .072, .36], [0, -.18 + i * .072, -.34]], .009, m.copper)); for (let i = 0; i < 5; i++) { const u = new THREE.Mesh(new THREE.TorusGeometry(.036, .009, 8, 16, Math.PI), m.copper); u.position.set(0, -.144 + i * .072, .36); u.rotation.set(0, Math.PI / 2, Math.PI / 2); c.add(u); } c.position.set(s * .125, cy + .26, 0); c.rotation.z = s * .42; g.add(c); }
   /* filter slot at the return */
   const filter = new THREE.Group(), pl = new THREE.PlaneGeometry(.05, .5), pleats = []; for (let i = 0; i < 26; i++) pleats.push([0, 0, -.32 + i * .0256, 0, (i % 2 ? 1 : -1) * .5, 0]); filter.add(instances(pl, m.media, pleats)); for (const y of [-.26, .26]) filter.add(box(.06, .02, .7, m.panelDark, 0, y, 0, .002)); for (const z of [-.34, .34]) filter.add(box(.06, .54, .02, m.panelDark, 0, 0, z, .002)); filter.position.set(-W / 2 - .06, .31, 0); g.add(filter, box(.12, .025, .78, m.steel, -W / 2 - .06, .02, 0), box(.12, .025, .78, m.steel, -W / 2 - .06, .6, 0));
+  fuse(wheel); fuse(filter); fuse(g, [wheel, filter, ...flames]);
   return { group: g, filter, tick: (dt, heat, run) => { wheel.rotation.z -= dt * 9 * run; m.hot.emissiveIntensity = heat * 1.5; flames.forEach((f, i) => { f.visible = heat > .02; f.scale.set(1, (.85 + .15 * Math.sin(performance.now() * .021 + i * 2)) * heat, 1); }); } };
 }
 
@@ -129,6 +130,8 @@ export function createSystem(small) {
   const th = thermostat(); th.group.position.set(...at(.762, 4.35, 1.88)); th.group.rotation.y = Math.PI / 2; root.add(th.group);
 
   kit.ac.range.value.set(.1, 1.45); kit.heat.range.value.set(-2.55, -.7); kit.water.range.value.set(-2.55, -.9); kit.vent.range.value.set(6.5, 7.2); kit.filter.range.value.set(.5, 1.4);
+
+  fuse(ac.group, [unit.group]); fuse(he.group, [fur.group]); fuse(wh.group); fuse(ve.group); fuse(grille); fuse(media);
 
   /* flow */
   const near = (r) => () => r, P = [], path = (id, pts, o = {}) => P.push({ id, curve: route(pts, o.bend || .2), radius: o.radius || near(.07), ...o });

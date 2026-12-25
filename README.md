@@ -1,6 +1,6 @@
 # Technicom HVAC website
 
-The website is a walk through a live 3D mansion. Scrolling flies the camera up the drive to the front door, opens the house and stops at every service; the company's own words sit beside the picture. Visitors can also turn the house, step into any room and take a full 360° look. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
+The website is a walk through a live 3D mansion. It opens far back with the whole house in view, glides to the front door, the doors swing open and a menu comes up to pick any side, floor or room. Scrolling visits every service in turn, with the company's own words beside the picture and the whole house in between. Every place can be turned a full 360°. Built with Three.js and plain HTML, CSS and JavaScript (Vite).
 
 ## Run it
 
@@ -53,26 +53,30 @@ python art/fill.py
 python art/install.py
 ```
 
-`fill.py` gives light to pieces too small to be baked. `install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures with `scripts/capture-stills.cjs`.
+`fill.py` gives light to pieces too small to be baked. `install.py` copies the results into `public/house/` and `src/three/`. Then refresh the still pictures and the small ones in the menu with `scripts/capture-stills.cjs`.
 
 ## The walk
 
 - `scene()` in `src/site/render.js` makes one stop: a camera position from `views.js`, a layout (`side`, `wide` or `bare`) and the words. Scrolling between two stops moves the camera along the flight between them.
-- The first screen follows `ARRIVE` in `src/three/views.js`, from the end of the pool to the front door.
+- The first screen follows `ARRIVE` in `src/three/views.js` (`ARRIVE_TALL` on phones), from outside the gates to the open front door. On a first visit `arrive()` in `src/js/main.js` plays it by itself and then opens the menu; its two timings are `HOLD` and `GO`. A tap hurries it, a scroll takes over from it.
+- `PAUSE` in `render.js` says which view of the whole house follows a service.
+- `span` in `views.js` is how many metres must fit across the screen, so the whole house is seen on every shape of screen; `tall` holds what is different on an upright phone.
 - `turn` in `views.js` is the number of seconds a full turn takes at that place; `box` is the space the camera must stay inside. Leave `turn` out for a place that should not turn by itself.
 - `open` makes the outside walls that face the camera dissolve, so the whole house can be seen into from every side.
 
 ## Controls
 
 - Bottom left: play or stop the automatic tour, one full 360° turn, and the eye, which clears every word from the picture until it is pressed again.
-- Bottom right: a drawing of the house. Point at it (tap on a phone) and press a room to go there.
+- Bottom right: House, the menu. Its left side is the house from attic to basement; its right side shows pictures of the places on that level (`LEVELS` in `render.js`). The second tab lists the services.
+- Phones have one bar at the bottom instead: House, Services, a 360° turn, Contact and Menu (every page at once).
+- Under a view of the whole house: a row of the same places, and dots with names on the house itself (`SPOTS` in `views.js`).
 - Right edge on wide screens: the list of stops.
 - Turning the house also clears the words. A tap, Escape or scrolling on brings them back.
 
 ## When 3D is not available
 
 - No WebGL 2, or a device too slow even at reduced quality: the same interface runs over still pictures.
-- Reduced motion turned on: no unattended tour, no drifting camera, cuts instead of flights.
+- Reduced motion turned on: no unattended tour, no drifting camera, cuts instead of flights; the opening goes straight to the open door.
 - While the 3D loads, the still picture is already there.
 - The graphics chip fails, draws nothing or runs out of memory: still pictures take over.
 - The browser is too old for the main script, or scripts are off: each page reads as a normal document.

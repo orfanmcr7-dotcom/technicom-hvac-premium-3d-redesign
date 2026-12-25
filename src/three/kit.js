@@ -121,3 +121,22 @@ export function guard(R, m, rings = 11) {
   }
   return g;
 }
+
+/* Everything under a group that never moves on its own becomes one mesh per material. keep: what does move, and stays as it is. */
+export function fuse(root, keep = []) {
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), sets = new Map(), gone = [], M = new THREE.Matrix4(), I = new THREE.Matrix4(), P = new THREE.Vector3(), N = new THREE.Matrix3();
+  const visit = (o) => { for (const c of o.children) { if (keep.includes(c)) continue; if (c.isMesh && !c.geometry.isInstancedBufferGeometry) { const k = c.material; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(c); gone.push(c); } visit(c); } }; visit(root);
+  for (const [mat, list] of sets) {
+    const pos = [], nor = [], uv = [], ix = [];
+    for (const o of list) {
+      const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, times = o.isInstancedMesh ? o.count : 1;
+      for (let t = 0; t < times; t++) {
+        M.multiplyMatrices(inv, o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(t, I); M.multiply(I); } N.getNormalMatrix(M); const at = pos.length / 3, flip = M.determinant() < 0;
+        for (let i = 0; i < p.count; i++) { P.fromBufferAttribute(p, i).applyMatrix4(M); pos.push(P.x, P.y, P.z); P.fromBufferAttribute(n, i).applyMatrix3(N).normalize(); nor.push(P.x, P.y, P.z); uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); }
+        const count = g.index ? g.index.count : p.count, v = (i) => at + (g.index ? g.index.getX(i) : i); for (let i = 0; i < count; i += 3) ix.push(v(i), v(i + (flip ? 2 : 1)), v(i + (flip ? 1 : 2)));
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.renderOrder = list[0].renderOrder; root.add(m);
+  }
+  const used = new Set(); for (const o of gone) { o.removeFromParent(); used.add(o.geometry); } used.forEach((g) => g.dispose()); return root;
+}

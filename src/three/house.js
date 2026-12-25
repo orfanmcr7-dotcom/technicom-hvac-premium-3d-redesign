@@ -14,7 +14,7 @@ export const COURT = [0, 1.4, 9.5];
 
 /* name: [albedo, pattern, reflectance at normal incidence, blur of the reflection] */
 const SURFACE = {
-  stucco: [[.80, .80, .80], 16, 0, 0], stone: [[.80, .80, .795], 22, 0, 0], rust: [[.77, .77, .765], 23, 0, 0], flute: [[.82, .82, .815], 24, 0, 0], dent: [[.80, .80, .795], 25, 0, 0], balu: [[.80, .80, .795], 26, 0, 0], slate: [[.040, .042, .047], 27, .03, 3], trim: [[.82, .82, .82], 0, 0, 0], marble: [[.030, .030, .032], 17, .045, 2], slat: [[.030, .030, .032], 1, .02, 3], metal: [[.022, .022, .024], 0, .04, 3], podium: [[.60, .60, .60], 19, .03, 3], soffit: [[.030, .030, .032], 0, .02, 3], roof: [[.05, .05, .052], 9, 0, 0],
+  stucco: [[.80, .80, .80], 16, 0, 0], stone: [[.80, .80, .795], 22, 0, 0], rust: [[.77, .77, .765], 23, 0, 0], flute: [[.82, .82, .815], 24, 0, 0], dent: [[.80, .80, .795], 25, 0, 0], balu: [[.80, .80, .795], 26, 0, 0], slate: [[.040, .042, .047], 27, .03, 3], trim: [[.82, .82, .82], 0, 0, 0], marble: [[.030, .030, .032], 17, .045, 2], slat: [[.030, .030, .032], 1, .02, 3], metal: [[.022, .022, .024], 0, .04, 3], podium: [[.60, .60, .60], 19, .03, 3], soffit: [[.030, .030, .032], 0, .02, 3], roof: [[.085, .087, .095], 9, 0, 0],
   black: [[.018, .018, .02], 0, .04, 2], door: [[.018, .018, .02], 0, .05, 1.6], wall: [[.80, .80, .795], 15, 0, 0], wallb: [[.055, .055, .058], 0, .01, 4], ceil: [[.86, .86, .855], 0, 0, 0], floor: [[.70, .70, .695], 20, .045, 1.6], floorb: [[.050, .050, .052], 3, .04, 2.2], epoxy: [[.085, .085, .09], 21, .06, 1.2], ebony: [[.032, .032, .034], 7, .035, 3],
   sofa: [[.62, .62, .615], 8, 0, 0], noir: [[.030, .030, .032], 8, 0, 0], ivory: [[.76, .76, .75], 8, 0, 0], rug: [[.62, .62, .615], 11, 0, 0], cab: [[.028, .028, .031], 0, .04, 2.8], quartz: [[.80, .80, .795], 12, .04, 1.4], steelp: [[.48, .485, .495], 13, .28, 3], tile: [[.77, .77, .765], 4, .045, 1.2], tilef: [[.052, .052, .055], 5, .045, 1.8],
   ply: [[.72, .72, .715], 2, 0, 0], paper: [[.82, .82, .815], 0, 0, 0], carton: [[.50, .50, .50], 0, 0, 0],
@@ -41,9 +41,11 @@ export const OPEN = /* glsl */`
   uniform float uCut, uBubble, uTime, uWing, uTop; uniform vec3 uPart; uniform vec3 uEye, uSide; uniform vec3 uGlow;
   float gone(vec3 p, float who, out float edge){
     edge = 0.; float n = fbm(p.xy * 1.7 + p.zz), h = (p.y + 3.) / 15., k = -9.;
-    if (who > 5.5) k = (who > 6.5 ? uPart.z : uPart.y) * 1.62 - ((abs(p.x) - 17.) / 9.5 * .35 + (p.z + 9.) / 18. * .3 + h * .4) - n * .16;
-    else if (who > 4.5) k = uPart.x * 1.62 - ((p.x - 5.7) / 21. * .6 + h * .45) - n * .16;
-    else if (who > .5) { if (who < 1.5) k = uCut * 1.62 - ((7. - p.x) / 37. * .6 + h * .4) - n * .16; else if (who < 2.5) k = uSide.x * 1.5 - (-p.z / 9. * .4 + h * .5) - n * .16; else if (who < 3.5) k = uSide.y * 1.6 - ((p.x + 30.) / 37. * .5 + h * .45) - n * .16; else k = uSide.z * 1.5 - ((2. - p.z) / 11. * .4 + h * .5) - n * .16; }
+    float open = who > 6.5 ? uPart.z : who > 5.5 ? uPart.y : who > 4.5 ? uPart.x : who > 3.5 ? uSide.z : who > 2.5 ? uSide.y : who > 1.5 ? uSide.x : who > .5 ? uCut : 0.;
+    if (open <= 0.) k = -9.;
+    else if (who > 5.5) k = open * 1.62 - ((abs(p.x) - 17.) / 9.5 * .35 + (p.z + 9.) / 18. * .3 + h * .4) - n * .16;
+    else if (who > 4.5) k = open * 1.62 - ((p.x - 5.7) / 21. * .6 + h * .45) - n * .16;
+    else if (who > .5) { if (who < 1.5) k = open * 1.62 - ((7. - p.x) / 37. * .6 + h * .4) - n * .16; else if (who < 2.5) k = open * 1.5 - (-p.z / 9. * .4 + h * .5) - n * .16; else if (who < 3.5) k = open * 1.6 - ((p.x + 30.) / 37. * .5 + h * .45) - n * .16; else k = open * 1.5 - ((2. - p.z) / 11. * .4 + h * .5) - n * .16; }
     /* the west wing: everything beside the central block but the portico, its roof slope and its eaves */
     if (uWing > 0. && who < 4.5 && p.x < -5.455 && p.y > .13 && p.z < 2.6 && (p.x < -5.71 || p.z < -.02) && !(p.x < -5.71 && p.y < .16) && !(p.x > -7.25 && ((p.z > -.05 && (p.y < .36 || p.y > 6.05)) || p.y > 9.05))) k = max(k, uWing * 1.6 - ((p.x + 17.5) / 12. * .5 + h * .45) - n * .16);
     if (uTop > 0. && who < .5 && (p.y > 9.05 || (p.x < -5.7 && p.y > 6.235 && p.y < 7.9 && (p.x < -7.25 || p.y < 6.54)))) k = max(k, uTop * 1.6 - ((p.x + 30.) / 37. * .7 - p.z * .02 + .2) - n * .2);
@@ -52,7 +54,13 @@ export const OPEN = /* glsl */`
     return 0.;
   }`;
 const FRAG = /* glsl */`
-  uniform sampler2D uLM; uniform vec3 uL0, uL1, uL2, uAlb; uniform float uSpec, uLod, uGhost, uNight, uWho, uIn, uTexel, uDim; uniform samplerCube uRoom; uniform vec4 uLampP[2]; uniform vec3 uLampC[2];
+  uniform sampler2D uLM; uniform vec3 uL0, uL1, uL2; uniform float uGhost, uNight, uTexel, uPow; flat varying vec4 vA, vB;
+  #define uAlb vA.rgb
+  #define uSpec vA.a
+  #define uWho vB.x
+  #define uLod vB.y
+  #define uIn vB.z
+  uniform samplerCube uRoom; uniform vec4 uLampP[2]; uniform vec3 uLampC[2];
   varying vec3 vP; varying vec3 vN; varying vec2 vU;
   ${HASH} ${SKY} ${OPEN}
   float ln(float x, float w){ float a = fwidth(x) * .75; float d = abs(fract(x + .5) - .5); return (1. - smoothstep(w - a, w + a, d)) * clamp(w * 2.4 / max(a, 1e-4), 0., 1.); }
@@ -130,6 +138,7 @@ const FRAG = /* glsl */`
     vec2 du = vU * uTexel, dx = dFdx(du), dy = dFdy(du); float lod = clamp(.5 * log2(max(dot(dx, dx), dot(dy, dy))), 0., 2.2);
     vec3 t = textureLod(uLM, uv, lod).rgb; t *= t;
     vec3 L = t.r * uL0 + t.g * uL1 + t.b * uL2;
+    if (vB.w > .5) L = max(L, uL0 * .34 + uL1 * .05); // flat roofs lie in moonlight
     for (int i = 0; i < 2; i++) { vec3 d = uLampP[i].xyz - vP; float r = length(d); L += uLampC[i] * max(0., dot(n, d / r) * .6 + .4) / (1. + r * r * uLampP[i].w); }
     #if KIND == 0 || KIND == 7 || KIND == 10
       if (uIn > 0. && vP.x > -5.6 && vP.y > 6.1 && n.y > .7) L = max(L, uL1 * .16); // attic floor
@@ -138,7 +147,7 @@ const FRAG = /* glsl */`
       if (uWho > .5 && uWho < 1.5) L = vec3(dot(L, vec3(.4))); // the basement's front wall follows the room's own lamps
     #endif
     #ifdef EMIT
-      vec3 c = uAlb * uIn;
+      vec3 c = uAlb * uIn * uPow;
     #else
       vec3 V = normalize(cameraPosition - vP), alb = surface(vP, n); vec3 c = alb * L;
       if (uSpec > 0.) { vec3 R = reflect(-V, n); float f = uSpec + (1. - uSpec) * pow(1. - max(dot(n, V), 0.), 5.) * (uLod > 3. ? .35 : .75); vec3 env = uIn > 0. ? textureLod(uRoom, R, uLod).rgb * clamp(dot(L, vec3(.6)), .0, 1.) : skyCol(R, uNight) * (R.y < 0. ? .3 : 1.); c = mix(c, env, f); }
@@ -151,14 +160,16 @@ const FRAG = /* glsl */`
       else if (home && uWho > .5 && uWho < 1.5 && vP.z < .02 && vP.z > -.21 && ((vP.x > .885 && vP.x < 1.075) || (vP.x > 5.325 && vP.x < 5.46)) && vP.y > .41 && vP.y < 6.04 && abs(vP.y - 3.3) > .2) c = vec3(.78, .775, .77) * dot(usual, vec3(.33)) * (uIn > 0. ? .8 : 1.1);
     #endif
     if (uWing > 0. && vP.x < -5.72 && vP.y < .17) { if (uGhost > .3 && uWing > .5) discard; c *= 1. - .9 * uWing; } // only its footprint stays
-    c *= uDim; c += uGlow * e * 3.;
+    c += uGlow * e * 3.;
     float a = 1.;
     if (uGhost > .002) { float fr = pow(1. - abs(dot(n, normalize(cameraPosition - vP))), 2.); a = mix(1., .2 + .25 * fr, uGhost); c = mix(c, c * .55 + vec3(.012, .035, .075) + vec3(.05, .14, .3) * fr, uGhost); }
     gl_FragColor = vec4(c, a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
-const VERT = /* glsl */`varying vec3 vP; varying vec3 vN; varying vec2 vU; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const PANE = /* glsl */`varying vec3 vP; varying vec3 vN; varying vec2 vU; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const VERT = PANE.replace('varying vec3 vP;', 'varying vec3 vP; attribute vec4 aA, aB; flat varying vec4 vA, vB;').replace('vU = uv;', 'vU = uv; vA = aA * aA; vB = aB * vec4(1., .1, .02, 1.);');
 
 const bitmap = async (url) => createImageBitmap(await (await fetch(url)).blob());
 /* Three grayscale files become one texture, a light group per channel, with no colour bleed between them. */
@@ -179,10 +190,26 @@ async function geometry(url) {
   });
 }
 
+/* several geometries with their surface values as one */
+function weld(list) {
+  let nv = 0, ni = 0; for (const { g } of list) { nv += g.attributes.position.count; ni += g.index.count; }
+  const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), U = new Uint16Array(nv * 2), A = new Uint8Array(nv * 4), B = new Uint8Array(nv * 4), X = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, x = 0;
+  for (const { g, A: a, B: b } of list) { const n = g.attributes.position.count; P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); U.set(g.attributes.uv.array, v * 2); for (let i = v; i < v + n; i++) { A.set(a, i * 4); B.set(b, i * 4); } const ix = g.index.array; for (let i = 0; i < ix.length; i++) X[x + i] = ix[i] + v; v += n; x += ix.length; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2, true)); g.setAttribute('aA', new THREE.BufferAttribute(A, 4, true)); g.setAttribute('aB', new THREE.BufferAttribute(B, 4, false)); g.setIndex(new THREE.BufferAttribute(X, 1)); return g;
+}
+/* the triangles of a geometry that lie inside a box, taken out as a geometry of their own; the rest stays */
+function cut(g, [x0, x1, y0, y1, z0, z1]) {
+  const p = g.attributes.position, ix = g.index.array, inside = (i) => { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); return x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1; }, a = [], b = []; for (let i = 0; i < ix.length; i += 3) (inside(ix[i]) && inside(ix[i + 1]) && inside(ix[i + 2]) ? a : b).push(ix[i], ix[i + 1], ix[i + 2]);
+  const take = (list) => { const to = new Map(), from = [], X = list.map((i) => { if (!to.has(i)) { to.set(i, from.length); from.push(i); } return to.get(i); }), o = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const s = g.attributes[k], v = new s.array.constructor(from.length * n); from.forEach((i, j) => { for (let c = 0; c < n; c++) v[j * n + c] = s.array[i * n + c]; }); o.setAttribute(k, new THREE.BufferAttribute(v, n, s.normalized)); } o.setIndex(X); return o; };
+  return a.length ? [take(a), take(b)] : [null, g];
+}
+/* the two leaves of the front door and the posts they hang from */
+const LEAF = [[-.95, -.385, -.93], [-.392, .15, .13]];
 function furnish(parts) {
   /* the depth of a floor, seen when a side wall is open: faces inward, so it draws as cut material */
-  const rim = (x0, x1, z0, z1, y0, y1) => { const P = [], q = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d), v = (x, y, z) => [x, y, z]; q(v(x1, y0, z0), v(x1, y0, z1), v(x1, y1, z1), v(x1, y1, z0)); q(v(x0, y0, z1), v(x0, y0, z0), v(x0, y1, z0), v(x0, y1, z1)); q(v(x0, y0, z0), v(x1, y0, z0), v(x1, y1, z0), v(x0, y1, z0)); q(v(x1, y0, z1), v(x0, y0, z1), v(x0, y1, z1), v(x1, y1, z1)); const g = new THREE.BufferGeometry(), n = P.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(.57), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; };
-  return [...parts, { group: 'f2', mat: 'block', g: rim(-5.485, 5.485, -7.405, -.121, 3.12, 3.47) }, { group: 'f1', mat: 'block', g: rim(-5.485, 5.485, -7.405, -.181, -.12, -.01) }];
+  const rim = (x0, x1, z0, z1, y0, y1) => { const P = [], q = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d), v = (x, y, z) => [x, y, z]; q(v(x1, y0, z0), v(x1, y0, z1), v(x1, y1, z1), v(x1, y1, z0)); q(v(x0, y0, z1), v(x0, y0, z0), v(x0, y1, z0), v(x0, y1, z1)); q(v(x0, y0, z0), v(x1, y0, z0), v(x1, y1, z0), v(x0, y1, z0)); q(v(x1, y0, z1), v(x0, y0, z1), v(x0, y1, z1), v(x1, y1, z1)); const g = new THREE.BufferGeometry(), n = P.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(n * 3).fill(73), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(n * 2), 2, true)); g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; };
+  const leaves = []; for (const p of parts) if (p.group === 'x_f' && ['door', 'chrome', 'black'].includes(p.mat)) { const [slab, rest] = cut(p.g, [-.95, .15, .39, 2.95, -.075, -.015]); if (slab && p.mat === 'door') { p.g = rest; LEAF.forEach(([, , x], leaf) => { const a = slab.clone(), q = a.attributes.position; for (let i = 0; i < q.count; i++) q.setX(i, x + (q.getX(i) - x) / 2); leaves.push({ ...p, g: a, leaf }); }); } LEAF.forEach(([x0, x1], leaf) => { const [a, b] = cut(p.g, [x0, x1, .39, 2.95, -.075, .075]); if (a) { leaves.push({ ...p, g: a, leaf }); p.g = b; } }); }
+  return [...parts, ...leaves, { group: 'f2', mat: 'block', g: rim(-5.485, 5.485, -7.405, -.121, 3.12, 3.47) }, { group: 'f1', mat: 'block', g: rim(-5.485, 5.485, -7.405, -.181, -.12, -.01) }];
 }
 
 export async function createHouse(base, small, progress) {
@@ -191,20 +218,26 @@ export async function createHouse(base, small, progress) {
   const tex = Object.fromEntries(MAPS.map((k, i) => [k, maps[i]])), V3 = () => new THREE.Vector3();
   const shared = { uCut: { value: 0 }, uWing: { value: 0 }, uTop: { value: 0 }, uPart: { value: V3() } /* how far the east wing, the west pavilion and the east pavilion have stepped aside */, uSide: { value: V3() }, uBubble: { value: .3 }, uTime: { value: 0 }, uEye: { value: V3() }, uGlow: { value: new THREE.Color(.10, .42, 1) }, uNight: { value: 0 }, uRoom: { value: null }, uCourt: { value: null }, uHall: { value: null }, uLampP: { value: [new THREE.Vector4(0, -50, 0, 1), new THREE.Vector4(0, -50, 0, 1)] }, uLampC: { value: [new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0)] } };
   const light = Object.fromEntries(Object.keys(LM).map((k) => [k, [0, 1, 2].map(() => ({ value: new THREE.Color() }))]));
-  const zone = {}; // per group: ghost and dim
-  const root = new THREE.Group(), pre = [], solid = [], FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
+  const zone = {}, ghost = { value: 0 }; // per group: its meshes; ghost: how far every wall has turned to glass
+  const root = new THREE.Group(), solid = [], FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
   /* the pavilion is drawn twice: once where it stands and once mirrored at the east end */
   const all = furnish(parts); for (const p of [...all]) if (p.group === 'pv' || p.group === 'pi') all.push({ ...p, group: p.group === 'pv' ? 'ev' : 'ei', flip: true });
-  for (const { group, mat, g, flip } of all) {
-    const k0 = zoneOf(group), z = zone[k0] ||= { ghost: { value: 0 }, dim: { value: 1 }, meshes: [], pres: [] }, a = ATLAS[k0], em = EMIT[mat], [alb, kind, spec, lod] = em ? [em[0], 0, 0, 0] : SURFACE[mat];
-    const uniforms = { ...shared, uLM: { value: tex[a] }, uL0: light[a][0], uL1: light[a][1], uL2: light[a][2], uTexel: { value: tex[a].image.width }, uAlb: { value: new THREE.Color(...alb) }, uSpec: { value: spec }, uLod: { value: lod }, uGhost: z.ghost, uDim: z.dim, uWho: { value: who(group) }, uIn: em ? { value: em[1] } : { value: a === 'ext' || group === 'pv' || group === 'ev' || (group === 'ea' && !['wall', 'ceil', 'floor', 'floorb', 'sofa', 'noir', 'ivory', 'cab'].includes(mat)) ? 0 : 1 } };
-    const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: em ? { KIND: 0, EMIT: 1 } : mat === 'leaf' ? { KIND: kind, THIN: 1 } : mat === 'balu' ? { KIND: kind, THIN: 1, CUTOUT: 1 } : { KIND: kind }, side: em ? THREE.FrontSide : THREE.DoubleSide });
-    if (em) m.userData.lamp = [uniforms.uIn, em[1], k0];
-    const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; if (flip) o.matrix.copy(FLIP); o.renderOrder = 6; root.add(o); z.meshes.push(o); solid.push(o);
-    const pm = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: { KIND: 0, PRE: 1, ...(mat === 'balu' ? { CUTOUT: 1 } : {}) }, side: em ? THREE.FrontSide : THREE.DoubleSide, colorWrite: false, transparent: true }), q = new THREE.Mesh(g, pm); q.matrixAutoUpdate = false; if (flip) q.matrix.copy(FLIP); q.renderOrder = 5; q.visible = false; root.add(q); z.pres.push(q); pre.push(q);
+  /* parts of one zone that share a pattern become one mesh */
+  const sets = new Map();
+  for (const { group, mat, g, flip, leaf } of all) {
+    const k0 = zoneOf(group), a = ATLAS[k0], em = EMIT[mat], [alb, kind, spec, lod] = em ? [em[0], 0, 0, 0] : SURFACE[mat], outer = a === 'ext' || group === 'pv' || group === 'ev' || (group === 'ea' && !['wall', 'ceil', 'floor', 'floorb', 'sofa', 'noir', 'ivory', 'cab'].includes(mat)), defines = em ? { KIND: 0, EMIT: 1 } : mat === 'leaf' ? { KIND: kind, THIN: 1 } : mat === 'balu' ? { KIND: kind, THIN: 1, CUTOUT: 1 } : { KIND: kind };
+    const key = `${k0}|${em ? 'lamp' : kind}${defines.THIN ? 't' : ''}${leaf === undefined ? '' : `|leaf${leaf}`}`; if (!sets.has(key)) sets.set(key, { k0, a, em, flip, leaf, defines, list: [] });
+    sets.get(key).list.push({ g, A: [...alb, spec].map((v) => Math.round(Math.sqrt(v) * 255)), B: [who(group), Math.round(lod * 10), Math.round((em ? em[1] : outer ? 0 : 1) * 50), mat === 'roof' ? 1 : 0] });
+  }
+  const leaves = [[], []];
+  for (const [key, { k0, a, em, flip, leaf, defines, list }] of sets) {
+    const z = zone[k0] ||= { ghost, meshes: [], pres: [] }, g = weld(list), uniforms = { ...shared, uLM: { value: tex[a] }, uL0: light[a][0], uL1: light[a][1], uL2: light[a][2], uTexel: { value: tex[a].image.width }, uGhost: ghost, uPow: { value: 1 } }, side = em ? THREE.FrontSide : THREE.DoubleSide;
+    const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, defines, side, blending: THREE.NoBlending }); /* no blending rather than the usual kind: solid or glass, it stays one and the same program */ if (em) m.userData.lamp = [uniforms.uPow, em[1], k0];
+    const o = new THREE.Mesh(g, m); o.name = `h:${key}`; o.matrixAutoUpdate = false; if (flip) o.matrix.copy(FLIP); o.renderOrder = 6; root.add(o); z.meshes.push(o); solid.push(o);
+    const pm = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: { KIND: 0, PRE: 1, ...(defines.CUTOUT ? { CUTOUT: 1 } : {}) }, side, colorWrite: false, transparent: true }), q = new THREE.Mesh(g, pm); q.name = `p:${key}`; q.matrixAutoUpdate = false; if (flip) q.matrix.copy(FLIP); q.renderOrder = 5; q.visible = false; root.add(q); z.pres.push(q); if (leaf !== undefined) leaves[leaf].push(o, q);
   }
   /* window panes: only what they add, a cool reflection of the sky */
-  const paneMat = (w) => new THREE.ShaderMaterial({ uniforms: { ...shared, uWho: { value: w } }, vertexShader: VERT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  const paneMat = (w) => new THREE.ShaderMaterial({ uniforms: { ...shared, uWho: { value: w } }, vertexShader: PANE, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     fragmentShader: `uniform float uWho, uNight; varying vec3 vP; varying vec3 vN; ${HASH} ${SKY} ${OPEN} void main(){ float e; if (gone(vP, uWho, e) > .5) discard; vec3 V = normalize(cameraPosition - vP), n = normalize(vN); n *= sign(dot(n, V)); float f = .045 + .8 * pow(1. - max(dot(n, V), 0.), 5.); vec3 R = reflect(-V, n); vec3 c = skyCol(vec3(R.x, abs(R.y), R.z), uNight) * f * 1.6 + vec3(.0016, .002, .003); gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -214,6 +247,9 @@ export async function createHouse(base, small, progress) {
     for (const [ax, [a0, a1, z0, z1], t, k] of panes) { if (k !== w) continue; const i = P.length / 3, x = ax === 'x'; for (const [u, v] of [[a0, z0], [a1, z0], [a1, z1], [a0, z1]]) { P.push(x ? u : t, v, x ? -t : -u); N.push(x ? 0 : 1, 0, x ? 1 : 0); } X.push(i, i + 1, i + 2, i, i + 2, i + 3); }
     if (!P.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(X); const o = new THREE.Mesh(g, paneMat(w)); o.renderOrder = 8; root.add(o); }
 
+  /* the front door: 0 closed, 1 wide open, both leaves swinging into the hall */
+  let ajar = -1; const spin = new THREE.Matrix4(), hinge = new THREE.Matrix4(), door = (v) => { if (v === ajar) return; ajar = v; leaves.forEach((list, i) => { const x = LEAF[i][2]; hinge.makeTranslation(x, 0, -.02).multiply(spin.makeRotationY((i ? -1 : 1) * v * 1.45)).multiply(spin.makeTranslation(-x, 0, .02)); list.forEach((o) => { o.matrix.copy(hinge); o.matrixWorldNeedsUpdate = true; }); }); };
+
   /* mix: how strongly each light group burns, 0..1 */
   const mix = { sky: 1, out: 1, f1: 1, f2: 1, bs: 1, at: 1 }, GAIN = 1.5, KEY = { in1: [.50, .72, 1], in2: [.60, .34, 1], in3: [.42, .78, 1] } /* white rooms bounce a lot of light */, lum = (c) => c[0] * .2126 + c[1] * .7152 + c[2] * .0722;
   /* lamp light indoors sits closer to white than the bulbs that were baked */
@@ -222,9 +258,10 @@ export async function createHouse(base, small, progress) {
     const w = (mix.f1 + mix.f2) / 2, set = (k, i, v) => light[k][i].value.setRGB(...tone(k, i)).multiplyScalar(LM[k].range[i] * v * GAIN / lum(tone(k, i)));
     for (const k of ['ext', 'pav', 'ground']) { set(k, 0, mix.sky); set(k, 1, mix.out); set(k, 2, w); }
     for (const [k, m] of [['in1', [mix.f1, mix.bs, mix.sky]], ['in2', [mix.f2, mix.at, mix.sky]], ['in3', [mix.f1, mix.f2, mix.sky]]]) m.forEach((v, i) => set(k, i, v * KEY[k][i]));
-    for (const o of solid) { const l = o.material.userData.lamp; if (l) l[0].value = l[1] * (l[2] === 'bs' ? mix.bs : l[2] === 'pi' || l[2] === 'ei' ? w : l[2][1] === '2' ? mix.f2 : l[2] === 'at' ? mix.at : l[2][1] === '1' ? mix.f1 : mix.out); }
+    for (const o of solid) { const l = o.material.userData.lamp; if (l) l[0].value = (l[2] === 'bs' ? mix.bs : l[2] === 'pi' || l[2] === 'ei' ? w : l[2][1] === '2' ? mix.f2 : l[2] === 'at' ? mix.at : l[2][1] === '1' ? mix.f1 : mix.out); }
   };
-  const ghost = (names, v) => { for (const k of names) { const z = zone[k]; if (!z) continue; const on = v > .002, was = z.ghost.value > .002; z.ghost.value = v; if (on !== was) { z.meshes.forEach((m) => { m.material.transparent = on; m.material.depthWrite = !on; m.material.needsUpdate = false; }); z.pres.forEach((p) => { p.visible = on; }); } } };
+  /* glass walls: the nearest surface is found first, so that only one layer of glass is seen */
+  const glassy = (v) => { const on = v > .002, was = ghost.value > .002; ghost.value = v; if (on !== was) for (const z of Object.values(zone)) { z.meshes.forEach((m) => { m.material.transparent = on; m.material.blending = on ? THREE.NormalBlending : THREE.NoBlending; m.material.depthWrite = !on; }); z.pres.forEach((p, i) => { p.visible = on; }); } };
   apply();
-  return { root, shared, zone, mix, apply, ghost, tex, light, cars, groups: Object.keys(zone) };
+  return { root, shared, zone, mix, apply, ghost: glassy, door, tex, light, cars };
 }

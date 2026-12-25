@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fuse } from './kit.js';
 import { SKY, HASH, COURT } from './house.js';
 import { PARKED } from './cars.js';
 
@@ -33,7 +34,7 @@ export function createYard(house, small) {
         { float y = max(d.y, .03); vec2 q = d.xz / (y + .16); float w = fbm(q * vec2(.55, 1.5) + vec2(uTime * .004, 3.)), v = fbm(q * vec2(1.5, 4.2) + w * 1.6 + 11.); float m = smoothstep(.46, .80, w * .68 + v * .42) * smoothstep(.03, .14, d.y) * smoothstep(.9, .30, d.y); c += vec3(.075, .082, .100) * m * mix(1., .16, uNight); } // long thin clouds
         vec2 T = hills(a); if (a > 20.) T = mix(T, hills(a - 56.5487), smoothstep(20., 28., a)); float t1 = T.x, t2 = T.y; // the skyline closes into a ring
         float w = fwidth(d.y) + .0006; float dim = mix(1., .16, uNight); c = mix(c, vec3(.024, .027, .036) * dim, smoothstep(t1 + w, t1 - w, d.y)); c = mix(c, vec3(.0085, .012, .02) * dim, smoothstep(t2 + w, t2 - w, d.y));
-        vec2 k = vec2(floor(a * 10.), floor(d.y * 260.)); float on = step(.985, h2(k)) * step(d.y, t2 * .7) * step(.0, d.y); vec2 f = fract(vec2(a * 10., d.y * 260.)) - .5; c += on * vec3(1., .84, .66) * .14 * smoothstep(.36, .1, length(f)) * dim;
+        vec2 k = vec2(floor(a * 10.), floor(d.y * 260.)); float on = step(.985, h2(k)) * step(d.y, t2 * .7) * step(.0, d.y); vec2 f = fract(vec2(a * 10., d.y * 260.)) - .5; c += on * vec3(1., .84, .66) * .14 * smoothstep(.36, .1, length(f * vec2(2.9, 1.))) * dim;
         vec2 sp = vec2(a * 9., d.y * 90.); float st = step(.9965, h2(floor(sp))) * smoothstep(.2, .6, d.y); c += st * smoothstep(.22, .0, length(fract(sp) - .5)) * vec3(.6, .65, .75) * .5;
         c = mix(c, vec3(.003, .0055, .011), smoothstep(.0, -.05, d.y)); gl_FragColor = vec4(c, 1.); ${OUT} }` }));
   sky.frustumCulled = false; sky.renderOrder = -10; root.add(sky);
@@ -41,13 +42,13 @@ export function createYard(house, small) {
   /* The forecourt: polished black stone with white bands, a ring round the fountain, two lanes along the pool up from the gates.
      In front of the house all of it opens with the house. */
   const yardOpen = `float k = uCut * 1.45 - (length(p - vec2(0., 1.)) / 62. + n2(p * .5) * .12); if (p.y > .012 && k > 0. && uCut > .001) discard; if (p.x > -5.7 && p.x < 5.7 && p.y < .012 && p.y > -7.6) discard;`;
-  const lawn = new THREE.Mesh(new THREE.CircleGeometry(120, 64), new THREE.ShaderMaterial({ uniforms: U, vertexShader: SPLIT,
+  const lawn = new THREE.Mesh(new THREE.CircleGeometry(260, 72), new THREE.ShaderMaterial({ uniforms: U, vertexShader: SPLIT,
     fragmentShader: `varying vec3 vP; uniform float uCut, uNight, uTime; ${HASH} ${SKY} ${LIT} ${MIRROR} ${WATER}
       float rect(vec2 p, vec4 b){ vec2 d = max(b.xy - p, p - b.zw); return max(d.x, d.y); }
       float ln(float x, float w){ float a = fwidth(x) * .75, d = abs(fract(x + .5) - .5); return (1. - smoothstep(w - a, w + a, d)) * clamp(w * 2.4 / max(a, 1e-4), 0., 1.); }
       ${PARKED}
-      void main(){ vec2 p = vP.xz, m = vec2(abs(p.x), p.y); ${yardOpen} float far = fwidth(p.x) + fwidth(p.y), a = far * .5, r = length(p - vec2(0., ${f1(CZ)})), ring = length(p - vec2(0., 14.6)); vec3 V = normalize(cameraPosition - vP), L = lit(p) + uL0 * .035, c;
-        float yard = min(min(rect(m, vec4(-1., 0., 17., 19.)), rect(m, vec4(5.7, -9., 17., 1.))), ring - 6.2), lane = min(rect(m, vec4(6.7, 10., 12.4, 53.)), rect(m, vec4(-1., 40.2, 12.4, 74.))); if (m.y > 53. && m.x > 3.95) lane = max(lane, m.x - 3.95);
+      void main(){ vec2 p = vP.xz, m = vec2(abs(p.x), p.y); ${yardOpen} float far = fwidth(p.x) + fwidth(p.y), a = far * .5, r = length(p - vec2(0., ${f1(CZ)})), ring = length(p - vec2(0., 14.6)); vec3 V = normalize(cameraPosition - vP), L = lit(p) + uL0 * mix(.035, .20, smoothstep(44., 66., r)), c;
+        float yard = min(min(rect(m, vec4(-1., 0., 17., 19.)), rect(m, vec4(5.7, -9., 17., 1.))), ring - 6.2), lane = min(rect(m, vec4(6.7, 10., 12.4, 53.)), rect(m, vec4(-1., 40.2, 12.4, 400.))); if (m.y > 53. && m.x > 3.95) lane = max(lane, m.x - 3.95);
         float court = min(yard, lane), walk = min(rect(m, vec4(-1., -13.2, 26.6, -8.9)), min(rect(m, vec4(25.9, -13.2, 28.6, 8.6)), rect(m, vec4(16.9, 7.9, 28.6, 10.6)))), pool = rect(m, vec4(-1., 20., 3., 38.));
         vec3 g = vec3(.043, .055, .040) * (.62 + .8 * fbm(p * .55)) * mix(1., .55 + .9 * n2(p * 26.), clamp(1. - far * 9., 0., 1.)) * (.9 + .2 * step(.5, fract(p.x / 3.2))); c = g * L * 1.25; // mown in stripes
         if (walk < a) { vec2 s = p / vec2(1.2, .8); s.x += .5 * mod(floor(s.y), 2.); vec3 d = vec3(.30, .30, .30) * (.85 + .2 * h2(floor(s))) * (1. - .45 * max(ln(s.x, .006), ln(s.y, .009))) * L; c = mix(c, d, smoothstep(a, -a, walk)); }
@@ -57,7 +58,7 @@ export function createYard(house, small) {
           vec2 t = vec2(n2(p * 1.3) - .5, n2(p * 1.3 + 9.) - .5); vec3 n = normalize(vec3(t.x * .007 + (k - .5) * .005, 1., t.y * .007)), R = reflect(-V, n); float f = (.055 + .80 * pow(1. - max(V.y, 0.), 5.)) * (1. - .7 * j) * smoothstep(70., 40., r); vec2 car = parked(vP, R);
           d = d * car.y + mirror(vP, R, vec2(t.x * .012 + (k - .5) * .006, t.y * .02), 2.6 + k * .7) * f * .8 * (1. - .93 * car.x * (1. - uMirOn)); c = mix(c, d, smoothstep(a, -a, court)); }
         if (pool < a) c = mix(c, water(vP, ripple(p, uTime * .5), L, pool, .06), smoothstep(a, -a, pool));
-        c = mix(c, vec3(.0085, .0105, .015) * mix(1., .16, uNight), smoothstep(40., 84., r)); c = mix(c, vec3(.0045, .0055, .008), uCut * smoothstep(30., 50., length(p - vec2(-4., 0.)))); gl_FragColor = vec4(c, 1.); ${OUT} }` }));
+        c = mix(c, vec3(.003, .0055, .011), smoothstep(48., 104., r)); c = mix(c, vec3(.003, .0055, .011), uCut * smoothstep(30., 50., length(p - vec2(-4., 0.)))); gl_FragColor = vec4(c, 1.); ${OUT} }` }));
   lawn.rotation.x = -Math.PI / 2; root.add(lawn);
 
   /* the fountain: water in the basin, and falling in veils from bowl to bowl */
@@ -101,14 +102,15 @@ export function createYard(house, small) {
     b(12.75, 13.15, 20, 40.5, .62, 2300); b(12.75, 13.15, 41, 52.6, .62, 1300); b(6.05, 6.4, 21, 39.6, .34, 1700); b(17.5, 20.0, 8.25, 8.7, .6, 420); b(23.0, 25.7, 8.25, 8.7, .6, 420); b(6.9, 8.6, 1.15, 1.5, .5, 260); b(26.2, 26.6, -8, 7.4, .6, 1300); b(17.2, 17.55, 1.6, 7.6, .5, 520); }
   for (const m of [-1, 1]) for (const z of [20.3, 29, 37.7]) for (let i = 0; i < (small ? 90 : 210); i++) { const a = rnd() * 6.283, q = rnd() * 2 - 1, k = Math.sqrt(1 - q * q), d = .36 * (.72 + .3 * rnd()); card(m * 4.35 + Math.cos(a) * k * d, 1.58 + q * d, z + Math.sin(a) * k * d, .15 + rnd() * .08, .6 + .5 * (q * .5 + .5), 1); }
   /* clipped trees: cones by the pool, tall cypresses at the corners of the house */
-  const core = new THREE.MeshBasicMaterial({ color: new THREE.Color(.0045, .0062, .0048) }), clipped = new THREE.Group(); root.add(clipped);
+  const core = new THREE.MeshBasicMaterial({ color: new THREE.Color(.0045, .0062, .0048) }), clipped = new THREE.Group(); clipped.add(new THREE.Group(), new THREE.Group()); root.add(clipped); // in front of the house, beside it
   for (const m of [-1, 1]) for (const [x, z, r, h, f] of [[5.0, 24.6, .50, 2.1, 1], [5.0, 33.4, .50, 2.1, 1], [5.0, 42.2, .50, 2.1, 1], [15.7, 9.4, .60, 4.6, 1], [27.8, 9.6, .80, 7.2, 1], [30.8, 5.0, .85, 8.4, 1], [31.2, -1.5, .85, 7.8, 0], [31.0, -8, .85, 8.6, 0]]) { const wide = h > 3, n = (h * r * (wide ? 420 : 620)) * (small ? .5 : 1), R = (t) => r * (wide ? Math.pow(Math.sin(Math.PI * Math.min(1, .16 + t * .84)), .55) : 1.02 - t * .98);
     for (let i = 0; i < n; i++) { const t = wide ? rnd() : 1 - Math.sqrt(rnd()), a = rnd() * 6.283, q = R(t) * (.80 + .24 * rnd()); card(m * x + Math.cos(a) * q, .12 + t * h, z + Math.sin(a) * q, (wide ? .30 : .17) + rnd() * .12, .42 + .5 * rnd(), f); }
-    const pr = Array.from({ length: 12 }, (_, i) => new THREE.Vector2(Math.max(.01, R(i / 11) * .80), .06 + i / 11 * h * .97)), o = new THREE.Mesh(new THREE.LatheGeometry(pr, 14), core); o.position.set(m * x, 0, z); o.userData.front = f; clipped.add(o); }
+    const pr = Array.from({ length: 12 }, (_, i) => new THREE.Vector2(Math.max(.01, R(i / 11) * .80), .06 + i / 11 * h * .97)), o = new THREE.Mesh(new THREE.LatheGeometry(pr, 14), core); o.position.set(m * x, 0, z); clipped.children[f ? 0 : 1].add(o); }
+  clipped.children.forEach((g) => fuse(g));
   const trunks = new THREE.Group(), bark = new THREE.MeshBasicMaterial({ color: new THREE.Color(.0085, .0095, .012) }); root.add(trunks);
   for (const [x, z, h, r, n] of [[-40, -9, 13, 4.2, 700], [40, -7, 13.5, 4.3, 700], [-15, -21, 14.5, 4.6, 700], [3, -23, 14, 4.6, 640], [17, -20, 14.5, 4.6, 680], [-30, -19, 13.5, 4.4, 640], [32, -19, 14, 4.6, 640], [-42, 12, 11, 3.8, 560], [42, 15, 11, 3.8, 560], [-36, 32, 10, 3.4, 480], [36, 34, 10, 3.4, 480]]) { stem = [x, z]; const wood = new THREE.Group(); trunks.add(wood); stems.push([wood, x, z]); const t = new THREE.Mesh(new THREE.CylinderGeometry(.07, .2, h * .62, 9), bark); t.position.set(x, h * .31, z); wood.add(t);
     const blobs = Array.from({ length: 17 }, () => { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * .8, y = h * .66 + (rnd() - .42) * r * 1.25; return [x + Math.cos(a) * d, y, z + Math.sin(a) * d, r * (.28 + rnd() * .22)]; });
-    for (let i = 0; i < 5; i++) { const b = blobs[i], c = new THREE.Mesh(new THREE.CylinderGeometry(.025, .07, 1, 6), bark), A = new THREE.Vector3(x, h * .42 + i * .25, z), B = new THREE.Vector3(b[0], b[1], b[2]); c.position.copy(A).lerp(B, .5); c.scale.y = A.distanceTo(B); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); wood.add(c); }
+    for (let i = 0; i < 5; i++) { const b = blobs[i], c = new THREE.Mesh(new THREE.CylinderGeometry(.025, .07, 1, 6), bark), A = new THREE.Vector3(x, h * .42 + i * .25, z), B = new THREE.Vector3(b[0], b[1], b[2]); c.position.copy(A).lerp(B, .5); c.scale.y = A.distanceTo(B); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); wood.add(c); } fuse(wood);
     for (let i = 0; i < n * (small ? .4 : 1); i++) { const b = blobs[i % blobs.length], a = rnd() * 6.283, q = rnd() * 2 - 1, k = Math.sqrt(1 - q * q), d = b[3] * (.55 + .5 * rnd()); card(b[0] + Math.cos(a) * k * d, b[1] + q * d * .85, b[2] + Math.sin(a) * k * d, (small ? .85 : .62) + rnd() * .3, .3 + .4 * (q * .5 + .5) + .3 * rnd(), 0); } }
   /* front: whatever goes away when the house opens */
   const leaf = cards.map((c) => [...c.slice(0, 6), rnd(), ...c.slice(6)]);
@@ -116,5 +118,5 @@ export function createYard(house, small) {
       float high = smoothstep(1.2, 5., aA.y); vec3 L = lit(aA.xz) * mix(1.15, .55, high) + uL0 * mix(.05, .16, high) * (.5 + .5 * n.y); vC = vec3(.036, .049, .035) * aB.x * L * 1.5 * mix(1., .55, high * .5); gl_Position = (aB.y > .5 && uCut > .12 + .3 * aB.z) || fract(aB.z * 53.) * .998 + .001 > clearOf(aS) ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(p, 1.); }`,
     fragmentShader: `uniform sampler2D uMap; varying vec2 vU; varying vec3 vC; void main(){ vec4 t = texture2D(uMap, vU); float a = (t.a - .5) / max(fwidth(t.a), 1e-4) + .5; if (a < .05) discard; gl_FragColor = vec4(vC * (.55 + .6 * t.r), clamp(a, 0., 1.)); ${OUT} }` }));
   root.add(leaves);
-  return { root, soil, grass, lawn, glass, spring, gate, tick: () => { soil.visible = uCut.value > .2; spring.visible = uCut.value < .55; for (const o of grass.children) o.visible = uCut.value < .8; for (const o of leaves.children) o.visible = o.userData.key[0] !== '1' || uCut.value < .5; for (const o of clipped.children) o.visible = !(o.userData.front && uCut.value > .2); const c = uEye.value, dx = -c.x, dz = -3 - c.z, l = Math.hypot(dx, dz) || 1; for (const [w, x, z] of stems) { const a = ((x - c.x) * dx + (z - c.z) * dz) / l, side = Math.abs((x - c.x) * dz - (z - c.z) * dx) / l; w.visible = !(a > -4 && a < l - 7.5 && side < 28); } } };
+  return { root, soil, grass, lawn, glass, spring, gate, tick: () => { soil.visible = uCut.value > .2; spring.visible = uCut.value < .55; for (const o of grass.children) o.visible = uCut.value < .8; for (const o of leaves.children) o.visible = o.userData.key[0] !== '1' || uCut.value < .5; clipped.children[0].visible = uCut.value <= .2; const c = uEye.value, dx = -c.x, dz = -3 - c.z, l = Math.hypot(dx, dz) || 1; for (const [w, x, z] of stems) { const a = ((x - c.x) * dx + (z - c.z) * dz) / l, side = Math.abs((x - c.x) * dz - (z - c.z) * dx) / l; w.visible = !(a > -4 && a < l - 7.5 && side < 28); } } };
 }

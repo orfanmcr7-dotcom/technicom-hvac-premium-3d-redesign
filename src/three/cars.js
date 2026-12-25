@@ -45,7 +45,7 @@ export function createCars(house) {
   for (const [list, w, env] of [[OUTSIDE, 1, S.uCourt], [INSIDE, 0, S.uHall]]) for (const { group, mat, g } of house.cars) {
     const at = list.filter((c) => c[0] === group); if (!at.length) continue; const [alb, f0, lod, self] = LOOK[mat];
     const o = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { ...S, uAlb: { value: new THREE.Color(...alb) }, uF0: { value: f0 }, uLod: { value: lod }, uSelf: { value: self }, uWho: { value: w }, uEnv: env, uGhost, uPower, uL0: g0, uL1: g1 } }), at.length);
-    at.forEach(([, x, z, a], i) => { D.position.set(x, w ? .04 : .125, z); D.rotation.set(0, a * Math.PI / 180, 0); D.updateMatrix(); o.setMatrixAt(i, D.matrix); }); o.frustumCulled = false; o.renderOrder = 6; root.add(o);
+    at.forEach(([, x, z, a], i) => { D.position.set(x, w ? .04 : .125, z); D.rotation.set(0, a * Math.PI / 180, 0); D.updateMatrix(); o.setMatrixAt(i, D.matrix); }); o.name = `c:${w}|${mat}|${group}`; o.computeBoundingSphere(); o.renderOrder = 6; root.add(o);
   }
   return { root, power: uPower, ghost: uGhost };
 }

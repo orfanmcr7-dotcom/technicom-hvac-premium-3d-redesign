@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { box, cyl, ring, pipe, instances, fan, guard } from './kit.js';
+import { box, cyl, ring, pipe, instances, fan, guard, fuse } from './kit.js';
 
 /* Condensing unit opened up layer by layer for maintenance */
 export function serviceUnit(m) {
@@ -28,5 +28,6 @@ export function serviceUnit(m) {
   const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .06, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 48 }), m.panel);
   plate.rotation.x = -Math.PI / 2; plate.position.y = 1.54; plate.castShadow = true;
   add(2.2, lid, plate, ring(.62, .022, m.steel, 0, 1.62, 0));
+  fuse(f); layers.forEach(([k]) => fuse(k, [f]));
   return { group: g, tick: (dt) => { f.rotation.y -= dt * 4; }, explode: (t) => layers.forEach(([k, l]) => { k.position.y = l * t; }) };
 }
